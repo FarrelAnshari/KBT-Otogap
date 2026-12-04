@@ -1,46 +1,181 @@
 @extends('layouts.app')
 @section('title', 'Edit Bengkel')
 
+@section('head')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+@endsection
+
 @section('content')
 <div class="dashboard">
   @include('layouts.sidebar-workshop')
   <div class="main-content">
-    <h1>Edit Bengkel</h1>
-    <p class="subtitle">Perbarui informasi bengkel Anda.</p>
-    @if(session('success'))<div class="alert alert--success"><p>{{ session('success') }}</p></div>@endif
-    <div style="background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:32px;max-width:600px;">
-      @if($errors->any())<div class="alert alert--error">@foreach($errors->all() as $e)<p>{{ $e }}</p>@endforeach</div>@endif
+    <div class="dash-head">
+      <div>
+        <h1>Edit Informasi Bengkel</h1>
+        <p class="subtitle">Perbarui profil, titik koordinat di peta, dan jam operasional bengkel Anda.</p>
+      </div>
+    </div>
+
+    <div class="card" style="max-width:760px;">
+      @if($errors->any())
+      <div class="alert alert--error">@foreach($errors->all() as $e)<p>{{ $e }}</p>@endforeach</div>
+      @endif
+
       <form method="POST" action="{{ route('workshop.update') }}" class="auth-form">
         @csrf @method('PUT')
-        <div class="form-group"><label>Nama Bengkel</label><input type="text" name="name" value="{{ $workshop->name }}" required></div>
-        <div class="form-group"><label>Deskripsi</label><textarea name="description">{{ $workshop->description }}</textarea></div>
-        <div class="form-group"><label>Alamat</label><input type="text" name="address" value="{{ $workshop->address }}" required></div>
-        <div class="form-group"><label>Telepon</label><input type="text" name="phone" value="{{ $workshop->phone }}"></div>
-        
-        <div style="margin-top:24px;padding-top:24px;border-top:2px solid var(--line);">
-          <h3 style="margin-bottom:16px;font-size:1.1rem;">🕒 Jam Operasional</h3>
-          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px;">Atur jam buka dan tutup bengkel Anda. Format: HH:MM - HH:MM atau ketik "Tutup" untuk hari libur.</p>
-          
-          @php
-          $days = ['monday' => 'Senin', 'tuesday' => 'Selasa', 'wednesday' => 'Rabu', 'thursday' => 'Kamis', 'friday' => 'Jumat', 'saturday' => 'Sabtu', 'sunday' => 'Minggu'];
-          $openingHours = $workshop->opening_hours ?? [];
-          @endphp
-          
-          @foreach($days as $key => $label)
-          <div class="form-group">
-            <label>{{ $label }}</label>
-            <input type="text" 
-                   name="opening_hours[{{ $key }}]" 
-                   value="{{ $openingHours[$key] ?? '08:00 - 17:00' }}" 
-                   placeholder="08:00 - 17:00 atau Tutup"
-                   style="font-family:monospace;">
-          </div>
-          @endforeach
+        <div class="form-group">
+          <label for="wName">Nama Bengkel *</label>
+          <input id="wName" type="text" name="name" value="{{ old('name', $workshop->name) }}" required>
         </div>
-        
-        <button type="submit" class="btn btn--primary btn--full" style="margin-top:24px;">Simpan Perubahan</button>
+
+        <div class="form-group">
+          <label for="wDesc">Deskripsi</label>
+          <textarea id="wDesc" name="description">{{ old('description', $workshop->description) }}</textarea>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="wAddress">Alamat *</label>
+            <input id="wAddress" type="text" name="address" value="{{ old('address', $workshop->address) }}" required>
+          </div>
+          <div class="form-group">
+            <label for="wPhone">Telepon / WhatsApp</label>
+            <input id="wPhone" type="text" name="phone" value="{{ old('phone', $workshop->phone) }}">
+          </div>
+        </div>
+
+        {{-- Interactive Map Pin Picker --}}
+        <div class="pin-picker">
+          <label style="display:block;font-size:0.86rem;font-weight:700;margin-bottom:4px;">Titik Lokasi di Peta</label>
+          <p style="font-size:0.82rem;color:var(--ink-secondary);margin-bottom:10px;">Cari alamat, klik di peta, atau geser pin ke lokasi tepat bengkel Anda.</p>
+          <div class="pin-picker__toolbar">
+            <input type="text" id="geocodeQuery" placeholder="Cari alamat (mis. Jl. Merdeka Malang)..." onkeydown="if(event.key==='Enter'){event.preventDefault();geocodeAddress();}">
+            <button type="button" class="btn btn--outline btn--sm" onclick="geocodeAddress()">
+              <i data-lucide="search" class="icon-sm"></i> Cari di Peta
+            </button>
+            <button type="button" class="btn btn--outline btn--sm" onclick="useCurrentGps()">
+              <i data-lucide="crosshair" class="icon-sm" style="color:var(--accent);"></i> GPS Saat Ini
+            </button>
+          </div>
+          <div id="pinPickerMap" class="pin-picker__map"></div>
+          <div class="pin-picker__coords">
+            <div class="form-group">
+              <label for="latInput">Latitude</label>
+              <input id="latInput" type="number" step="any" name="latitude" value="{{ old('latitude', $workshop->latitude) }}" placeholder="-7.977200">
+            </div>
+            <div class="form-group">
+              <label for="lngInput">Longitude</label>
+              <input id="lngInput" type="number" step="any" name="longitude" value="{{ old('longitude', $workshop->longitude) }}" placeholder="112.633800">
+            </div>
+          </div>
+        </div>
+
+        <div style="padding-top:16px;border-top:1px solid var(--border-crisp);">
+          <h2 style="font-size:1.08rem;margin-bottom:6px;">Jam Operasional</h2>
+          <p style="font-size:0.84rem;color:var(--ink-secondary);margin-bottom:14px;">Gunakan format <code>08:00 - 17:00</code> atau ketik <code>Tutup</code> untuk hari libur.</p>
+
+          @php
+          $days = ['senin' => 'Senin', 'selasa' => 'Selasa', 'rabu' => 'Rabu', 'kamis' => 'Kamis', 'jumat' => 'Jumat', 'sabtu' => 'Sabtu', 'minggu' => 'Minggu'];
+          $fallbackEn = ['senin' => 'monday', 'selasa' => 'tuesday', 'rabu' => 'wednesday', 'kamis' => 'thursday', 'jumat' => 'friday', 'sabtu' => 'saturday', 'minggu' => 'sunday'];
+          $rawHours = $workshop->opening_hours ?? [];
+          $normalizedHours = [];
+          foreach ($rawHours as $k => $v) {
+              $normalizedHours[strtolower((string) $k)] = $v;
+          }
+          @endphp
+
+          <div class="hours-grid">
+            @foreach($days as $key => $label)
+            @php
+              $val = $normalizedHours[$key] ?? $normalizedHours[$fallbackEn[$key]] ?? ($key === 'minggu' ? 'Tutup' : '08:00 - 17:00');
+            @endphp
+            <div class="form-group">
+              <label for="hours_{{ $key }}">{{ $label }}</label>
+              <input id="hours_{{ $key }}" type="text" name="opening_hours[{{ $key }}]" value="{{ $val }}" placeholder="08:00 - 17:00 atau Tutup" style="font-family:var(--font-mono);">
+            </div>
+            @endforeach
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--full btn--lg" style="margin-top:8px;">Simpan Perubahan</button>
       </form>
     </div>
   </div>
 </div>
+@endsection
+
+@section('scripts')
+<script>
+var pickerMap = null;
+var pickerMarker = null;
+var existingLat = @json($workshop->latitude);
+var existingLng = @json($workshop->longitude);
+
+function setPin(lat, lng, zoom) {
+  document.getElementById('latInput').value = lat.toFixed(6);
+  document.getElementById('lngInput').value = lng.toFixed(6);
+  if (!pickerMap) return;
+  if (pickerMarker) {
+    pickerMarker.setLatLng([lat, lng]);
+  } else {
+    pickerMarker = L.marker([lat, lng], { draggable: true }).addTo(pickerMap);
+    pickerMarker.on('dragend', function(e) {
+      var pos = e.target.getLatLng();
+      document.getElementById('latInput').value = pos.lat.toFixed(6);
+      document.getElementById('lngInput').value = pos.lng.toFixed(6);
+    });
+  }
+  pickerMap.setView([lat, lng], zoom || 15);
+}
+
+function geocodeAddress() {
+  var q = document.getElementById('geocodeQuery').value.trim();
+  if (!q) return;
+  fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=id&q=' + encodeURIComponent(q))
+    .then(function(r) { return r.json(); })
+    .then(function(results) {
+      if (results && results.length) {
+        setPin(parseFloat(results[0].lat), parseFloat(results[0].lon), 16);
+        window.showOtogapToast('Lokasi ditemukan di peta.', 'success');
+      } else {
+        window.showOtogapToast('Alamat tidak ditemukan. Geser pin secara manual.', 'error');
+      }
+    });
+}
+
+function useCurrentGps() {
+  if (!navigator.geolocation) {
+    window.showOtogapToast('Geolocation tidak didukung browser Anda.', 'error');
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(function(pos) {
+    setPin(pos.coords.latitude, pos.coords.longitude, 16);
+    window.showOtogapToast('Titik koordinat diperbarui ke posisi GPS Anda.', 'success');
+  }, function(err) {
+    window.showOtogapToast('Gagal mengakses GPS: ' + err.message, 'error');
+  }, { enableHighAccuracy: true, timeout: 10000 });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  if (typeof L === 'undefined') return;
+  var startLat = existingLat !== null ? parseFloat(existingLat) : -7.7956;
+  var startLng = existingLng !== null ? parseFloat(existingLng) : 110.3695;
+  var startZoom = existingLat !== null ? 15 : 6;
+
+  pickerMap = L.map('pinPickerMap').setView([startLat, startLng], startZoom);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    maxZoom: 19
+  }).addTo(pickerMap);
+
+  if (existingLat !== null && existingLng !== null) {
+    setPin(startLat, startLng, 15);
+  }
+
+  pickerMap.on('click', function(e) {
+    setPin(e.latlng.lat, e.latlng.lng, Math.max(pickerMap.getZoom(), 15));
+  });
+});
+</script>
 @endsection

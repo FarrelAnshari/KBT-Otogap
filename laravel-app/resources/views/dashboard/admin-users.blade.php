@@ -5,12 +5,18 @@
 <div class="dashboard">
   @include('layouts.sidebar-admin')
   <div class="main-content">
-    <h1>Kelola Users</h1>
-    <p class="subtitle">Semua pengguna terdaftar.</p>
-    @if(session('success'))<div class="alert alert--success"><p>{{ session('success') }}</p></div>@endif
-    <div class="data-table">
+    <div class="dash-head">
+      <div>
+        <h1>Kelola Pengguna</h1>
+        <p class="subtitle">Atur peran akses akun pelanggan, mitra bengkel, dan admin.</p>
+      </div>
+    </div>
+
+    <div tabindex="0" role="region" aria-label="Daftar pengguna terdaftar" class="table-wrapper">
       <table>
-        <thead><tr><th>Nama</th><th>Email</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
+        <thead>
+          <tr><th>Nama</th><th>Email</th><th>Peran</th><th>Status</th><th>Ubah Peran</th></tr>
+        </thead>
         <tbody>
           @foreach($users as $u)
           <tr>
@@ -21,7 +27,7 @@
             <td>
               <form action="{{ route('admin.users.update', $u->id) }}" method="POST" style="display:inline;">
                 @csrf @method('PUT')
-                <select name="role" onchange="this.form.submit()" style="padding:4px;border:1px solid var(--line);border-radius:6px;font-size:0.8rem;">
+                <select name="role" aria-label="Ubah peran user" onchange="this.form.submit()" class="finder-select" style="height:34px;font-size:0.82rem;">
                   <option value="customer" {{ $u->role == 'customer' ? 'selected' : '' }}>Customer</option>
                   <option value="bengkel" {{ $u->role == 'bengkel' ? 'selected' : '' }}>Bengkel</option>
                   <option value="admin" {{ $u->role == 'admin' ? 'selected' : '' }}>Admin</option>
@@ -34,7 +40,9 @@
         </tbody>
       </table>
     </div>
-    {{ $users->links() }}
+    <div class="pagination-wrap">
+      {{ $users->links() }}
+    </div>
   </div>
 </div>
 @endsection

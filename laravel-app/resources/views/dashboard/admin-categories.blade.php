@@ -5,20 +5,26 @@
 <div class="dashboard">
   @include('layouts.sidebar-admin')
   <div class="main-content">
-    <h1>Kelola Kategori Layanan</h1>
-    @if(session('success'))<div class="alert alert--success"><p>{{ session('success') }}</p></div>@endif
-    <div class="data-table" style="max-width:600px;margin-bottom:32px;">
+    <div class="dash-head">
+      <div>
+        <h1>Kelola Kategori Layanan</h1>
+        <p class="subtitle">Daftar kategori perawatan kendaraan yang tampil di katalog pencarian.</p>
+      </div>
+    </div>
+
+    <div tabindex="0" role="region" aria-label="Daftar kategori layanan" class="table-wrapper" style="max-width:640px;margin-bottom:28px;">
       <table>
-        <thead><tr><th>Icon</th><th>Nama</th><th>Aksi</th></tr></thead>
+        <thead>
+          <tr><th>Nama Kategori</th><th>Aksi</th></tr>
+        </thead>
         <tbody>
           @foreach($categories as $c)
           <tr>
-            <td>{{ $c->icon ?? '🔧' }}</td>
             <td><strong>{{ $c->name }}</strong></td>
             <td>
-              <form action="{{ route('admin.categories.destroy', $c->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Yakin hapus?')">
+              <form action="{{ route('admin.categories.destroy', $c->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Yakin hapus kategori ini?')">
                 @csrf @method('DELETE')
-                <button type="submit" class="btn btn--danger btn--sm">Hapus</button>
+                <button type="submit" class="btn btn--danger-soft btn--sm">Hapus</button>
               </form>
             </td>
           </tr>
@@ -26,13 +32,13 @@
         </tbody>
       </table>
     </div>
-    <div style="background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px;max-width:400px;">
-      <h3 style="margin-bottom:12px;">Tambah Kategori</h3>
+
+    <div class="card" style="max-width:440px;">
+      <h2 style="font-size:1.08rem;margin-bottom:14px;">Tambah Kategori</h2>
       <form method="POST" action="{{ route('admin.categories.store') }}" class="auth-form">
         @csrf
-        <div class="form-group"><label>Icon (emoji)</label><input type="text" name="icon" placeholder="🔧" maxlength="10"></div>
-        <div class="form-group"><label>Nama</label><input type="text" name="name" required></div>
-        <button type="submit" class="btn btn--primary btn--full">Tambah</button>
+        <div class="form-group"><label>Nama Kategori *</label><input type="text" name="name" required placeholder="Contoh: Servis AC"></div>
+        <button type="submit" class="btn btn--primary btn--full">Tambah Kategori</button>
       </form>
     </div>
   </div>

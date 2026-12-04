@@ -5,67 +5,86 @@
 <div class="dashboard">
   @include('layouts.sidebar-customer')
   <div class="main-content">
-    {{-- Greeting --}}
-    <div style="margin-bottom:32px;">
-      <h1>Halo, {{ $user->name }} 👋</h1>
-      <p class="subtitle">Selamat datang kembali! Ada yang perlu kami bantu hari ini?</p>
+    <div class="dash-head">
+      <div>
+        <h1>Halo, {{ $user->name }}</h1>
+        <p class="subtitle">Ringkasan jadwal servis, kendaraan tersimpan, dan bengkel favorit Anda.</p>
+      </div>
+      <a href="{{ route('workshops.index') }}" class="btn btn--primary btn--sm">
+        <i data-lucide="map-pin" class="icon-sm"></i>
+        <span>Cari Bengkel</span>
+      </a>
     </div>
 
     {{-- Statistik --}}
     <div class="stat-cards">
       <div class="stat-card">
-        <div class="stat-card__label">Booking Aktif</div>
-        <div class="stat-card__value stat-card__value--blue">{{ $activeBookings->count() }}</div>
+        <div class="stat-card__top">
+          <span class="stat-card__label">Booking Aktif</span>
+          <span class="stat-card__icon stat-card__icon--accent"><i data-lucide="clock" class="icon-sm"></i></span>
+        </div>
+        <div class="stat-card__value stat-card__value--accent">{{ $activeBookings->count() }}</div>
       </div>
       <div class="stat-card">
-        <div class="stat-card__label">Total Booking</div>
+        <div class="stat-card__top">
+          <span class="stat-card__label">Total Booking</span>
+          <span class="stat-card__icon"><i data-lucide="calendar-check" class="icon-sm"></i></span>
+        </div>
         <div class="stat-card__value">{{ $totalBookings }}</div>
       </div>
       <div class="stat-card">
-        <div class="stat-card__label">Favorit</div>
-        <div class="stat-card__value stat-card__value--gold">{{ $favoriteCount }}</div>
+        <div class="stat-card__top">
+          <span class="stat-card__label">Bengkel Favorit</span>
+          <span class="stat-card__icon stat-card__icon--warning"><i data-lucide="heart" class="icon-sm"></i></span>
+        </div>
+        <div class="stat-card__value">{{ $favoriteCount }}</div>
       </div>
     </div>
 
     {{-- Reminder Servis --}}
-    <div class="card" style="background:linear-gradient(135deg,var(--blue-600),var(--navy-700));color:#fff;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+    <div class="card" style="background:var(--charcoal-900);border-color:var(--charcoal-700);color:#FFFFFF;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
       <div>
-        <p style="font-weight:700;font-size:1.1rem;margin-bottom:4px;">🔧 Reminder Servis</p>
-        <p style="font-size:0.9rem;color:rgba(255,255,255,0.85);">Servis terakhir Anda sudah 3 bulan lalu. Sudah waktunya servis lagi!</p>
+        <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.05rem;margin-bottom:4px;">
+          <i data-lucide="wrench" class="icon-sm" style="color:#FDBA8C;"></i>
+          <span>Pengingat Servis Berkala</span>
+        </div>
+        <p style="font-size:0.9rem;color:#B4B8C4;">Jadwalkan pemeriksaan oli, rem, dan kelistrikan secara rutin agar performa kendaraan tetap optimal.</p>
       </div>
-      <a href="{{ route('workshops.index') }}" class="btn" style="background:#fff;color:var(--blue-600);">Booking Sekarang</a>
+      <a href="{{ route('workshops.index') }}" class="btn btn--primary btn--sm">Jadwalkan Sekarang</a>
     </div>
 
-    {{-- Promo Hari Ini --}}
-    <div class="cards-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 24px;">
-      <div class="card" style="background:linear-gradient(135deg,#16a34a,#166534);color:#fff;">
-        <span class="badge badge--green" style="font-size:0.75rem;">GRATIS</span>
-        <h3 style="color:#fff;margin-top:8px;">Cek Mesin Gratis</h3>
-        <p style="font-size:0.82rem;color:rgba(255,255,255,0.8);">Berlaku di semua bengkel</p>
-      </div>
-      <div class="card" style="background:linear-gradient(135deg,var(--gold),#d97706);color:#fff;">
-        <span class="badge badge--gold" style="font-size:0.75rem;">VOUCHER</span>
-        <h3 style="color:#fff;margin-top:8px;">Diskon Rp50.000</h3>
-        <p style="font-size:0.82rem;color:rgba(255,255,255,0.8);">Booking pertama kali</p>
-      </div>
-    </div>
-
-    {{-- Booking Aktif --}}
+    {{-- Booking Aktif dengan Status Tracker --}}
     @if($activeBookings->count())
-    <div style="margin-bottom:24px;">
-      <h3 style="margin-bottom:12px;">📋 Booking Aktif</h3>
-      <div class="cards-grid" style="grid-template-columns: 1fr;">
+    <div style="margin-bottom:28px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 class="section-heading" style="margin-bottom:0;"><i data-lucide="activity" class="icon" style="color:var(--accent);"></i> Booking Aktif</h2>
+        <a href="{{ route('customer.bookings') }}" class="link-action" style="font-size:0.86rem;">Lihat semua</a>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
         @foreach($activeBookings as $b)
-        <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-          <div>
-            <strong style="font-size:1rem;">{{ $b->workshop->name ?? '-' }}</strong>
-            <div style="display:flex;gap:12px;margin-top:4px;font-size:0.85rem;color:var(--muted);">
-              <span>📅 {{ $b->booking_date->format('d M Y') }}</span>
-              <span>🕐 {{ $b->booking_time }}</span>
-              <span>Rp{{ number_format($b->total_price, 0, ',', '.') }}</span>
+        @php
+          $steps = ['pending' => 0, 'confirmed' => 1, 'on_process' => 2, 'completed' => 3];
+          $curIdx = $steps[$b->status] ?? 0;
+        @endphp
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div>
+              <strong style="font-size:1rem;">{{ $b->workshop->name ?? '-' }}</strong>
+              <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;font-size:0.84rem;color:var(--ink-secondary);">
+                <span class="tabular-nums">{{ $b->booking_date->format('d M Y') }} · {{ $b->booking_time }}</span>
+                <span class="tabular-nums" style="font-weight:600;color:var(--ink-primary);">Rp{{ number_format($b->total_price, 0, ',', '.') }}</span>
+              </div>
             </div>
+            <span class="badge badge--{{ $b->status_color }}">{{ $b->status_label }}</span>
           </div>
-          <span class="badge badge--{{ $b->status_color }}">{{ $b->status_label }}</span>
+          <div class="status-tracker">
+            @foreach(['Menunggu', 'Dikonfirmasi', 'Dikerjakan', 'Selesai'] as $i => $label)
+            <div class="status-step {{ $i < $curIdx ? 'is-done' : ($i === $curIdx ? 'is-current' : '') }}">
+              <span class="status-step__dot">{{ $i + 1 }}</span>
+              <span>{{ $label }}</span>
+            </div>
+            @endforeach
+          </div>
         </div>
         @endforeach
       </div>
@@ -77,20 +96,20 @@
     $favWorkshops = \App\Models\Favorite::where('user_id', $user->id)->with('workshop.city')->take(3)->get();
     @endphp
     @if($favWorkshops->count())
-    <div style="margin-bottom:24px;">
+    <div style="margin-bottom:28px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h3>❤️ Workshop Favorit</h3>
-        <a href="{{ route('customer.favorites') }}" class="link-arrow" style="font-size:0.85rem;">Lihat semua →</a>
+        <h2 class="section-heading" style="margin-bottom:0;"><i data-lucide="heart" class="icon" style="color:var(--accent);"></i> Bengkel Favorit</h2>
+        <a href="{{ route('customer.favorites') }}" class="link-action" style="font-size:0.86rem;">Lihat semua</a>
       </div>
-      <div class="cards-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+      <div class="cards-grid">
         @foreach($favWorkshops as $fav)
         @if($fav->workshop)
-        <a href="{{ route('workshops.show', $fav->workshop->slug) }}" class="card" style="display:flex;gap:14px;text-decoration:none;color:inherit;padding:16px;">
-          <img src="{{ $fav->workshop->image_url }}" style="width:60px;height:60px;border-radius:8px;object-fit:cover;">
-          <div>
-            <strong style="font-size:0.9rem;">{{ $fav->workshop->name }}</strong>
-            <p style="font-size:0.82rem;color:var(--muted);margin-top:2px;">📍 {{ $fav->workshop->location }}</p>
-            <p style="font-size:0.82rem;color:var(--gold);">★ {{ $fav->workshop->avg_rating }}</p>
+        <a href="{{ route('workshops.show', $fav->workshop->slug) }}" class="card" style="display:flex;gap:14px;align-items:center;padding:14px;">
+          <img src="{{ $fav->workshop->image_url }}" alt="{{ $fav->workshop->name }}" style="width:64px;height:64px;border-radius:8px;object-fit:cover;flex-shrink:0;">
+          <div style="min-width:0;">
+            <strong style="font-size:0.94rem;display:block;">{{ $fav->workshop->name }}</strong>
+            <p style="font-size:0.82rem;color:var(--ink-secondary);margin-top:2px;">{{ $fav->workshop->location }}</p>
+            <p class="tabular-nums" style="font-size:0.82rem;color:var(--star);font-weight:700;margin-top:2px;">★ {{ number_format($fav->workshop->avg_rating, 1) }}</p>
           </div>
         </a>
         @endif
@@ -99,43 +118,21 @@
     </div>
     @endif
 
-    {{-- Ulasan Saya --}}
-    @php
-    $myReviews = \App\Models\Review::where('user_id', $user->id)->with('workshop')->orderByDesc('created_at')->take(5)->get();
-    @endphp
-    @if($myReviews->count())
-    <div style="margin-bottom:24px;">
-      <h3 style="margin-bottom:12px;">⭐ Ulasan Saya</h3>
-      <div class="cards-grid" style="grid-template-columns: 1fr;">
-        @foreach($myReviews as $review)
-        <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <div>
-            <strong style="font-size:0.95rem;">{{ $review->workshop->name ?? '-' }}</strong>
-            <p style="font-size:0.82rem;color:var(--gold);margin-top:2px;">{{ str_repeat('★', $review->rating) }}</p>
-            @if($review->comment)
-            <p style="font-size:0.82rem;color:var(--muted);margin-top:4px;">"{{ Str::limit($review->comment, 100) }}"</p>
-            @endif
-          </div>
-          <span style="font-size:0.78rem;color:var(--muted);">{{ $review->created_at->diffForHumans() }}</span>
-        </div>
-        @endforeach
-      </div>
-    </div>
-    @endif
-
     {{-- Booking Terakhir --}}
     <div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h3>📋 Booking Terakhir</h3>
-        <a href="{{ route('customer.bookings') }}" class="link-arrow" style="font-size:0.85rem;">Lihat semua →</a>
+        <h2 class="section-heading" style="margin-bottom:0;"><i data-lucide="history" class="icon" style="color:var(--accent);"></i> Booking Terakhir</h2>
+        <a href="{{ route('customer.bookings') }}" class="link-action" style="font-size:0.86rem;">Semua riwayat</a>
       </div>
       @if($recentBookings->count())
-      <div class="cards-grid" style="grid-template-columns: 1fr;">
+      <div style="display:flex;flex-direction:column;gap:10px;">
         @foreach($recentBookings as $booking)
-        <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:16px 20px;">
           <div>
-            <strong style="font-size:0.95rem;">{{ $booking->workshop->name ?? '-' }}</strong>
-            <p style="font-size:0.82rem;color:var(--muted);">📅 {{ $booking->booking_date->format('d M Y') }} · Rp{{ number_format($booking->total_price, 0, ',', '.') }}</p>
+            <strong style="font-size:0.96rem;">{{ $booking->workshop->name ?? '-' }}</strong>
+            <p class="tabular-nums" style="font-size:0.84rem;color:var(--ink-secondary);margin-top:2px;">
+              {{ $booking->booking_date->format('d M Y') }} · Rp{{ number_format($booking->total_price, 0, ',', '.') }}
+            </p>
           </div>
           <span class="badge badge--{{ $booking->status_color }}">{{ $booking->status_label }}</span>
         </div>
@@ -143,9 +140,9 @@
       </div>
       @else
       <div class="empty-state">
-        <div class="empty-state__icon">📋</div>
-        <h3>Belum ada booking</h3>
-        <p>Mulai cari bengkel dan buat booking pertama Anda.</p>
+        <div class="empty-state__icon"><i data-lucide="calendar-plus" class="icon"></i></div>
+        <h3>Belum ada riwayat booking</h3>
+        <p>Mulai cari bengkel terdekat dan jadwalkan servis pertama Anda.</p>
         <a href="{{ route('workshops.index') }}" class="btn btn--primary btn--sm">Cari Bengkel</a>
       </div>
       @endif

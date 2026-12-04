@@ -5,20 +5,27 @@
 <div class="dashboard">
   @include('layouts.sidebar-admin')
   <div class="main-content">
-    <h1>Kelola Kota</h1>
-    @if(session('success'))<div class="alert alert--success"><p>{{ session('success') }}</p></div>@endif
-    <div class="data-table" style="max-width:500px;margin-bottom:32px;">
+    <div class="dash-head">
+      <div>
+        <h1>Kelola Kota Jangkauan</h1>
+        <p class="subtitle">Daftar kota yang tersedia pada filter pencarian bengkel.</p>
+      </div>
+    </div>
+
+    <div tabindex="0" role="region" aria-label="Daftar kota terdaftar" class="table-wrapper" style="max-width:540px;margin-bottom:28px;">
       <table>
-        <thead><tr><th>Nama</th><th>Bengkel</th><th>Aksi</th></tr></thead>
+        <thead>
+          <tr><th>Nama Kota</th><th>Jumlah Bengkel</th><th>Aksi</th></tr>
+        </thead>
         <tbody>
           @foreach($cities as $c)
           <tr>
             <td><strong>{{ $c->name }}</strong></td>
-            <td>{{ $c->workshops_count }}</td>
+            <td class="tabular-nums">{{ $c->workshops_count }}</td>
             <td>
-              <form action="{{ route('admin.cities.destroy', $c->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Yakin hapus?')">
+              <form action="{{ route('admin.cities.destroy', $c->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Yakin hapus kota ini?')">
                 @csrf @method('DELETE')
-                <button type="submit" class="btn btn--danger btn--sm">Hapus</button>
+                <button type="submit" class="btn btn--danger-soft btn--sm">Hapus</button>
               </form>
             </td>
           </tr>
@@ -26,12 +33,13 @@
         </tbody>
       </table>
     </div>
-    <div style="background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px;max-width:400px;">
-      <h3 style="margin-bottom:12px;">Tambah Kota</h3>
+
+    <div class="card" style="max-width:440px;">
+      <h2 style="font-size:1.08rem;margin-bottom:14px;">Tambah Kota</h2>
       <form method="POST" action="{{ route('admin.cities.store') }}" class="auth-form">
         @csrf
-        <div class="form-group"><label>Nama Kota</label><input type="text" name="name" required></div>
-        <button type="submit" class="btn btn--primary btn--full">Tambah</button>
+        <div class="form-group"><label>Nama Kota *</label><input type="text" name="name" required placeholder="Contoh: Denpasar"></div>
+        <button type="submit" class="btn btn--primary btn--full">Tambah Kota</button>
       </form>
     </div>
   </div>

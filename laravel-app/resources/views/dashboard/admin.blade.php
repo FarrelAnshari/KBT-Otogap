@@ -1,108 +1,117 @@
 @extends('layouts.app')
-@section('title', 'Dashboard Admin - Analytics')
+@section('title', 'Dashboard Admin')
 
 @section('content')
 @php
-// Helper function to get browser name
-function getBrowserName($userAgent) {
-    if (strpos($userAgent, 'Chrome') !== false) return 'Chrome';
-    if (strpos($userAgent, 'Safari') !== false) return 'Safari';
-    if (strpos($userAgent, 'Firefox') !== false) return 'Firefox';
-    if (strpos($userAgent, 'Edge') !== false) return 'Edge';
-    if (strpos($userAgent, 'Opera') !== false || strpos($userAgent, 'OPR') !== false) return 'Opera';
+$getBrowserName = function ($userAgent) {
+    $ua = (string) $userAgent;
+    if (strpos($ua, 'Chrome') !== false) return 'Chrome';
+    if (strpos($ua, 'Safari') !== false) return 'Safari';
+    if (strpos($ua, 'Firefox') !== false) return 'Firefox';
+    if (strpos($ua, 'Edge') !== false) return 'Edge';
+    if (strpos($ua, 'Opera') !== false || strpos($ua, 'OPR') !== false) return 'Opera';
     return 'Other';
-}
+};
 @endphp
 
 <div class="dashboard">
   @include('layouts.sidebar-admin')
   <div class="main-content">
-    <h1>Website Analytics Dashboard</h1>
-    <p class="subtitle">Monitoring dan statistik website OtoGap.</p>
+    <div class="dash-head">
+      <div>
+        <h1>Analytics &amp; Monitoring</h1>
+        <p class="subtitle">Ringkasan trafik, pengguna, mitra bengkel, dan transaksi OtoGap.</p>
+      </div>
+    </div>
 
-    {{-- Analytics Stats Cards --}}
     <div class="stat-cards">
       <div class="stat-card">
-        <div class="stat-card__label">👀 Total Website Visits</div>
-        <div class="stat-card__value stat-card__value--blue">{{ number_format($stats['total_visits']) }}</div>
+        <div class="stat-card__top">
+          <span class="stat-card__label">Kunjungan Website</span>
+          <span class="stat-card__icon stat-card__icon--accent"><i data-lucide="eye" class="icon-sm"></i></span>
+        </div>
+        <div class="stat-card__value stat-card__value--accent">{{ number_format($stats['total_visits']) }}</div>
       </div>
       <div class="stat-card">
-        <div class="stat-card__label">👥 Total Registered Users</div>
+        <div class="stat-card__top">
+          <span class="stat-card__label">Pengguna Terdaftar</span>
+          <span class="stat-card__icon"><i data-lucide="users" class="icon-sm"></i></span>
+        </div>
         <div class="stat-card__value">{{ number_format($stats['total_users']) }}</div>
       </div>
       <div class="stat-card">
-        <div class="stat-card__label">🏍 Total Vehicles</div>
-        <div class="stat-card__value stat-card__value--green">{{ number_format($stats['total_vehicles']) }}</div>
+        <div class="stat-card__top">
+          <span class="stat-card__label">Kendaraan</span>
+          <span class="stat-card__icon stat-card__icon--success"><i data-lucide="car" class="icon-sm"></i></span>
+        </div>
+        <div class="stat-card__value stat-card__value--success">{{ number_format($stats['total_vehicles']) }}</div>
       </div>
       <div class="stat-card">
-        <div class="stat-card__label">📅 Total Bookings</div>
-        <div class="stat-card__value stat-card__value--gold">{{ number_format($stats['total_bookings']) }}</div>
+        <div class="stat-card__top">
+          <span class="stat-card__label">Total Booking</span>
+          <span class="stat-card__icon stat-card__icon--warning"><i data-lucide="calendar-check" class="icon-sm"></i></span>
+        </div>
+        <div class="stat-card__value stat-card__value--warning">{{ number_format($stats['total_bookings']) }}</div>
       </div>
       <div class="stat-card">
-        <div class="stat-card__label">🏪 Total Workshops</div>
+        <div class="stat-card__top">
+          <span class="stat-card__label">Total Bengkel</span>
+          <span class="stat-card__icon"><i data-lucide="store" class="icon-sm"></i></span>
+        </div>
         <div class="stat-card__value">{{ number_format($stats['total_workshops']) }}</div>
       </div>
       <div class="stat-card">
-        <div class="stat-card__label">❤️ Total Favorites</div>
-        <div class="stat-card__value stat-card__value--red">{{ number_format($stats['total_favorites']) }}</div>
+        <div class="stat-card__top">
+          <span class="stat-card__label">Total Favorit</span>
+          <span class="stat-card__icon"><i data-lucide="heart" class="icon-sm"></i></span>
+        </div>
+        <div class="stat-card__value">{{ number_format($stats['total_favorites']) }}</div>
       </div>
     </div>
 
-    {{-- Charts --}}
-    <div class="cards-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 24px;">
+    <div class="cards-grid-2">
       <div class="card">
-        <h3>📊 Website Visits (Last 7 Days)</h3>
-        <canvas id="visitsChart" height="200"></canvas>
+        <h3>Kunjungan Website (7 Hari Terakhir)</h3>
+        <canvas id="visitsChart" height="190"></canvas>
       </div>
-
       <div class="card">
-        <h3>📊 Most Visited Pages</h3>
-        <canvas id="pagesChart" height="200"></canvas>
+        <h3>Halaman Paling Banyak Dikunjungi</h3>
+        <canvas id="pagesChart" height="190"></canvas>
       </div>
     </div>
 
-    <div class="cards-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 24px;">
+    <div class="cards-grid-2">
       <div class="card">
-        <h3>📊 User Types</h3>
-        <canvas id="userTypesChart" height="200"></canvas>
+        <h3>Tipe Pengunjung</h3>
+        <canvas id="userTypesChart" height="190"></canvas>
       </div>
-
       <div class="card">
-        <h3>📊 Booking Status</h3>
-        <canvas id="statusChart" height="200"></canvas>
+        <h3>Distribusi Status Booking</h3>
+        <canvas id="statusChart" height="190"></canvas>
       </div>
     </div>
 
-    {{-- Recent Activity Table --}}
-    <h3 style="margin-bottom:12px;">📋 Recent Website Activity</h3>
-    <div class="data-table">
+    <h2 class="section-heading"><i data-lucide="activity" class="icon" style="color:var(--accent);"></i> Aktivitas Kunjungan Terbaru</h2>
+    <div tabindex="0" role="region" aria-label="Aktivitas website terbaru" class="table-wrapper">
       <table>
         <thead>
-          <tr>
-            <th>Time</th>
-            <th>User</th>
-            <th>Page</th>
-            <th>IP Address</th>
-            <th>Browser</th>
-          </tr>
+          <tr><th>Waktu</th><th>Pengguna</th><th>Halaman</th><th>Alamat IP</th><th>Browser</th></tr>
         </thead>
         <tbody>
           @foreach($recentActivity as $activity)
           <tr>
-            <td>{{ $activity->visited_at->format('d M Y H:i') }}</td>
+            <td class="tabular-nums">{{ $activity->visited_at->format('d M Y H:i') }}</td>
             <td>
               @if($activity->user)
-                {{ $activity->user->nama }}
-                <span class="badge badge--blue" style="font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-left:4px;">
-                  {{ ucfirst($activity->user->role) }}
-                </span>
+                <strong>{{ $activity->user->name }}</strong>
+                <span class="badge badge--gray" style="margin-left:4px;">{{ ucfirst($activity->user->role) }}</span>
               @else
-                <span style="color:var(--muted);">Guest</span>
+                <span style="color:var(--ink-muted);">Guest</span>
               @endif
             </td>
-            <td>{{ $activity->page }}</td>
-            <td>{{ $activity->ip_address ?? '-' }}</td>
-            <td style="font-size:0.85rem;color:var(--muted);">{{ getBrowserName($activity->user_agent) }}</td>
+            <td style="font-family:var(--font-mono);font-size:0.84rem;">{{ $activity->page }}</td>
+            <td class="tabular-nums" style="font-size:0.84rem;">{{ $activity->ip_address ?? '-' }}</td>
+            <td style="color:var(--ink-secondary);">{{ $getBrowserName($activity->user_agent) }}</td>
           </tr>
           @endforeach
         </tbody>
@@ -114,81 +123,56 @@ function getBrowserName($userAgent) {
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-  // Chart 1: Website Visits Last 7 Days (Line Chart)
   new Chart(document.getElementById('visitsChart'), {
     type: 'line',
     data: {
       labels: {!! json_encode($visitLabels) !!},
       datasets: [{
-        label: 'Website Visits',
+        label: 'Kunjungan',
         data: {!! json_encode($visitData) !!},
-        borderColor: '#2f4de0',
-        backgroundColor: 'rgba(47,77,224,0.1)',
+        borderColor: '#D94E1F',
+        backgroundColor: 'rgba(217, 78, 31, 0.10)',
         fill: true,
-        tension: 0.4,
-        pointRadius: 5,
-        pointBackgroundColor: '#2f4de0',
-        pointBorderColor: '#fff',
+        tension: 0.35,
+        pointRadius: 4,
+        pointBackgroundColor: '#D94E1F',
+        pointBorderColor: '#FFFFFF',
         pointBorderWidth: 2
       }]
     },
-    options: { 
-      responsive: true, 
-      plugins: { legend: { display: false } }, 
-      scales: { y: { beginAtZero: true } } 
-    }
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
   });
 
-  // Chart 2: Most Visited Pages (Bar Chart)
   new Chart(document.getElementById('pagesChart'), {
     type: 'bar',
     data: {
       labels: {!! json_encode($topPages->pluck('page')) !!},
       datasets: [{
-        label: 'Visits',
+        label: 'Kunjungan',
         data: {!! json_encode($topPages->pluck('count')) !!},
-        backgroundColor: [
-          'rgba(47,77,224,0.8)',
-          'rgba(16,185,129,0.8)',
-          'rgba(245,158,11,0.8)',
-          'rgba(239,68,68,0.8)',
-          'rgba(139,92,246,0.8)'
-        ],
-        borderRadius: 8
+        backgroundColor: ['#D94E1F', '#1E2128', '#525866', '#D97706', '#15803D'],
+        borderRadius: 6
       }]
     },
-    options: { 
-      responsive: true, 
-      plugins: { legend: { display: false } }, 
-      scales: { y: { beginAtZero: true } } 
-    }
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
   });
 
-  // Chart 3: User Types (Pie Chart)
   new Chart(document.getElementById('userTypesChart'), {
     type: 'pie',
     data: {
       labels: ['Guest', 'Customer', 'Admin'],
       datasets: [{
-        data: [
-          {{ $userTypes['guest'] }},
-          {{ $userTypes['customer'] }},
-          {{ $userTypes['admin'] }}
-        ],
-        backgroundColor: ['#6b7280', '#2f4de0', '#f59e0b']
+        data: [{{ $userTypes['guest'] }}, {{ $userTypes['customer'] }}, {{ $userTypes['admin'] }}],
+        backgroundColor: ['#717786', '#D94E1F', '#1E2128']
       }]
     },
-    options: { 
-      responsive: true, 
-      plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } } 
-    }
+    options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } } }
   });
 
-  // Booking Status Chart (Doughnut)
   new Chart(document.getElementById('statusChart'), {
     type: 'doughnut',
     data: {
-      labels: ['Pending', 'Confirmed', 'On Process', 'Completed', 'Cancelled'],
+      labels: ['Menunggu', 'Dikonfirmasi', 'Dikerjakan', 'Selesai', 'Dibatalkan'],
       datasets: [{
         data: [
           {{ \App\Models\Booking::where('status', 'pending')->count() }},
@@ -197,12 +181,11 @@ document.addEventListener('DOMContentLoaded', function() {
           {{ \App\Models\Booking::where('status', 'completed')->count() }},
           {{ \App\Models\Booking::where('status', 'cancelled')->count() }}
         ],
-        backgroundColor: ['#f59e0b','#3b82f6','#f97316','#22c55e','#ef4444']
+        backgroundColor: ['#D97706', '#1E40AF', '#D94E1F', '#15803D', '#B91C1C']
       }]
     },
     options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } } }
   });
 });
 </script>
-
 @endsection
