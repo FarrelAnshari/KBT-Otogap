@@ -412,26 +412,60 @@ function haversineKm(lat1, lon1, lat2, lon2) {
   return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
 }
 
+var routeLayer = null;
+var userMarkerLayer = null;
+
+function setDistanceBadge(km, etaMin, isRoadRoute) {
+  var badge = document.getElementById('liveDistanceBadge');
+  if (!badge) return;
+  badge.style.display = 'inline-flex';
+  var label = km.toFixed(1).replace('.', ',') + ' km' + (isRoadRoute ? ' via jalan' : ' dari Anda') + ' (~' + etaMin + ' mnt)';
+  badge.innerHTML = '<i data-lucide="navigation" class="icon-sm"></i> ' + label;
+  if (window.lucide) lucide.createIcons();
+}
+
 function computeDistanceFromMe() {
   if (!navigator.geolocation) {
     window.showOtogapToast('Browser tidak mendukung geolocation.', 'error');
     return;
   }
   navigator.geolocation.getCurrentPosition(function(pos) {
-    var km = haversineKm(pos.coords.latitude, pos.coords.longitude, workshopLat, workshopLng);
-    var eta = Math.max(2, Math.round((km / 25) * 60));
-    var badge = document.getElementById('liveDistanceBadge');
-    if (badge) {
-      badge.style.display = 'inline-flex';
-      badge.innerHTML = '<i data-lucide="navigation" class="icon-sm"></i> ' + km.toFixed(1).replace('.', ',') + ' km dari Anda (~' + eta + ' mnt)';
-      if (window.lucide) lucide.createIcons();
-    }
+    var userLat = pos.coords.latitude;
+    var userLng = pos.coords.longitude;
+    var fallbackKm = haversineKm(userLat, userLng, workshopLat, workshopLng);
+    var fallbackEta = Math.max(2, Math.round((fallbackKm / 25) * 60));
+
+    setDistanceBadge(fallbackKm, fallbackEta, false);
+
     if (detailMap) {
-      L.circleMarker([pos.coords.latitude, pos.coords.longitude], {
+      if (userMarkerLayer) detailMap.removeLayer(userMarkerLayer);
+      userMarkerLayer = L.circleMarker([userLat, userLng], {
         radius: 7, color: '#FFFFFF', weight: 2, fillColor: '#1E40AF', fillOpacity: 1
       }).addTo(detailMap).bindPopup('Lokasi Anda');
-      detailMap.fitBounds([[pos.coords.latitude, pos.coords.longitude], [workshopLat, workshopLng]], { padding: [40, 40] });
+      detailMap.fitBounds([[userLat, userLng], [workshopLat, workshopLng]], { padding: [40, 40] });
     }
+
+    var osrmUrl = 'https://router.project-osrm.org/route/v1/driving/' + userLng + ',' + userLat + ';' + workshopLng + ',' + workshopLat + '?overview=full&geometries=geojson';
+    fetch(osrmUrl)
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (!data || !data.routes || !data.routes.length) return;
+        var route = data.routes[0];
+        var roadKm = (route.distance || 0) / 1000;
+        var roadEta = Math.max(1, Math.round((route.duration || 0) / 60));
+        setDistanceBadge(roadKm, roadEta, true);
+
+        if (detailMap && route.geometry) {
+          if (routeLayer) detailMap.removeLayer(routeLayer);
+          routeLayer = L.geoJSON(route.geometry, {
+            style: { color: '#D94E1F', weight: 4, opacity: 0.9 }
+          }).addTo(detailMap);
+          detailMap.fitBounds(routeLayer.getBounds(), { padding: [36, 36] });
+        }
+      })
+      .catch(function() {
+        // Fallback already rendered above
+      });
   }, function(err) {
     window.showOtogapToast('Gagal membaca lokasi: ' + err.message, 'error');
   }, { enableHighAccuracy: true, timeout: 10000 });
