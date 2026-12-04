@@ -44,6 +44,8 @@ class WorkshopDashboardController extends Controller
             'address' => 'required|string',
             'city_id' => 'required|exists:cities,id',
             'phone' => 'nullable|string|max:20',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
         ]);
 
         try {
@@ -55,6 +57,8 @@ class WorkshopDashboardController extends Controller
                 'address' => $request->address,
                 'city_id' => $request->city_id,
                 'phone' => $request->phone,
+                'latitude' => $request->filled('latitude') ? $request->latitude : null,
+                'longitude' => $request->filled('longitude') ? $request->longitude : null,
             ]);
 
             return redirect()->route('workshop.dashboard')->with('success', 'Bengkel berhasil dibuat!');
@@ -78,10 +82,14 @@ class WorkshopDashboardController extends Controller
             'description' => 'nullable|string',
             'address' => 'required|string',
             'phone' => 'nullable|string|max:20',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
         ]);
 
         try {
             $data = $request->only(['name', 'description', 'address', 'phone']);
+            $data['latitude'] = $request->filled('latitude') ? $request->latitude : null;
+            $data['longitude'] = $request->filled('longitude') ? $request->longitude : null;
             
             // Handle opening_hours
             if ($request->has('opening_hours')) {

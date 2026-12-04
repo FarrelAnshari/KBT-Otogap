@@ -13,7 +13,7 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $categories = ServiceCategory::all();
+        $categories = ServiceCategory::withCount('services')->get();
         $workshops = Workshop::active()
             ->with(['city', 'district', 'reviews'])
             ->withCount('reviews')

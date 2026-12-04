@@ -125,21 +125,62 @@ class Workshop extends Model
         return $query->where('is_verified', true);
     }
 
+    public function scopeWithDistance($query, float $lat, float $lng)
+    {
+        $haversine = self::haversineSql();
+
+        return $query->selectRaw(
+            "workshops.*, CASE WHEN latitude IS NOT NULL AND longitude IS NOT NULL THEN {$haversine} ELSE NULL END AS distance_km",
+            [$lat, $lng, $lat]
+        );
+    }
+
+    public static function haversineSql(): string
+    {
+        return '(6371 * acos(GREATEST(-1, LEAST(1, cos(radians(?)) * cos(radians(latitude)) * cos(radians(longitude) - radians(?)) + sin(radians(?)) * sin(radians(latitude))))))';
+    }
+
+    public function getTodayHoursAttribute(): ?string
+    {
+        if (!$this->opening_hours || !is_array($this->opening_hours)) {
+            return null;
+        }
+
+        $dayAliases = [
+            0 => ['sunday', 'minggu'],
+            1 => ['monday', 'senin'],
+            2 => ['tuesday', 'selasa'],
+            3 => ['wednesday', 'rabu'],
+            4 => ['thursday', 'kamis'],
+            5 => ['friday', 'jumat'],
+            6 => ['saturday', 'sabtu'],
+        ];
+
+        $normalized = [];
+        foreach ($this->opening_hours as $key => $val) {
+            $normalized[strtolower(trim((string) $key))] = $val;
+        }
+
+        $aliases = $dayAliases[now()->dayOfWeek] ?? [];
+        foreach ($aliases as $alias) {
+            if (array_key_exists($alias, $normalized) && !empty($normalized[$alias])) {
+                return trim((string) $normalized[$alias]);
+            }
+        }
+
+        return null;
+    }
+
     // Check if workshop is currently open
     public function isOpenNow(): bool
     {
-        if (!$this->opening_hours || !is_array($this->opening_hours)) {
+        $hours = $this->today_hours;
+
+        if (!$hours || strcasecmp($hours, 'Tutup') === 0) {
             return false;
         }
 
-        $day = strtolower(now()->localeDayOfWeek);
-        $hours = $this->opening_hours[$day] ?? null;
-
-        if (!$hours || $hours === 'Tutup') {
-            return false;
-        }
-
-        $parts = explode(' - ', $hours);
+        $parts = array_map('trim', explode('-', $hours));
         if (count($parts) !== 2) {
             return false;
         }

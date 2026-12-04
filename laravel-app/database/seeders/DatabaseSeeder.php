@@ -93,6 +93,20 @@ class DatabaseSeeder extends Seeder
         ];
         $servicePrices = [75000, 150000, 85000, 200000, 120000, 100000, 500000, 350000, 250000, 180000, 1500000, 95000];
 
+        $workshopCoords = [
+            // city index 0 = Malang, 1 = Surabaya, 2 = Jakarta
+            0 => [-7.9196, 112.5875], // AHASS Sengkaling (Malang - Dau)
+            1 => [-7.2819, 112.7383], // Auto Jaya Motor (Surabaya - Wonokromo)
+            2 => [-6.1944, 106.8350], // Berkah Motor (Jakarta - Menteng)
+            3 => [-7.9467, 112.6156], // Garda Speed Garage (Malang - Lowokwaru)
+            4 => [-7.2658, 112.7521], // Anwar Jaya Mobil (Surabaya - Gubeng)
+            5 => [-6.1652, 106.8477], // Rapid Wheel Service (Jakarta - Kemayoran)
+            6 => [-7.9772, 112.6338], // Sinar Jaya Bengkel (Malang - Klojen)
+            7 => [-7.2612, 112.7376], // Prima Motor (Surabaya - Tegalsari)
+            8 => [-6.1889, 106.8295], // Mitra Teknik (Jakarta - Menteng)
+            9 => [-7.9912, 112.6194], // Abadi Jaya Otomotif (Malang - Sukun)
+        ];
+
         for ($i = 0; $i < 10; $i++) {
             $bengkelUser = User::create([
                 'name' => 'Pemilik ' . $workshopNames[$i],
@@ -103,6 +117,7 @@ class DatabaseSeeder extends Seeder
             $bengkelUsers[] = $bengkelUser;
 
             $districtIdx = $i % count($districtModels);
+            $coords = $workshopCoords[$i];
             $workshop = Workshop::create([
                 'user_id' => $bengkelUser->id,
                 'name' => $workshopNames[$i],
@@ -113,14 +128,17 @@ class DatabaseSeeder extends Seeder
                 'district_id' => $districtModels[$districtIdx]->id ?? null,
                 'phone' => '08123456789' . $i,
                 'email' => $bengkelUser->email,
+                'latitude' => $coords[0],
+                'longitude' => $coords[1],
                 'is_verified' => $i < 7,
                 'opening_hours' => [
-                    'Senin' => '08:00 - 17:00',
-                    'Selasa' => '08:00 - 17:00',
-                    'Rabu' => '08:00 - 17:00',
-                    'Kamis' => '08:00 - 17:00',
-                    'Jumat' => '08:00 - 17:00',
-                    'Sabtu' => '08:00 - 15:00',
+                    'senin' => '08:00 - 17:00',
+                    'selasa' => '08:00 - 17:00',
+                    'rabu' => '08:00 - 17:00',
+                    'kamis' => '08:00 - 17:00',
+                    'jumat' => '08:00 - 17:00',
+                    'sabtu' => '08:00 - 15:00',
+                    'minggu' => 'Tutup',
                 ],
             ]);
 
