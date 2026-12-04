@@ -411,22 +411,26 @@ $marqueeItems = [
   </div>
 </section>
 
-{{-- CTA BAND --}}
-<section class="cta-band">
-  <div class="container cta-band__inner">
-    <div>
-      <h2>Siap jadwalkan perawatan kendaraan Anda?</h2>
-      <p>Temukan bengkel mitra terdekat di peta atau hubungi tim support kami jika butuh rekomendasi layanan.</p>
-    </div>
-    <div class="cta-band__actions">
-      <a href="https://wa.me/6281234567890?text=Halo%20OtoGap%2C%20saya%20butuh%20bantuan" target="_blank" rel="noopener" class="btn btn--whatsapp btn--lg">
-        <i data-lucide="message-circle" class="icon"></i>
-        <span>Hubungi Support</span>
-      </a>
-      <a href="{{ route('workshops.index') }}" class="btn btn--primary btn--lg">
-        <i data-lucide="map-pin" class="icon"></i>
-        <span>Buka Peta Bengkel</span>
-      </a>
+{{-- CTA CARD --}}
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-card">
+      <div class="cta-band__inner">
+        <div>
+          <h2>Siap jadwalkan perawatan kendaraan Anda?</h2>
+          <p>Temukan bengkel mitra terdekat di peta atau hubungi tim support kami jika butuh rekomendasi layanan.</p>
+        </div>
+        <div class="cta-band__actions">
+          <a href="https://wa.me/6281234567890?text=Halo%20OtoGap%2C%20saya%20butuh%20bantuan" target="_blank" rel="noopener" class="btn btn--outline-light btn--lg">
+            <i data-lucide="message-circle" class="icon"></i>
+            <span>Hubungi Support</span>
+          </a>
+          <a href="{{ route('workshops.index') }}" class="btn btn--primary btn--lg">
+            <i data-lucide="map-pin" class="icon"></i>
+            <span>Buka Peta Bengkel</span>
+          </a>
+        </div>
+      </div>
     </div>
   </div>
 </section>

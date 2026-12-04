@@ -1484,11 +1484,18 @@ dialog.app-drawer::backdrop {
   }
 }
 
-/* ===== CTA BANNER ===== */
-.cta-band {
-  background: var(--charcoal-900);
+/* ===== CTA CARD ===== */
+.cta-section {
+  padding: 28px 0 12px;
+}
+
+.cta-card {
+  background: var(--charcoal-800);
+  border: 1px solid var(--charcoal-700);
+  border-radius: 20px;
+  padding: 40px 44px;
   color: #FFFFFF;
-  padding: 56px 0;
+  box-shadow: var(--shadow-md);
 }
 
 .cta-band__inner {
@@ -1499,13 +1506,13 @@ dialog.app-drawer::backdrop {
   flex-wrap: wrap;
 }
 
-.cta-band h2 {
+.cta-card h2 {
   color: #FFFFFF;
-  font-size: clamp(1.5rem, 2.8vw, 2rem);
+  font-size: clamp(1.45rem, 2.6vw, 1.9rem);
   margin-bottom: 8px;
 }
 
-.cta-band p {
+.cta-card p {
   color: #B4B8C4;
   max-width: 520px;
 }
@@ -1514,6 +1521,12 @@ dialog.app-drawer::backdrop {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .cta-card {
+    padding: 28px 22px;
+  }
 }
 
 /* ===== SPLIT-VIEW MAP FINDER (/bengkel) ===== */
