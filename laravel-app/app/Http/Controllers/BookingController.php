@@ -9,6 +9,7 @@ use App\Models\Transaction;
 use App\Models\Workshop;
 use App\Models\Vehicle;
 use App\Support\PromoCode;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -21,6 +22,18 @@ class BookingController extends Controller
         $paymentMethods = PaymentMethod::where('is_active', true)->get();
 
         return view('bookings.create', compact('workshop', 'vehicles', 'paymentMethods'));
+    }
+
+    public function availableSlots(Request $request)
+    {
+        $validated = $request->validate([
+            'workshop_id' => 'required|exists:workshops,id',
+            'date' => 'required|date|after_or_equal:today',
+        ]);
+
+        $workshop = Workshop::findOrFail($validated['workshop_id']);
+
+        return response()->json($this->buildSlotsForDate($workshop, $validated['date']));
     }
 
     public function checkPromo(Request $request)
@@ -64,6 +77,19 @@ class BookingController extends Controller
 
         try {
             $workshop = Workshop::findOrFail($request->workshop_id);
+
+            $slotCheck = $this->buildSlotsForDate($workshop, $request->booking_date);
+            if ($slotCheck['closed']) {
+                return back()->withInput()->with('error', 'Bengkel tutup pada tanggal yang dipilih. Silakan pilih hari lain.');
+            }
+
+            $matchedSlot = collect($slotCheck['slots'])->firstWhere('time', $request->booking_time);
+            if (!$matchedSlot) {
+                return back()->withInput()->with('error', 'Jam booking di luar jam operasional bengkel.');
+            }
+            if ($matchedSlot['is_full']) {
+                return back()->withInput()->with('error', 'Slot jam ' . $request->booking_time . ' sudah penuh. Silakan pilih jam lain.');
+            }
 
             $subtotal = 0;
             $serviceData = [];
@@ -114,5 +140,84 @@ class BookingController extends Controller
         } catch (\Exception $e) {
             return back()->withInput()->with('error', 'Gagal membuat booking. Silakan coba lagi.');
         }
+    }
+
+    private function buildSlotsForDate(Workshop $workshop, string $date): array
+    {
+        $parsedDate = Carbon::parse($date);
+        $hoursStr = '08:00 - 17:00';
+
+        if (is_array($workshop->opening_hours) && !empty($workshop->opening_hours)) {
+            $dayAliases = [
+                0 => ['sunday', 'minggu'],
+                1 => ['monday', 'senin'],
+                2 => ['tuesday', 'selasa'],
+                3 => ['wednesday', 'rabu'],
+                4 => ['thursday', 'kamis'],
+                5 => ['friday', 'jumat'],
+                6 => ['saturday', 'sabtu'],
+            ];
+            $normalized = [];
+            foreach ($workshop->opening_hours as $k => $v) {
+                $normalized[strtolower(trim((string) $k))] = trim((string) $v);
+            }
+            foreach ($dayAliases[$parsedDate->dayOfWeek] ?? [] as $alias) {
+                if (!empty($normalized[$alias])) {
+                    $hoursStr = $normalized[$alias];
+                    break;
+                }
+            }
+        }
+
+        if (strcasecmp($hoursStr, 'Tutup') === 0) {
+            return ['closed' => true, 'hours' => 'Tutup', 'slots' => []];
+        }
+
+        $openHour = 8;
+        $closeHour = 17;
+        $parts = array_map('trim', explode('-', $hoursStr));
+        if (count($parts) === 2) {
+            try {
+                $openHour = (int) Carbon::parse($parts[0])->format('G');
+                $closeHour = (int) Carbon::parse($parts[1])->format('G');
+            } catch (\Exception $e) {
+                $openHour = 8;
+                $closeHour = 17;
+            }
+        }
+
+        if ($closeHour <= $openHour) {
+            return ['closed' => true, 'hours' => $hoursStr, 'slots' => []];
+        }
+
+        $capacity = 2;
+        $bookedCounts = Booking::where('workshop_id', $workshop->id)
+            ->whereDate('booking_date', $parsedDate->toDateString())
+            ->where('status', '!=', 'cancelled')
+            ->selectRaw('booking_time, COUNT(*) as total')
+            ->groupBy('booking_time')
+            ->pluck('total', 'booking_time');
+
+        $isToday = $parsedDate->isToday();
+        $currentHour = (int) now()->format('G');
+
+        $slots = [];
+        for ($h = $openHour; $h < $closeHour; $h++) {
+            $time = sprintf('%02d:00', $h);
+            $count = (int) ($bookedCounts[$time] ?? 0);
+            $isFull = $count >= $capacity;
+            $isPast = $isToday && $h <= $currentHour;
+
+            $slots[] = [
+                'time' => $time,
+                'booked_count' => $count,
+                'capacity' => $capacity,
+                'is_full' => $isFull,
+                'is_past' => $isPast,
+                'available' => !$isFull && !$isPast,
+            ];
+        }
+
+        return ['closed' => false, 'hours' => $hoursStr, 'slots' => $slots];
     }
 }
