@@ -1,9 +1,60 @@
-<aside class="sidebar" id="sidebar">
+<div class="dash-mobile-bar">
+  <span style="font-family:var(--font-display);font-weight:700;font-size:0.95rem;">Menu Bengkel</span>
+  <button type="button" id="dashDrawerOpen" aria-controls="dashNavDrawer" aria-expanded="false">
+    <i data-lucide="panel-left" class="icon-sm"></i>
+    <span>Menu</span>
+  </button>
+</div>
+
+<aside class="sidebar" aria-label="Menu Bengkel">
   <p class="sidebar__title">Menu Bengkel</p>
-  <a href="{{ route('workshop.dashboard') }}" class="sidebar__link {{ request()->routeIs('workshop.dashboard') ? 'is-active' : '' }}">📊 Dashboard</a>
-  <a href="{{ route('workshop.edit') }}" class="sidebar__link {{ request()->routeIs('workshop.edit') ? 'is-active' : '' }}">🏪 Edit Bengkel</a>
-  <a href="{{ route('workshop.services') }}" class="sidebar__link {{ request()->routeIs('workshop.services*') ? 'is-active' : '' }}">🔧 Layanan</a>
-  <a href="{{ route('workshop.bookings') }}" class="sidebar__link {{ request()->routeIs('workshop.bookings*') ? 'is-active' : '' }}">📋 Booking</a>
-  <a href="{{ route('profile.edit') }}" class="sidebar__link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">👤 Profil</a>
-  <a href="{{ route('home') }}" class="sidebar__link">🏠 Beranda</a>
+  <a href="{{ route('workshop.dashboard') }}" class="sidebar__link {{ request()->routeIs('workshop.dashboard') ? 'is-active' : '' }}">
+    <i data-lucide="layout-dashboard" class="icon"></i> <span>Dashboard</span>
+  </a>
+  <a href="{{ route('workshop.edit') }}" class="sidebar__link {{ request()->routeIs('workshop.edit') ? 'is-active' : '' }}">
+    <i data-lucide="store" class="icon"></i> <span>Edit Bengkel</span>
+  </a>
+  <a href="{{ route('workshop.services') }}" class="sidebar__link {{ request()->routeIs('workshop.services*') ? 'is-active' : '' }}">
+    <i data-lucide="wrench" class="icon"></i> <span>Layanan</span>
+  </a>
+  <a href="{{ route('workshop.bookings') }}" class="sidebar__link {{ request()->routeIs('workshop.bookings*') ? 'is-active' : '' }}">
+    <i data-lucide="clipboard-list" class="icon"></i> <span>Booking</span>
+  </a>
+  <a href="{{ route('profile.edit') }}" class="sidebar__link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
+    <i data-lucide="user" class="icon"></i> <span>Profil</span>
+  </a>
+  <a href="{{ route('home') }}" class="sidebar__link">
+    <i data-lucide="home" class="icon"></i> <span>Beranda</span>
+  </a>
 </aside>
+
+<dialog class="app-drawer" id="dashNavDrawer" aria-label="Menu Bengkel">
+  <div class="app-drawer__panel" style="background:var(--charcoal-900);color:#FFFFFF;border-color:var(--charcoal-700);">
+    <div class="app-drawer__head" style="border-color:var(--charcoal-700);">
+      <span style="font-family:var(--font-display);font-weight:700;">Menu Bengkel</span>
+      <button type="button" class="app-drawer__close" id="dashDrawerClose" aria-label="Tutup menu" style="background:var(--charcoal-800);border-color:var(--charcoal-700);color:#FFFFFF;" autofocus>
+        <i data-lucide="x" class="icon"></i>
+      </button>
+    </div>
+    <nav class="app-drawer__nav">
+      <a href="{{ route('workshop.dashboard') }}" class="sidebar__link {{ request()->routeIs('workshop.dashboard') ? 'is-active' : '' }}">
+        <i data-lucide="layout-dashboard" class="icon"></i> <span>Dashboard</span>
+      </a>
+      <a href="{{ route('workshop.edit') }}" class="sidebar__link {{ request()->routeIs('workshop.edit') ? 'is-active' : '' }}">
+        <i data-lucide="store" class="icon"></i> <span>Edit Bengkel</span>
+      </a>
+      <a href="{{ route('workshop.services') }}" class="sidebar__link {{ request()->routeIs('workshop.services*') ? 'is-active' : '' }}">
+        <i data-lucide="wrench" class="icon"></i> <span>Layanan</span>
+      </a>
+      <a href="{{ route('workshop.bookings') }}" class="sidebar__link {{ request()->routeIs('workshop.bookings*') ? 'is-active' : '' }}">
+        <i data-lucide="clipboard-list" class="icon"></i> <span>Booking</span>
+      </a>
+      <a href="{{ route('profile.edit') }}" class="sidebar__link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
+        <i data-lucide="user" class="icon"></i> <span>Profil</span>
+      </a>
+      <a href="{{ route('home') }}" class="sidebar__link">
+        <i data-lucide="home" class="icon"></i> <span>Beranda</span>
+      </a>
+    </nav>
+  </div>
+</dialog>

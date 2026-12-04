@@ -1,11 +1,72 @@
-<aside class="sidebar" id="sidebar">
+<div class="dash-mobile-bar">
+  <span style="font-family:var(--font-display);font-weight:700;font-size:0.95rem;">Menu Admin</span>
+  <button type="button" id="dashDrawerOpen" aria-controls="dashNavDrawer" aria-expanded="false">
+    <i data-lucide="panel-left" class="icon-sm"></i>
+    <span>Menu</span>
+  </button>
+</div>
+
+<aside class="sidebar" aria-label="Menu Admin">
   <p class="sidebar__title">Menu Admin</p>
-  <a href="{{ route('admin.dashboard') }}" class="sidebar__link {{ request()->routeIs('admin.dashboard') ? 'is-active' : '' }}">📊 Dashboard</a>
-  <a href="{{ route('admin.users') }}" class="sidebar__link {{ request()->routeIs('admin.users*') ? 'is-active' : '' }}">👥 Users</a>
-  <a href="{{ route('admin.workshops') }}" class="sidebar__link {{ request()->routeIs('admin.workshops*') ? 'is-active' : '' }}">🏪 Bengkel</a>
-  <a href="{{ route('admin.categories') }}" class="sidebar__link {{ request()->routeIs('admin.categories*') ? 'is-active' : '' }}">📂 Kategori</a>
-  <a href="{{ route('admin.cities') }}" class="sidebar__link {{ request()->routeIs('admin.cities*') ? 'is-active' : '' }}">🏙️ Kota</a>
-  <a href="{{ route('admin.bookings') }}" class="sidebar__link {{ request()->routeIs('admin.bookings*') ? 'is-active' : '' }}">📋 Semua Booking</a>
-  <a href="{{ route('profile.edit') }}" class="sidebar__link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">👤 Profil</a>
-  <a href="{{ route('home') }}" class="sidebar__link">🏠 Beranda</a>
+  <a href="{{ route('admin.dashboard') }}" class="sidebar__link {{ request()->routeIs('admin.dashboard') ? 'is-active' : '' }}">
+    <i data-lucide="layout-dashboard" class="icon"></i> <span>Dashboard</span>
+  </a>
+  <a href="{{ route('admin.users') }}" class="sidebar__link {{ request()->routeIs('admin.users*') ? 'is-active' : '' }}">
+    <i data-lucide="users" class="icon"></i> <span>Users</span>
+  </a>
+  <a href="{{ route('admin.workshops') }}" class="sidebar__link {{ request()->routeIs('admin.workshops*') ? 'is-active' : '' }}">
+    <i data-lucide="store" class="icon"></i> <span>Bengkel</span>
+  </a>
+  <a href="{{ route('admin.categories') }}" class="sidebar__link {{ request()->routeIs('admin.categories*') ? 'is-active' : '' }}">
+    <i data-lucide="folder-kanban" class="icon"></i> <span>Kategori</span>
+  </a>
+  <a href="{{ route('admin.cities') }}" class="sidebar__link {{ request()->routeIs('admin.cities*') ? 'is-active' : '' }}">
+    <i data-lucide="map-pin" class="icon"></i> <span>Kota</span>
+  </a>
+  <a href="{{ route('admin.bookings') }}" class="sidebar__link {{ request()->routeIs('admin.bookings*') ? 'is-active' : '' }}">
+    <i data-lucide="clipboard-list" class="icon"></i> <span>Semua Booking</span>
+  </a>
+  <a href="{{ route('profile.edit') }}" class="sidebar__link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
+    <i data-lucide="user" class="icon"></i> <span>Profil</span>
+  </a>
+  <a href="{{ route('home') }}" class="sidebar__link">
+    <i data-lucide="home" class="icon"></i> <span>Beranda</span>
+  </a>
 </aside>
+
+<dialog class="app-drawer" id="dashNavDrawer" aria-label="Menu Admin">
+  <div class="app-drawer__panel" style="background:var(--charcoal-900);color:#FFFFFF;border-color:var(--charcoal-700);">
+    <div class="app-drawer__head" style="border-color:var(--charcoal-700);">
+      <span style="font-family:var(--font-display);font-weight:700;">Menu Admin</span>
+      <button type="button" class="app-drawer__close" id="dashDrawerClose" aria-label="Tutup menu" style="background:var(--charcoal-800);border-color:var(--charcoal-700);color:#FFFFFF;" autofocus>
+        <i data-lucide="x" class="icon"></i>
+      </button>
+    </div>
+    <nav class="app-drawer__nav">
+      <a href="{{ route('admin.dashboard') }}" class="sidebar__link {{ request()->routeIs('admin.dashboard') ? 'is-active' : '' }}">
+        <i data-lucide="layout-dashboard" class="icon"></i> <span>Dashboard</span>
+      </a>
+      <a href="{{ route('admin.users') }}" class="sidebar__link {{ request()->routeIs('admin.users*') ? 'is-active' : '' }}">
+        <i data-lucide="users" class="icon"></i> <span>Users</span>
+      </a>
+      <a href="{{ route('admin.workshops') }}" class="sidebar__link {{ request()->routeIs('admin.workshops*') ? 'is-active' : '' }}">
+        <i data-lucide="store" class="icon"></i> <span>Bengkel</span>
+      </a>
+      <a href="{{ route('admin.categories') }}" class="sidebar__link {{ request()->routeIs('admin.categories*') ? 'is-active' : '' }}">
+        <i data-lucide="folder-kanban" class="icon"></i> <span>Kategori</span>
+      </a>
+      <a href="{{ route('admin.cities') }}" class="sidebar__link {{ request()->routeIs('admin.cities*') ? 'is-active' : '' }}">
+        <i data-lucide="map-pin" class="icon"></i> <span>Kota</span>
+      </a>
+      <a href="{{ route('admin.bookings') }}" class="sidebar__link {{ request()->routeIs('admin.bookings*') ? 'is-active' : '' }}">
+        <i data-lucide="clipboard-list" class="icon"></i> <span>Semua Booking</span>
+      </a>
+      <a href="{{ route('profile.edit') }}" class="sidebar__link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
+        <i data-lucide="user" class="icon"></i> <span>Profil</span>
+      </a>
+      <a href="{{ route('home') }}" class="sidebar__link">
+        <i data-lucide="home" class="icon"></i> <span>Beranda</span>
+      </a>
+    </nav>
+  </div>
+</dialog>

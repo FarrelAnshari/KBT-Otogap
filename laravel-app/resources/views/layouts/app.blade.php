@@ -1,154 +1,275 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'OtoGap') — OtoGap</title>
-   <link rel="stylesheet" href="{{ secure_asset('style.css') }}">
-<link rel="stylesheet" href="{{ secure_asset('css/dashboard.css') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
-    @yield('head')
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>@yield('title', 'OtoGap') — OtoGap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ asset('style.css?v=2') }}">
+  <link rel="stylesheet" href="{{ asset('css/dashboard.css?v=2') }}">
+  @yield('head')
 </head>
-<body>
+<body class="@yield('body_class')">
 
-<header class="navbar">
+<header class="navbar" id="siteNavbar">
   <div class="container navbar__inner">
-    <a href="{{ route('home') }}" class="brand" style="display:flex;align-items:center;">
-      <img src="{{ asset('logo.png') }}" alt="OtoGap Logo" style="height:40px;width:auto;">
+    <a href="{{ route('home') }}" class="brand" aria-label="OtoGap Beranda">
+      <img src="{{ asset('logo.png') }}" alt="OtoGap">
     </a>
-    <nav class="navlinks" id="navlinks">
+
+    <nav class="navlinks" aria-label="Navigasi utama">
       <a href="{{ route('home') }}" class="navlink {{ request()->routeIs('home') ? 'is-active' : '' }}">Beranda</a>
-      <a href="{{ route('workshops.index') }}" class="navlink {{ request()->routeIs('workshops.*') ? 'is-active' : '' }}">Bengkel</a>
+      <a href="{{ route('workshops.index') }}" class="navlink {{ request()->routeIs('workshops.*') ? 'is-active' : '' }}">Cari Bengkel</a>
       <a href="{{ route('layanan') }}" class="navlink {{ request()->routeIs('layanan') ? 'is-active' : '' }}">Layanan</a>
       <a href="{{ route('tentang') }}" class="navlink {{ request()->routeIs('tentang') ? 'is-active' : '' }}">Tentang Kami</a>
     </nav>
+
     <div class="navbar__actions">
       @auth
-        <a href="{{ route('dashboard') }}" class="link-muted" style="display:flex;align-items:center;gap:6px;">
-          <span style="width:28px;height:28px;border-radius:50%;background:var(--blue-100);display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:var(--blue-600);">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</span>
-          {{ Auth::user()->name }}
+        <a href="{{ route('dashboard') }}" class="nav-user-pill">
+          <span class="nav-user-avatar">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</span>
+          <span>{{ Auth::user()->name }}</span>
         </a>
         <form action="{{ route('logout') }}" method="POST" style="display:inline;">
           @csrf
-          <button type="submit" class="btn btn--outline btn--sm">Keluar</button>
+          <button type="submit" class="btn btn--outline btn--sm">
+            <i data-lucide="log-out" class="icon-sm"></i>
+            <span>Keluar</span>
+          </button>
         </form>
       @else
-        <a href="{{ route('login') }}" class="link-muted">Masuk</a>
+        <a href="{{ route('login') }}" class="btn btn--ghost btn--sm">Masuk</a>
         <a href="{{ route('register') }}" class="btn btn--primary btn--sm">Daftar</a>
       @endauth
     </div>
-    <button class="navtoggle" id="navtoggle" aria-label="Buka menu">☰</button>
+
+    <button type="button" class="navtoggle" id="mobileNavOpen" aria-label="Buka menu navigasi" aria-controls="mobileNavDrawer" aria-expanded="false">
+      <i data-lucide="menu" class="icon"></i>
+    </button>
   </div>
 </header>
 
-@yield('content')
+<dialog class="app-drawer" id="mobileNavDrawer" aria-label="Menu navigasi">
+  <div class="app-drawer__panel">
+    <div class="app-drawer__head">
+      <a href="{{ route('home') }}" class="brand">
+        <img src="{{ asset('logo.png') }}" alt="OtoGap" style="height:30px;">
+      </a>
+      <button type="button" class="app-drawer__close" id="mobileNavClose" aria-label="Tutup menu" autofocus>
+        <i data-lucide="x" class="icon"></i>
+      </button>
+    </div>
+
+    <nav class="app-drawer__nav" aria-label="Menu mobile">
+      <a href="{{ route('home') }}" class="app-drawer__link {{ request()->routeIs('home') ? 'is-active' : '' }}">
+        <i data-lucide="home" class="icon"></i> Beranda
+      </a>
+      <a href="{{ route('workshops.index') }}" class="app-drawer__link {{ request()->routeIs('workshops.*') ? 'is-active' : '' }}">
+        <i data-lucide="map-pin" class="icon"></i> Cari Bengkel
+      </a>
+      <a href="{{ route('layanan') }}" class="app-drawer__link {{ request()->routeIs('layanan') ? 'is-active' : '' }}">
+        <i data-lucide="wrench" class="icon"></i> Layanan
+      </a>
+      <a href="{{ route('tentang') }}" class="app-drawer__link {{ request()->routeIs('tentang') ? 'is-active' : '' }}">
+        <i data-lucide="info" class="icon"></i> Tentang Kami
+      </a>
+    </nav>
+
+    <div class="app-drawer__footer">
+      @auth
+        <a href="{{ route('dashboard') }}" class="btn btn--charcoal btn--full">
+          <i data-lucide="layout-dashboard" class="icon-sm"></i>
+          <span>Dashboard ({{ Auth::user()->name }})</span>
+        </a>
+        <form action="{{ route('logout') }}" method="POST">
+          @csrf
+          <button type="submit" class="btn btn--outline btn--full">
+            <i data-lucide="log-out" class="icon-sm"></i>
+            <span>Keluar</span>
+          </button>
+        </form>
+      @else
+        <a href="{{ route('login') }}" class="btn btn--outline btn--full">Masuk</a>
+        <a href="{{ route('register') }}" class="btn btn--primary btn--full">Daftar Sekarang</a>
+      @endauth
+    </div>
+  </div>
+</dialog>
+
+<main>
+  @yield('content')
+</main>
 
 <footer class="footer">
   <div class="container footer__grid">
     <div class="footer__brand">
-      <img src="{{ asset('logo-white.png') }}" alt="OtoGap" style="height:40px;width:auto;margin-bottom:8px;">
-      <p>Platform pencarian dan booking bengkel otomotif tepercaya di seluruh Indonesia.</p>
+      <img src="{{ asset('logo-white.png') }}" alt="OtoGap" style="height:36px;width:auto;">
+      <p>Platform pencarian, estimasi harga transparan, dan booking bengkel otomotif terverifikasi di Indonesia.</p>
       <div class="footer__social">
-        <a href="#" title="Instagram">📸</a>
-        <a href="#" title="Facebook">📘</a>
-        <a href="#" title="TikTok">🎵</a>
-        <a href="#" title="LinkedIn">💼</a>
+        <a href="#" aria-label="Instagram"><i data-lucide="instagram" class="icon-sm"></i></a>
+        <a href="#" aria-label="Facebook"><i data-lucide="facebook" class="icon-sm"></i></a>
+        <a href="#" aria-label="LinkedIn"><i data-lucide="linkedin" class="icon-sm"></i></a>
       </div>
     </div>
+
     <div class="footer__col">
-      <h4>Perusahaan</h4>
+      <h4>Platform</h4>
+      <a href="{{ route('workshops.index') }}">Cari Bengkel</a>
+      <a href="{{ route('layanan') }}">Kategori Layanan</a>
       <a href="{{ route('tentang') }}">Tentang Kami</a>
-      <a href="#">Karier</a>
-      <a href="#">Hubungi Kami</a>
-      <a href="#">Press</a>
+      <a href="{{ route('register') }}">Daftar Mitra</a>
     </div>
+
     <div class="footer__col">
       <h4>Dukungan</h4>
-      <a href="#">Pusat Bantuan</a>
-      <a href="#">FAQ</a>
-      <a href="#">Syarat & Ketentuan</a>
-      <a href="#">Kebijakan Privasi</a>
+      <a href="{{ route('home') }}#faq">Pertanyaan Umum</a>
+      <a href="https://wa.me/6281234567890?text=Halo%20OtoGap%2C%20saya%20butuh%20bantuan" target="_blank" rel="noopener">Hubungi Support</a>
+      <a href="{{ route('login') }}">Masuk Akun</a>
     </div>
+
     <div class="footer__col">
-      <h4>Newsletter</h4>
-      <p style="font-size:0.85rem;margin-bottom:8px;">Dapatkan update promo & bengkel baru tiap minggu.</p>
-      <div class="newsletter" style="margin-top:10px;">
-        <input type="email" placeholder="Alamat email">
-        <button type="button" onclick="alert('Terima kasih! Anda akan menerima update dari OtoGap.')">➤</button>
-      </div>
+      <h4>Info Promo</h4>
+      <p style="font-size:0.86rem;">Dapatkan kabar bengkel mitra baru dan promo servis berkala.</p>
+      <form class="newsletter" onsubmit="event.preventDefault(); window.showOtogapToast('Terima kasih! Email Anda tercatat untuk info promo.', 'success'); this.reset();">
+        <label for="newsletterEmail" class="sr-only">Alamat email</label>
+        <input id="newsletterEmail" type="email" placeholder="Alamat email" required>
+        <button type="submit" aria-label="Kirim email">
+          <i data-lucide="send" class="icon-sm"></i>
+        </button>
+      </form>
     </div>
   </div>
+
   <div class="container footer__bottom">
-    <span>© {{ date('Y') }} OtoGap. Seluruh hak cipta dilindungi.</span>
+    <span>&copy; {{ date('Y') }} OtoGap. Seluruh hak cipta dilindungi.</span>
     <span style="display:flex;gap:16px;">
-      <a href="#" style="color:#aab3d8;">Privacy Policy</a>
-      <a href="#" style="color:#aab3d8;">Terms of Service</a>
+      <a href="{{ route('tentang') }}">Kebijakan Privasi</a>
+      <a href="{{ route('tentang') }}">Syarat &amp; Ketentuan</a>
     </span>
   </div>
 </footer>
 
-{{-- Toast Notifications --}}
 @if(session('success'))
-<div class="toast toast--success" id="toastSuccess">
-  <span>✅</span> {{ session('success') }}
+<div class="toast toast--success" role="status" id="flashToast">
+  <i data-lucide="check-circle-2" class="icon"></i>
+  <span>{{ session('success') }}</span>
 </div>
 @endif
+
 @if(session('error'))
-<div class="toast toast--error" id="toastError">
-  <span>❌</span> {{ session('error') }}
+<div class="toast toast--error" role="alert" id="flashToast">
+  <i data-lucide="alert-circle" class="icon"></i>
+  <span>{{ session('error') }}</span>
 </div>
 @endif
 
+<div class="floating-actions">
+  <button type="button" id="scrollTopBtn" class="fab-btn fab-btn--top" aria-label="Kembali ke atas" onclick="window.scrollTo({top:0})">
+    <i data-lucide="arrow-up" class="icon"></i>
+  </button>
+  <a href="https://wa.me/6281234567890?text=Halo%20OtoGap%2C%20saya%20butuh%20bantuan" target="_blank" rel="noopener" class="fab-btn fab-btn--wa" aria-label="Chat WhatsApp Support">
+    <i data-lucide="message-circle" class="icon"></i>
+  </a>
+</div>
+
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-  // Toast auto-dismiss
-  var toast = document.getElementById('toastSuccess') || document.getElementById('toastError');
-  if (toast) {
-    setTimeout(function() { toast.style.opacity = '0'; toast.style.transform = 'translateX(100px)'; toast.style.transition = 'all .3s ease'; }, 3000);
-    setTimeout(function() { toast.style.display = 'none'; }, 3300);
-  }
-  // Mobile nav toggle
-  var toggle = document.getElementById('navtoggle');
-  var navlinks = document.getElementById('navlinks');
-  if (toggle && navlinks) {
-    toggle.addEventListener('click', function() { navlinks.classList.toggle('is-open'); });
+window.showOtogapToast = function(message, type) {
+  var existing = document.getElementById('dynamicToast');
+  if (existing) existing.remove();
+  var toast = document.createElement('div');
+  toast.id = 'dynamicToast';
+  toast.className = 'toast toast--' + (type === 'error' ? 'error' : 'success');
+  toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+  var iconName = type === 'error' ? 'alert-circle' : 'check-circle-2';
+  toast.innerHTML = '<i data-lucide="' + iconName + '" class="icon"></i><span></span>';
+  toast.querySelector('span').textContent = message;
+  document.body.appendChild(toast);
+  if (window.lucide) lucide.createIcons();
+  setTimeout(function() {
+    toast.style.opacity = '0';
+    toast.style.transition = 'opacity 220ms ease';
+    setTimeout(function() { toast.remove(); }, 240);
+  }, 3200);
+};
+
+window.setupDialogDrawer = function(dialogId, openBtnId, closeBtnId) {
+  var dialog = document.getElementById(dialogId);
+  var openBtn = document.getElementById(openBtnId);
+  var closeBtn = document.getElementById(closeBtnId);
+  if (!dialog || !openBtn) return;
+
+  function openDrawer() {
+    if (typeof dialog.showModal === 'function') {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute('open', '');
+    }
+    openBtn.setAttribute('aria-expanded', 'true');
   }
 
-  // Navbar scroll shadow
-  var navbar = document.querySelector('.navbar');
-  if (navbar) {
-    window.addEventListener('scroll', function() {
-      if (window.scrollY > 10) { navbar.classList.add('scrolled'); }
-      else { navbar.classList.remove('scrolled'); }
-    });
+  function closeDrawer() {
+    if (typeof dialog.close === 'function' && dialog.open) {
+      dialog.close();
+    } else {
+      dialog.removeAttribute('open');
+    }
+    openBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  openBtn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  dialog.addEventListener('click', function(e) {
+    if (e.target === dialog) closeDrawer();
+  });
+  dialog.addEventListener('close', function() {
+    openBtn.setAttribute('aria-expanded', 'false');
+  });
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+  if (window.lucide) {
+    lucide.createIcons();
+  }
+
+  window.setupDialogDrawer('mobileNavDrawer', 'mobileNavOpen', 'mobileNavClose');
+  window.setupDialogDrawer('dashNavDrawer', 'dashDrawerOpen', 'dashDrawerClose');
+
+  var flashToast = document.getElementById('flashToast');
+  if (flashToast) {
+    setTimeout(function() {
+      flashToast.style.opacity = '0';
+      flashToast.style.transition = 'opacity 240ms ease';
+      setTimeout(function() { flashToast.remove(); }, 260);
+    }, 3600);
+  }
+
+  var navbar = document.getElementById('siteNavbar');
+  var topBtn = document.getElementById('scrollTopBtn');
+  window.addEventListener('scroll', function() {
+    if (navbar) navbar.classList.toggle('scrolled', window.scrollY > 8);
+    if (topBtn) topBtn.classList.toggle('is-visible', window.scrollY > 360);
+  }, { passive: true });
+
+  var reveals = document.querySelectorAll('.reveal');
+  if (reveals.length && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(function(el) { io.observe(el); });
+  } else {
+    reveals.forEach(function(el) { el.classList.add('is-visible'); });
   }
 });
 </script>
 @yield('scripts')
-{{-- WhatsApp Floating --}}
-<a href="https://wa.me/6281234567890?text=Halo%20OtoGap%2C%20saya%20butuh%20bantuan" target="_blank" id="whatsappFloat" style="position:fixed;bottom:24px;right:24px;z-index:90;width:56px;height:56px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.5rem;box-shadow:0 4px 16px rgba(37,211,102,0.4);transition:var(--transition);text-decoration:none;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">💬</a>
-
-{{-- Scroll to Top --}}
-<button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="position:fixed;bottom:90px;right:24px;z-index:90;width:44px;height:44px;border-radius:50%;background:var(--blue-600);color:#fff;border:none;font-size:1.2rem;cursor:pointer;box-shadow:var(--shadow-md);opacity:0;transform:translateY(20px);transition:var(--transition);display:flex;align-items:center;justify-content:center;">↑</button>
-
-<script>
-// ... existing scripts ...
-
-// Scroll to Top
-window.addEventListener('scroll', function() {
-  var btn = document.getElementById('scrollTop');
-  if (btn) {
-    if (window.scrollY > 400) {
-      btn.style.opacity = '1';
-      btn.style.transform = 'translateY(0)';
-    } else {
-      btn.style.opacity = '0';
-      btn.style.transform = 'translateY(20px)';
-    }
-  }
-});
-</script>
 </body>
 </html>
