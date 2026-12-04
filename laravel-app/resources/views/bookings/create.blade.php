@@ -1,6 +1,15 @@
 @extends('layouts.app')
 @section('title', 'Booking Servis - ' . $workshop->name)
 
+@php
+$paymentIcon = function ($name) {
+    $lower = strtolower($name ?? '');
+    if (str_contains($lower, 'transfer') || str_contains($lower, 'bank')) return 'landmark';
+    if (str_contains($lower, 'wallet') || str_contains($lower, 'ovo') || str_contains($lower, 'gopay')) return 'wallet';
+    return 'banknote';
+};
+@endphp
+
 @section('content')
 <section class="container section" style="padding-top:28px;">
   <div style="margin-bottom:24px;">
@@ -61,7 +70,7 @@
           </button>
         </div>
 
-        {{-- STEP 02: JADWAL --}}
+        {{-- STEP 02: JADWAL DINAMIS --}}
         <div class="booking-step-card">
           <div class="booking-step-head">
             <span class="booking-step-num">02</span>
@@ -70,19 +79,17 @@
 
           <div class="form-group" style="margin-bottom:16px;">
             <label for="bookingDate">Tanggal Booking *</label>
-            <input type="date" id="bookingDate" name="booking_date" required min="{{ date('Y-m-d') }}" value="{{ old('booking_date', date('Y-m-d')) }}" onchange="updateBookingSummary()">
+            <input type="date" id="bookingDate" name="booking_date" required min="{{ date('Y-m-d') }}" value="{{ old('booking_date', date('Y-m-d')) }}" onchange="loadAvailableSlots()">
           </div>
 
           <div class="form-group">
-            <label for="bookingTimeSelect">Pilih Jam Kedatangan *</label>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <label for="bookingTimeInput">Pilih Jam Kedatangan *</label>
+              <span id="hoursCaption" class="tabular-nums" style="font-size:0.8rem;color:var(--ink-muted);">Memuat slot...</span>
+            </div>
             <input type="hidden" name="booking_time" id="bookingTimeInput" value="{{ old('booking_time') }}" required>
-            <div class="slot-grid" id="slotGrid">
-              @foreach(range(8, 17) as $hour)
-              @php $timeVal = sprintf('%02d:00', $hour); @endphp
-              <button type="button" class="slot-btn {{ old('booking_time') === $timeVal ? 'is-selected' : '' }}" data-time="{{ $timeVal }}" onclick="selectTimeSlot('{{ $timeVal }}', this)">
-                {{ $timeVal }}
-              </button>
-              @endforeach
+            <div id="slotContainer">
+              <div class="slot-grid" id="slotGrid"></div>
             </div>
           </div>
         </div>
@@ -98,7 +105,7 @@
           <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;" id="servicesList">
             @foreach($workshop->services as $service)
             <label class="service-option">
-              <input type="checkbox" name="services[]" value="{{ $service->id }}" class="service-checkbox" data-name="{{ $service->name }}" data-price="{{ $service->price }}" onchange="updateBookingSummary()">
+              <input type="checkbox" name="services[]" value="{{ $service->id }}" class="service-checkbox" data-name="{{ $service->name }}" data-price="{{ $service->price }}" {{ in_array($service->id, old('services', [])) ? 'checked' : '' }} onchange="onServicesChanged()">
               <span style="flex:1;min-width:0;">
                 <strong style="display:block;font-size:0.94rem;">{{ $service->name }}</strong>
                 <span style="color:var(--ink-secondary);font-size:0.82rem;">{{ $service->description ?? ($service->serviceCategory->name ?? 'Layanan bengkel') }} · <span style="text-transform:capitalize;">{{ $service->vehicle_type }}</span></span>
@@ -114,6 +121,47 @@
           <div class="form-group">
             <label for="bookingNotes">Catatan Tambahan (Opsional)</label>
             <textarea id="bookingNotes" name="notes" placeholder="Contoh: transmisi matic, ada suara berdecit saat mengerem...">{{ old('notes') }}</textarea>
+          </div>
+        </div>
+
+        {{-- STEP 04: PEMBAYARAN & KODE PROMO --}}
+        <div class="booking-step-card">
+          <div class="booking-step-head">
+            <span class="booking-step-num">04</span>
+            <h2 style="font-size:1.12rem;">Metode Pembayaran &amp; Kode Promo</h2>
+          </div>
+
+          <div class="form-group" style="margin-bottom:18px;">
+            <label>Pilih Metode Pembayaran *</label>
+            @if($paymentMethods->count())
+            <div class="payment-grid">
+              @foreach($paymentMethods as $pm)
+              @php
+                $isChecked = old('payment_method_id') ? (old('payment_method_id') == $pm->id) : $loop->first;
+              @endphp
+              <label class="payment-option">
+                <input type="radio" name="payment_method_id" value="{{ $pm->id }}" data-label="{{ $pm->name }}" {{ $isChecked ? 'checked' : '' }} onchange="updateBookingSummary()">
+                <i data-lucide="{{ $paymentIcon($pm->name) }}" class="icon-sm" style="color:var(--accent);"></i>
+                <span style="font-weight:600;font-size:0.88rem;">{{ $pm->name }}</span>
+              </label>
+              @endforeach
+            </div>
+            @endif
+          </div>
+
+          <div class="form-group">
+            <label for="promoCodeInput">Kode Promo (Opsional)</label>
+            <div class="promo-row">
+              <input type="text" name="promo_code" id="promoCodeInput" value="{{ old('promo_code') }}" placeholder="Contoh: HEMAT20">
+              <button type="button" class="btn btn--charcoal btn--sm" style="height:40px;" onclick="applyPromoCode()">Terapkan</button>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;">
+              <span style="font-size:0.78rem;color:var(--ink-muted);">Kode tersedia:</span>
+              <button type="button" class="chip-btn" style="padding:3px 9px;font-size:0.76rem;" onclick="pickPromo('HEMAT20')">HEMAT20</button>
+              <button type="button" class="chip-btn" style="padding:3px 9px;font-size:0.76rem;" onclick="pickPromo('SERVIS10')">SERVIS10</button>
+              <button type="button" class="chip-btn" style="padding:3px 9px;font-size:0.76rem;" onclick="pickPromo('OTOGAP50')">OTOGAP50</button>
+            </div>
+            <p id="promoFeedback" style="font-size:0.82rem;margin-top:6px;min-height:18px;"></p>
           </div>
         </div>
       </form>
@@ -187,6 +235,10 @@
             <span style="color:var(--ink-secondary);">Jam</span>
             <strong id="sumTime" class="tabular-nums">{{ old('booking_time') ?: 'Belum dipilih' }}</strong>
           </div>
+          <div style="display:flex;justify-content:space-between;gap:8px;">
+            <span style="color:var(--ink-secondary);">Pembayaran</span>
+            <strong id="sumPayment">-</strong>
+          </div>
         </div>
 
         <div style="margin-bottom:14px;">
@@ -194,9 +246,19 @@
           <div id="sumServices" style="font-size:0.86rem;color:var(--ink-muted);">Belum ada layanan dipilih.</div>
         </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:14px;background:var(--surface-page);border-radius:var(--radius-sm);margin-bottom:16px;">
-          <span style="font-weight:600;">Estimasi Total</span>
-          <strong id="totalPrice" class="tabular-nums" style="font-size:1.25rem;color:var(--accent);">Rp0</strong>
+        <div style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;background:var(--surface-page);border-radius:var(--radius-sm);margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.86rem;color:var(--ink-secondary);">
+            <span>Subtotal</span>
+            <span id="subtotalPrice" class="tabular-nums">Rp0</span>
+          </div>
+          <div id="discountRow" style="display:none;justify-content:space-between;font-size:0.86rem;color:var(--success);font-weight:600;">
+            <span>Diskon Promo</span>
+            <span id="discountPrice" class="tabular-nums">-Rp0</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid var(--border-crisp);">
+            <span style="font-weight:700;">Total Akhir</span>
+            <strong id="totalPrice" class="tabular-nums" style="font-size:1.25rem;color:var(--accent);">Rp0</strong>
+          </div>
         </div>
 
         <button type="submit" form="bookingForm" class="btn btn--primary btn--full btn--lg" onclick="return validateBookingSubmit()">
@@ -211,6 +273,9 @@
 
 @section('scripts')
 <script>
+var currentSubtotal = 0;
+var appliedDiscount = 0;
+
 function toggleAddVehicle(show) {
   var section = document.getElementById('addVehicleSection');
   if (!section) return;
@@ -219,11 +284,109 @@ function toggleAddVehicle(show) {
 }
 
 function selectTimeSlot(time, btn) {
+  if (btn && btn.disabled) return;
   var input = document.getElementById('bookingTimeInput');
   if (input) input.value = time;
   document.querySelectorAll('.slot-btn').forEach(function(el) { el.classList.remove('is-selected'); });
   if (btn) btn.classList.add('is-selected');
   updateBookingSummary();
+}
+
+function loadAvailableSlots() {
+  var dateEl = document.getElementById('bookingDate');
+  var container = document.getElementById('slotContainer');
+  var hoursCaption = document.getElementById('hoursCaption');
+  var timeInput = document.getElementById('bookingTimeInput');
+  if (!dateEl || !container) return;
+
+  var dateVal = dateEl.value;
+  var selectedTime = timeInput ? timeInput.value : '';
+  updateBookingSummary();
+
+  fetch('{{ route('bookings.slots') }}?workshop_id={{ $workshop->id }}&date=' + encodeURIComponent(dateVal))
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (hoursCaption) {
+        hoursCaption.textContent = data.closed ? 'Tutup' : 'Jam buka: ' + (data.hours || '08:00 - 17:00');
+      }
+
+      if (data.closed || !data.slots || !data.slots.length) {
+        if (timeInput) timeInput.value = '';
+        container.innerHTML = '<div class="slot-closed-banner">Bengkel tutup pada tanggal yang dipilih. Silakan pilih tanggal lain.</div>';
+        updateBookingSummary();
+        return;
+      }
+
+      var anyAvailable = false;
+      var html = '<div class="slot-grid" id="slotGrid">';
+      data.slots.forEach(function(slot) {
+        var isSelected = selectedTime === slot.time && slot.available;
+        if (slot.available) anyAvailable = true;
+        var cls = 'slot-btn' + (isSelected ? ' is-selected' : '') + (!slot.available ? ' is-disabled' : '');
+        var titleText = slot.is_full ? 'Penuh' : (slot.is_past ? 'Sudah lewat' : 'Tersedia (' + (slot.capacity - slot.booked_count) + ' slot)');
+        html += '<button type="button" class="' + cls + '" data-time="' + slot.time + '" title="' + titleText + '" ' + (!slot.available ? 'disabled' : '') + ' onclick="selectTimeSlot(\'' + slot.time + '\', this)">' + slot.time + '</button>';
+      });
+      html += '</div>';
+
+      if (!anyAvailable) {
+        html += '<p style="font-size:0.82rem;color:var(--warning);margin-top:8px;">Semua slot jam hari ini sudah lewat atau penuh. Silakan pilih tanggal besok.</p>';
+      }
+
+      container.innerHTML = html;
+
+      if (timeInput && timeInput.value) {
+        var stillValid = data.slots.some(function(s) { return s.time === timeInput.value && s.available; });
+        if (!stillValid) timeInput.value = '';
+      }
+      updateBookingSummary();
+    })
+    .catch(function() {
+      if (hoursCaption) hoursCaption.textContent = '';
+    });
+}
+
+function onServicesChanged() {
+  updateBookingSummary();
+  var code = document.getElementById('promoCodeInput') ? document.getElementById('promoCodeInput').value.trim() : '';
+  if (code) {
+    applyPromoCode(true);
+  }
+}
+
+function pickPromo(code) {
+  var input = document.getElementById('promoCodeInput');
+  if (input) input.value = code;
+  applyPromoCode(false);
+}
+
+function applyPromoCode(silent) {
+  var input = document.getElementById('promoCodeInput');
+  var feedback = document.getElementById('promoFeedback');
+  if (!input || !feedback) return;
+  var code = input.value.trim();
+
+  if (!code) {
+    appliedDiscount = 0;
+    feedback.textContent = '';
+    updateBookingSummary();
+    return;
+  }
+
+  fetch('{{ route('bookings.checkPromo') }}?code=' + encodeURIComponent(code) + '&subtotal=' + encodeURIComponent(currentSubtotal))
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.valid) {
+        appliedDiscount = parseInt(data.discount || 0, 10);
+        input.value = data.code || code.toUpperCase();
+        feedback.style.color = 'var(--success)';
+        feedback.textContent = data.message;
+      } else {
+        appliedDiscount = 0;
+        feedback.style.color = silent ? 'var(--ink-muted)' : 'var(--danger)';
+        feedback.textContent = data.message;
+      }
+      updateBookingSummary();
+    });
 }
 
 function updateBookingSummary() {
@@ -242,31 +405,52 @@ function updateBookingSummary() {
   var sumTime = document.getElementById('sumTime');
   if (timeInput && sumTime) sumTime.textContent = timeInput.value || 'Belum dipilih';
 
+  var checkedPay = document.querySelector('input[name="payment_method_id"]:checked');
+  var sumPayment = document.getElementById('sumPayment');
+  if (sumPayment) sumPayment.textContent = checkedPay ? (checkedPay.dataset.label || '-') : '-';
+
   var checked = document.querySelectorAll('.service-checkbox:checked');
   var sumServices = document.getElementById('sumServices');
+  var subtotalEl = document.getElementById('subtotalPrice');
+  var discountRow = document.getElementById('discountRow');
+  var discountEl = document.getElementById('discountPrice');
   var totalEl = document.getElementById('totalPrice');
-  var total = 0;
+  var subtotal = 0;
 
   if (checked.length === 0) {
     if (sumServices) sumServices.innerHTML = '<span style="color:var(--ink-muted);">Belum ada layanan dipilih.</span>';
+    appliedDiscount = 0;
   } else {
     var html = '<div style="display:flex;flex-direction:column;gap:6px;">';
     checked.forEach(function(cb) {
       var price = parseInt(cb.dataset.price || '0', 10);
-      total += price;
+      subtotal += price;
       html += '<div style="display:flex;justify-content:space-between;gap:8px;"><span>' + cb.dataset.name + '</span><span class="tabular-nums" style="font-weight:600;">Rp' + price.toLocaleString('id-ID') + '</span></div>';
     });
     html += '</div>';
     if (sumServices) sumServices.innerHTML = html;
   }
 
-  if (totalEl) totalEl.textContent = 'Rp' + total.toLocaleString('id-ID');
+  currentSubtotal = subtotal;
+  var effectiveDiscount = Math.min(subtotal, appliedDiscount);
+  var finalTotal = Math.max(0, subtotal - effectiveDiscount);
+
+  if (subtotalEl) subtotalEl.textContent = 'Rp' + subtotal.toLocaleString('id-ID');
+  if (discountRow && discountEl) {
+    if (effectiveDiscount > 0) {
+      discountRow.style.display = 'flex';
+      discountEl.textContent = '-Rp' + effectiveDiscount.toLocaleString('id-ID');
+    } else {
+      discountRow.style.display = 'none';
+    }
+  }
+  if (totalEl) totalEl.textContent = 'Rp' + finalTotal.toLocaleString('id-ID');
 }
 
 function validateBookingSubmit() {
   var timeInput = document.getElementById('bookingTimeInput');
   if (timeInput && !timeInput.value) {
-    window.showOtogapToast('Silakan pilih jam kedatangan terlebih dahulu.', 'error');
+    window.showOtogapToast('Silakan pilih jam kedatangan yang tersedia.', 'error');
     return false;
   }
   var checked = document.querySelectorAll('.service-checkbox:checked');
@@ -277,6 +461,9 @@ function validateBookingSubmit() {
   return true;
 }
 
-document.addEventListener('DOMContentLoaded', updateBookingSummary);
+document.addEventListener('DOMContentLoaded', function() {
+  updateBookingSummary();
+  loadAvailableSlots();
+});
 </script>
 @endsection

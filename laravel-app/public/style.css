@@ -1869,6 +1869,115 @@ dialog.app-drawer::backdrop {
   color: #FFFFFF;
 }
 
+.slot-btn.is-disabled,
+.slot-btn:disabled {
+  background: var(--surface-page);
+  border-color: var(--border-crisp);
+  color: var(--ink-muted);
+  opacity: 0.55;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.slot-closed-banner {
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--warning-bg);
+  color: var(--warning);
+  border: 1px solid #FDE68A;
+  font-size: 0.88rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.payment-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.payment-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-crisp);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.payment-option input {
+  accent-color: var(--accent);
+}
+
+.payment-option:hover {
+  border-color: var(--accent);
+}
+
+.payment-option:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.promo-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.promo-row input {
+  flex: 1;
+  padding: 10px 13px;
+  border: 1px solid var(--border-crisp);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+}
+
+.promo-row input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.invoice-sheet {
+  max-width: 780px;
+  margin: 0 auto;
+  background: var(--surface-card);
+  border: 1px solid var(--border-crisp);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 640px) {
+  .payment-grid {
+    grid-template-columns: 1fr;
+  }
+  .invoice-sheet {
+    padding: 20px;
+  }
+}
+
+@media print {
+  .navbar, .footer, .floating-actions, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+  }
+  .invoice-sheet {
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
 .service-option {
   display: flex;
   align-items: center;
