@@ -83,6 +83,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/services/{id}', [WorkshopDashboardController::class, 'destroyService'])->name('services.destroy');
         Route::get('/bookings', [WorkshopDashboardController::class, 'bookings'])->name('bookings');
         Route::put('/bookings/{id}/status', [WorkshopDashboardController::class, 'updateBookingStatus'])->name('bookings.status');
+        Route::put('/bookings/{id}/payment', [WorkshopDashboardController::class, 'markPaid'])->name('bookings.payment');
     });
 
     // Admin Routes

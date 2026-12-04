@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\PaymentMethod;
 use App\Models\Service;
 use App\Models\ServiceCategory;
+use App\Models\Transaction;
 use App\Models\Workshop;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -159,11 +161,38 @@ class WorkshopDashboardController extends Controller
     {
         $workshop = auth()->user()->workshops()->firstOrFail();
         $bookings = Booking::where('workshop_id', $workshop->id)
-            ->with('user', 'vehicle', 'bookingDetails.service')
+            ->with('user', 'vehicle', 'bookingDetails.service', 'transaction.paymentMethod')
             ->orderByDesc('created_at')
             ->paginate(15);
 
         return view('dashboard.workshop-bookings', compact('workshop', 'bookings'));
+    }
+
+    public function markPaid($id)
+    {
+        $workshop = auth()->user()->workshops()->firstOrFail();
+        $booking = Booking::where('id', $id)->where('workshop_id', $workshop->id)->with('transaction')->firstOrFail();
+
+        if ($booking->status === 'cancelled') {
+            return back()->with('error', 'Booking yang dibatalkan tidak dapat ditandai lunas.');
+        }
+
+        if ($booking->transaction) {
+            $booking->transaction->update([
+                'status' => 'paid',
+                'paid_at' => now(),
+            ]);
+        } else {
+            Transaction::create([
+                'booking_id' => $booking->id,
+                'payment_method_id' => PaymentMethod::first()?->id,
+                'amount' => $booking->total_price,
+                'status' => 'paid',
+                'paid_at' => now(),
+            ]);
+        }
+
+        return back()->with('success', 'Pembayaran booking berhasil ditandai Lunas.');
     }
 
     public function updateBookingStatus(Request $request, $id)
