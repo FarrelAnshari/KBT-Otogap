@@ -1,69 +1,110 @@
 @extends('layouts.app')
 @section('title', 'Tentang Kami')
 
+@php
+$verifiedCount = \App\Models\Workshop::where('is_verified', true)->count();
+$customerCount = \App\Models\User::where('role', 'customer')->count();
+$avgRating = \App\Models\Review::avg('rating');
+$ratingDisplay = $avgRating ? number_format($avgRating, 1) . '/5' : 'Belum ada';
+$cityCount = \App\Models\City::count();
+@endphp
+
 @section('content')
-<section class="container section" style="padding-top:40px;">
-  <div class="about-hero" style="display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:center;">
-    <div class="about-hero__text">
-      <p class="eyebrow">Profil Perusahaan · Sejak 2026</p>
-      <h1 style="font-size:2.2rem;">Membangun Masa Depan<br>Ekosistem Otomotif yang Presisi.</h1>
-      <p class="hero__sub hero__sub--dark" style="font-size:1rem;line-height:1.7;">OtoGap menghubungkan pemilik kendaraan dengan bengkel tepercaya lewat teknologi, transparansi harga, dan standar layanan yang konsisten di setiap kota.</p>
+<section class="page-header">
+  <div class="container">
+    <div class="page-header__kicker">
+      <i data-lucide="building-2" class="icon-sm"></i>
+      <span>Profil Platform · Sejak 2026</span>
     </div>
-    <div class="about-hero__stats" style="background:var(--navy-800);border-radius:18px;padding:32px;display:grid;grid-template-columns:repeat(2,1fr);gap:24px;color:#fff;">
-      <div class="stat"><strong style="color:#fff;font-size:1.6rem;">{{ \App\Models\Workshop::where('is_verified', true)->count() }}+</strong><span>Bengkel Terverifikasi</span></div>
-      <div class="stat"><strong style="color:#fff;font-size:1.6rem;">{{ \App\Models\User::where('role', 'customer')->count() }}+</strong><span>Pengguna Aktif</span></div>
-      @php
-      $avgRating = \App\Models\Review::avg('rating');
-      $ratingDisplay = $avgRating ? round($avgRating, 1) . '/5' : 'Belum ada rating';
-      @endphp
-      <div class="stat"><strong style="color:#fff;font-size:1.6rem;">{{ $ratingDisplay }}</strong><span>Rating Layanan</span></div>
-      <div class="stat"><strong style="color:#fff;font-size:1.6rem;">{{ \App\Models\City::count() }}</strong><span>Kota Tersedia</span></div>
-    </div>
+    <h1>Membangun standar transparansi untuk servis otomotif.</h1>
+    <p>OtoGap menghubungkan pemilik kendaraan dengan bengkel mitra terverifikasi melalui pencarian peta akurat, daftar harga terbuka, dan penjadwalan terstruktur.</p>
   </div>
 </section>
 
 <section class="container section">
-  <div class="section__head">
-    <p class="eyebrow">Visi & Misi Kami</p>
-    <p class="section__desc">Komitmen jangka panjang yang menuntun setiap keputusan kami.</p>
-  </div>
-  <div class="visimisi" style="display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);">
-    <div class="visimisi__visi" style="background:var(--navy-800);color:#fff;padding:32px;display:flex;flex-direction:column;justify-content:center;min-height:280px;">
-      <span class="badge" style="background:var(--blue-600);color:#fff;display:inline-block;margin-bottom:12px;">Visi Kami</span>
-      <h3 style="color:#fff;font-size:1.2rem;margin-bottom:12px;">Menjadi Standar Global untuk Transparansi Layanan Otomotif.</h3>
-      <p style="font-size:0.9rem;color:#aab3d8;">Kami percaya setiap pemilik kendaraan berhak atas informasi harga dan kualitas servis yang jelas, tanpa tebak-tebakan.</p>
+  <div class="about-hero">
+    <div>
+      <span class="section__label">Latar Belakang</span>
+      <h2 class="section__title" style="margin-bottom:12px;">Servis kendaraan seharusnya jelas sejak sebelum Anda berangkat.</h2>
+      <p style="color:var(--ink-secondary);line-height:1.7;margin-bottom:20px;">Banyak pemilik mobil dan motor kesulitan memperkirakan biaya, memastikan jam buka aktual, serta menemukan bengkel tepercaya di sekitar lokasi mereka. OtoGap hadir agar perbandingan jarak, ulasan terverifikasi, dan booking jadwal bisa dilakukan dalam satu alur yang rapi.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="{{ route('workshops.index') }}" class="btn btn--primary">
+          <i data-lucide="map-pin" class="icon-sm"></i>
+          <span>Jelajahi Bengkel</span>
+        </a>
+        <a href="{{ route('layanan') }}" class="btn btn--outline">Lihat Kategori Layanan</a>
+      </div>
     </div>
-    <div class="visimisi__misi" style="background:var(--navy-900);color:#fff;padding:32px;display:flex;flex-direction:column;justify-content:center;">
-      <span style="font-size:1.4rem;margin-bottom:12px;">🎯</span>
-      <h3 style="color:#fff;margin-bottom:16px;">Misi Kami</h3>
-      <ul style="display:flex;flex-direction:column;gap:12px;list-style:none;">
-        <li style="font-size:0.9rem;color:#cfd5f5;padding-left:18px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--blue-600);font-weight:700;">›</span> Menghadirkan akses bengkel tepercaya di seluruh kota besar Indonesia.</li>
-        <li style="font-size:0.9rem;color:#cfd5f5;padding-left:18px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--blue-600);font-weight:700;">›</span> Mengembangkan sistem rating yang jujur berbasis pengalaman nyata.</li>
-        <li style="font-size:0.9rem;color:#cfd5f5;padding-left:18px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--blue-600);font-weight:700;">›</span> Mendorong digitalisasi proses booking dan pembayaran servis kendaraan.</li>
+
+    <div class="about-stats">
+      <div class="about-stat">
+        <strong class="tabular-nums">{{ $verifiedCount }}+</strong>
+        <span>Bengkel Terverifikasi</span>
+      </div>
+      <div class="about-stat">
+        <strong class="tabular-nums">{{ $customerCount }}+</strong>
+        <span>Pelanggan Terdaftar</span>
+      </div>
+      <div class="about-stat">
+        <strong class="tabular-nums">{{ $ratingDisplay }}</strong>
+        <span>Rata-rata Ulasan</span>
+      </div>
+      <div class="about-stat">
+        <strong class="tabular-nums">{{ $cityCount }}</strong>
+        <span>Kota Tersedia</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container section" style="padding-top:0;">
+  <div class="visimisi">
+    <div class="visimisi__visi">
+      <span class="pill" style="background:rgba(255,255,255,0.12);color:#FDBA8C;margin-bottom:14px;">Visi Kami</span>
+      <h3 style="color:#FFFFFF;font-size:1.35rem;margin-bottom:12px;">Menjadi standar kepercayaan dan transparansi layanan bengkel otomotif.</h3>
+      <p style="color:#B4B8C4;font-size:0.94rem;line-height:1.65;">Setiap pemilik kendaraan berhak mendapatkan estimasi biaya yang jujur, kepastian jadwal, dan riwayat servis yang terdokumentasi dengan baik.</p>
+    </div>
+    <div class="visimisi__misi">
+      <span class="pill pill--distance" style="margin-bottom:14px;">Misi Kami</span>
+      <h3 style="font-size:1.25rem;margin-bottom:14px;">Langkah nyata di ekosistem bengkel</h3>
+      <ul>
+        <li>
+          <i data-lucide="check-circle-2" class="icon-sm" style="color:var(--accent);margin-top:3px;"></i>
+          <span>Menghadirkan pemetaan bengkel yang akurat beserta jarak dan jam operasional nyata di berbagai kota.</span>
+        </li>
+        <li>
+          <i data-lucide="check-circle-2" class="icon-sm" style="color:var(--accent);margin-top:3px;"></i>
+          <span>Menyediakan ulasan berbasis transaksi nyata agar kualitas pengerjaan tetap terjaga.</span>
+        </li>
+        <li>
+          <i data-lucide="check-circle-2" class="icon-sm" style="color:var(--accent);margin-top:3px;"></i>
+          <span>Membantu bengkel lokal mengelola antrean booking, katalog layanan, dan titik lokasi secara digital.</span>
+        </li>
       </ul>
     </div>
   </div>
 </section>
 
-<section class="container section">
+<section class="container section" style="padding-top:0;">
   <div class="section__head">
-    <p class="eyebrow">Nilai Inti Kami</p>
+    <span class="section__label">Nilai Inti</span>
+    <h2 class="section__title">Prinsip yang kami pegang</h2>
   </div>
-  <div class="value-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;">
-    <div class="value-card" style="background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;">
-      <span style="width:46px;height:46px;border-radius:10px;background:#eaf0ff;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:14px;">⚙️</span>
-      <h4 style="margin-bottom:8px;">Teknologi Terdepan</h4>
-      <p style="color:var(--muted);font-size:0.88rem;line-height:1.55;">Sistem pencocokan lokasi dan jadwal yang akurat, dibangun untuk kecepatan dan keandalan.</p>
+  <div class="grid-3">
+    <div class="value-card">
+      <div class="value-card__icon"><i data-lucide="compass" class="icon-lg"></i></div>
+      <h3>Akurasi Lokasi</h3>
+      <p>Koordinat bengkel dipetakan langsung sehingga pencocokan jarak dan navigasi berjalan presisi.</p>
     </div>
-    <div class="value-card" style="background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;">
-      <span style="width:46px;height:46px;border-radius:10px;background:#eaf0ff;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:14px;">🛡️</span>
-      <h4 style="margin-bottom:8px;">Integritas Tanpa Henti</h4>
-      <p style="color:var(--muted);font-size:0.88rem;line-height:1.55;">Setiap mitra bengkel diverifikasi ulang secara berkala untuk menjaga standar layanan.</p>
+    <div class="value-card">
+      <div class="value-card__icon"><i data-lucide="shield-check" class="icon-lg"></i></div>
+      <h3>Integritas Mitra</h3>
+      <p>Verifikasi bengkel dilakukan berkala untuk memastikan standar pelayanan dan transparansi harga.</p>
     </div>
-    <div class="value-card" style="background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;">
-      <span style="width:46px;height:46px;border-radius:10px;background:#eaf0ff;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:14px;">🤝</span>
-      <h4 style="margin-bottom:8px;">Berpusat pada Pelanggan</h4>
-      <p style="color:var(--muted);font-size:0.88rem;line-height:1.55;">Dukungan responsif dan kebijakan harga yang adil bagi pengguna maupun mitra bengkel.</p>
+    <div class="value-card">
+      <div class="value-card__icon"><i data-lucide="users" class="icon-lg"></i></div>
+      <h3>Berpusat pada Pengguna</h3>
+      <p>Alur booking dibuat singkat dan jelas baik untuk pemilik kendaraan maupun pengelola bengkel.</p>
     </div>
   </div>
 </section>

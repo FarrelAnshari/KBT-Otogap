@@ -1,439 +1,488 @@
 @extends('layouts.app')
-@section('title', 'Temukan Bengkel Terbaik')
+@section('title', 'Temukan Bengkel Terdekat & Tepercaya')
+
+@php
+$categoryIcon = function ($name) {
+    $lower = strtolower($name ?? '');
+    if (str_contains($lower, 'mobil')) return 'car';
+    if (str_contains($lower, 'motor')) return 'bike';
+    if (str_contains($lower, 'ban')) return 'disc';
+    if (str_contains($lower, 'body') || str_contains($lower, 'cat')) return 'paintbrush';
+    if (str_contains($lower, 'aki') || str_contains($lower, 'listrik')) return 'battery-charging';
+    if (str_contains($lower, 'spare') || str_contains($lower, 'part')) return 'package';
+    if (str_contains($lower, 'ac')) return 'wind';
+    return 'wrench';
+};
+$featuredHeroWorkshop = $workshops->first();
+@endphp
 
 @section('content')
-{{-- HERO SECTION --}}
-<section class="hero">
-  <div class="hero__bg" aria-hidden="true"><span class="hero__eye"></span></div>
-  <div class="container hero__inner">
-    <div class="animate-fade-in">
-      <p class="eyebrow eyebrow--light">✦ Bengkel Mitra · Terverifikasi</p>
-      <h1>Temukan Bengkel<br>Terbaik di Dekat<br>Lokasimu</h1>
-      <p class="hero__sub">Bandingkan rating, harga, dan jadwal bengkel mitra tepercaya — booking servis kendaraanmu hanya dalam hitungan menit.</p>
-      <form class="searchbar" action="{{ route('workshops.index') }}" method="GET" id="heroSearchForm">
-        <div class="searchbar__field">
-          <span class="searchbar__icon">📍</span>
-          <input type="text" name="q" id="heroSearchInput" placeholder="Cari nama bengkel atau lokasi">
-        </div>
-        <button type="submit" class="btn btn--primary searchbar__btn">Cari Bengkel</button>
-      </form>
-      <div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span style="font-size:0.82rem;color:rgba(255,255,255,0.6);">🤖 Rekomendasi:</span>
-        <button onclick="recommend('Motor susah hidup')" class="btn btn--outline-dark btn--sm" style="font-size:0.78rem;padding:6px 12px;">Motor susah hidup</button>
-        <button onclick="recommend('Rem bunyi')" class="btn btn--outline-dark btn--sm" style="font-size:0.78rem;padding:6px 12px;">Rem bunyi</button>
-        <button onclick="recommend('Mesin cepat panas')" class="btn btn--outline-dark btn--sm" style="font-size:0.78rem;padding:6px 12px;">Mesin cepat panas</button>
-        <button onclick="recommend('Ganti oli')" class="btn btn--outline-dark btn--sm" style="font-size:0.78rem;padding:6px 12px;">Ganti oli</button>
-      </div>
-      <p id="aiRecommendation" style="font-size:0.85rem;color:var(--gold);margin-top:8px;min-height:20px;"></p>
-      <div class="floating-cards">
-        <div class="floating-card"><span class="floating-card__icon">⭐</span> 4.9 Rating Tertinggi</div>
-        <div class="floating-card"><span class="floating-card__icon">🔧</span> 500+ Bengkel Partner</div>
-        <div class="floating-card"><span class="floating-card__icon">⚡</span> Booking dalam 2 Menit</div>
-        <div class="floating-card"><span class="floating-card__icon">🛡️</span> Garansi Servis</div>
-      </div>
-    </div>
-    <div class="hero__visual animate-slide-right">
-      <div class="hero__illustration">
-        <img src="https://images.unsplash.com/photo-1625047509248-ec889cbff17f?q=80&w=800&auto=format&fit=crop" alt="Mekanik Profesional" loading="lazy">
-      </div>
-    </div>
-  </div>
-</section>
-
-{{-- STATISTICS --}}
-<section class="stats-section">
-  <div class="container">
-    <div class="stats-grid">
-      <div class="stat-item scroll-animate">
-        <div class="stat-item__number counter" data-target="{{ $stats['total_workshops'] }}" data-suffix="">0</div>
-        <div class="stat-item__label">Partner Workshop</div>
-      </div>
-      <div class="stat-item scroll-animate">
-        <div class="stat-item__number counter" data-target="{{ $stats['total_customers'] }}" data-suffix="">0</div>
-        <div class="stat-item__label">Active Customer</div>
-      </div>
-      <div class="stat-item scroll-animate">
-        <div class="stat-item__number counter" data-target="{{ $stats['completed_bookings'] }}" data-suffix="">0</div>
-        <div class="stat-item__label">Completed Booking</div>
-      </div>
-      <div class="stat-item scroll-animate">
-        <div class="stat-item__number counter" data-target="{{ number_format($stats['avg_rating'], 1) }}" data-suffix=" ★" data-decimal="1">0</div>
-        <div class="stat-item__label">Rating Rata-rata</div>
-      </div>
-      <div class="stat-item scroll-animate">
-        <div class="stat-item__number counter" data-target="{{ \App\Models\City::count() }}" data-suffix="">0</div>
-        <div class="stat-item__label">Kota Tersedia</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-{{-- MENGAPA MEMILIH OTOGAP --}}
-<section class="container section">
-  <div class="section__head" style="text-align:center;">
-    <p class="eyebrow">Mengapa OtoGap?</p>
-    <h2 style="font-size:1.6rem;margin-top:6px;">Mengapa Memilih OtoGap?</h2>
-    <p class="section__desc" style="margin:8px auto 0;">Kami memberikan pengalaman terbaik untuk perawatan kendaraan Anda.</p>
-  </div>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;">
-    <div class="value-card">
-      <div class="value-icon">✅</div>
-      <h4>Bengkel Terverifikasi</h4>
-      <p>Seluruh mitra bengkel telah melalui proses verifikasi ketat oleh tim OtoGap.</p>
-    </div>
-    <div class="value-card">
-      <div class="value-icon">💰</div>
-      <h4>Harga Transparan</h4>
-      <p>Lihat daftar harga layanan sebelum booking. Tidak ada biaya tersembunyi.</p>
-    </div>
-    <div class="value-card">
-      <div class="value-icon">⚡</div>
-      <h4>Booking Cepat</h4>
-      <p>Booking servis kendaraan dalam 2 menit tanpa antri lama.</p>
-    </div>
-    <div class="value-card">
-      <div class="value-icon">👨‍🔧</div>
-      <h4>Teknisi Berpengalaman</h4>
-      <p>Teknisi tersertifikasi dengan pengalaman bertahun-tahun di bidangnya.</p>
-    </div>
-    <div class="value-card">
-      <div class="value-icon">🛡️</div>
-      <h4>Garansi Servis</h4>
-      <p>Setiap servis dilindungi garansi. Jika ada masalah, kami bantu selesaikan.</p>
-    </div>
-    <div class="value-card">
-      <div class="value-icon">🎧</div>
-      <h4>Customer Support</h4>
-      <p>Tim support kami siap membantu Anda 24/7 melalui chat atau telepon.</p>
-    </div>
-  </div>
-</section>
-
-{{-- CARA KERJA --}}
-<section class="container section" style="padding-top:0;">
-  <div class="section__head" style="text-align:center;">
-    <p class="eyebrow">Cara Kerja</p>
-    <h2 style="font-size:1.6rem;margin-top:6px;">4 Langkah Mudah Servis Kendaraan</h2>
-  </div>
-  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:center;">
-    <div style="position:relative;">
-      <div style="width:64px;height:64px;border-radius:50%;background:var(--blue-100);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 14px;">🔍</div>
-      <div style="position:absolute;top:32px;left:calc(50% + 36px);width:calc(100% - 72px);height:2px;background:var(--line);"></div>
-      <h4 style="margin-bottom:6px;">Cari Bengkel</h4>
-      <p style="color:var(--muted);font-size:0.85rem;">Temukan bengkel terdekat berdasarkan lokasi dan kebutuhan Anda.</p>
-    </div>
-    <div style="position:relative;">
-      <div style="width:64px;height:64px;border-radius:50%;background:var(--blue-100);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 14px;">🔧</div>
-      <div style="position:absolute;top:32px;left:calc(50% + 36px);width:calc(100% - 72px);height:2px;background:var(--line);"></div>
-      <h4 style="margin-bottom:6px;">Pilih Layanan</h4>
-      <p style="color:var(--muted);font-size:0.85rem;">Pilih layanan servis yang dibutuhkan kendaraan Anda.</p>
-    </div>
-    <div style="position:relative;">
-      <div style="width:64px;height:64px;border-radius:50%;background:var(--blue-100);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 14px;">📅</div>
-      <div style="position:absolute;top:32px;left:calc(50% + 36px);width:calc(100% - 72px);height:2px;background:var(--line);"></div>
-      <h4 style="margin-bottom:6px;">Booking</h4>
-      <p style="color:var(--muted);font-size:0.85rem;">Pilih jadwal yang sesuai dan konfirmasi booking Anda.</p>
-    </div>
+{{-- EDITORIAL HERO --}}
+<section class="hero-editorial">
+  <div class="container hero-editorial__grid">
     <div>
-      <div style="width:64px;height:64px;border-radius:50%;background:var(--blue-100);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 14px;">✅</div>
-      <h4 style="margin-bottom:6px;">Servis Selesai</h4>
-      <p style="color:var(--muted);font-size:0.85rem;">Kendaraan Anda selesai diservis dengan kualitas terjamin.</p>
+      <div class="hero-kicker">
+        <span class="hero-kicker__dot" aria-hidden="true"></span>
+        <span>Jaringan Bengkel Mitra Terverifikasi</span>
+      </div>
+      <h1>Temukan bengkel tepercaya dan pesan servis tanpa antre.</h1>
+      <p class="hero-editorial__sub">Bandingkan lokasi terdekat di peta, estimasi biaya transparan, jam buka aktual, dan ulasan pelanggan sebelum datang ke bengkel.</p>
+
+      <form class="hero-search" action="{{ route('workshops.index') }}" method="GET" id="heroSearchForm">
+        <div class="hero-search__field">
+          <i data-lucide="search" class="icon" style="color:var(--ink-muted);"></i>
+          <label for="heroSearchInput" class="sr-only">Cari nama bengkel, kota, atau layanan</label>
+          <input type="text" name="q" id="heroSearchInput" placeholder="Cari nama bengkel, kota, atau servis (mis. ganti oli)">
+        </div>
+        <button type="button" class="hero-search__geo" onclick="heroUseLocation()" title="Cari bengkel terdekat dari lokasi Anda">
+          <i data-lucide="crosshair" class="icon-sm" style="color:var(--accent);"></i>
+          <span>Terdekat</span>
+        </button>
+        <button type="submit" class="btn btn--primary">Cari Bengkel</button>
+      </form>
+
+      <div class="hero-quick">
+        <span class="hero-quick__label">Keluhan umum:</span>
+        <button type="button" class="chip-btn" onclick="recommend('Motor susah hidup')">Motor susah hidup</button>
+        <button type="button" class="chip-btn" onclick="recommend('Rem bunyi')">Rem bunyi</button>
+        <button type="button" class="chip-btn" onclick="recommend('Mesin cepat panas')">Mesin cepat panas</button>
+        <button type="button" class="chip-btn" onclick="recommend('Ganti oli')">Ganti oli</button>
+      </div>
+      <p id="serviceSuggestion" style="font-size:0.86rem;color:var(--ink-secondary);margin-top:10px;min-height:22px;"></p>
+    </div>
+
+    <div>
+      <div class="hero-showcase">
+        <div class="hero-showcase__media">
+          <img src="{{ $featuredHeroWorkshop ? $featuredHeroWorkshop->image_url : 'https://images.unsplash.com/photo-1625047509248-ec889cbff17f?q=80&w=900&auto=format&fit=crop' }}" alt="{{ $featuredHeroWorkshop ? $featuredHeroWorkshop->name : 'Bengkel Mitra OtoGap' }}">
+          <span class="hero-showcase__tag">
+            <i data-lucide="shield-check" class="icon-sm" style="color:#FDBA8C;"></i>
+            <span>Mitra Terverifikasi</span>
+          </span>
+        </div>
+        <div class="hero-showcase__body">
+          @if($featuredHeroWorkshop)
+          <div>
+            <div class="hero-showcase__title">{{ $featuredHeroWorkshop->name }}</div>
+            <div class="hero-showcase__meta">{{ $featuredHeroWorkshop->location ?: $featuredHeroWorkshop->address }} · {{ $featuredHeroWorkshop->reviews_count }} ulasan</div>
+          </div>
+          <div class="hero-showcase__rating tabular-nums">
+            <i data-lucide="star" class="icon-sm" style="fill:currentColor;"></i>
+            <span>{{ number_format($featuredHeroWorkshop->avg_rating, 1) }}</span>
+          </div>
+          @else
+          <div>
+            <div class="hero-showcase__title">Standar Servis Transparan</div>
+            <div class="hero-showcase__meta">Estimasi biaya jelas sebelum pengerjaan</div>
+          </div>
+          <a href="{{ route('workshops.index') }}" class="btn btn--charcoal btn--sm">Lihat Peta</a>
+          @endif
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-{{-- KATEGORI POPULER --}}
-<section class="container section" style="padding-top:0;">
-  <div class="section__head">
-    <p class="eyebrow">Kategori Populer</p>
-    <h2 style="font-size:1.6rem;margin-top:6px;">Pilih Kategori Layanan</h2>
+{{-- METRICS BAR --}}
+<section class="metrics-bar" aria-label="Statistik OtoGap">
+  <div class="container metrics-bar__grid">
+    <div class="metric-item">
+      <div class="metric-item__value tabular-nums counter" data-target="{{ $stats['total_workshops'] }}">0</div>
+      <div class="metric-item__label">Bengkel Mitra Aktif</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-item__value tabular-nums counter" data-target="{{ $stats['total_customers'] }}">0</div>
+      <div class="metric-item__label">Pemilik Kendaraan</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-item__value tabular-nums counter" data-target="{{ $stats['completed_bookings'] }}">0</div>
+      <div class="metric-item__label">Servis Terselesaikan</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-item__value tabular-nums counter" data-target="{{ number_format($stats['avg_rating'], 1) }}" data-decimal="1" data-suffix="/5">0</div>
+      <div class="metric-item__label">Rata-rata Kepuasan</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-item__value tabular-nums counter" data-target="{{ \App\Models\City::count() }}">0</div>
+      <div class="metric-item__label">Kota Jangkauan</div>
+    </div>
+  </div>
+</section>
+
+{{-- KATEGORI LAYANAN --}}
+<section class="container section reveal">
+  <div class="section__head section__head--split">
+    <div>
+      <span class="section__label">Kategori Servis</span>
+      <h2 class="section__title">Pilih perawatan sesuai kebutuhan kendaraan</h2>
+    </div>
+    <a href="{{ route('layanan') }}" class="link-action">
+      <span>Semua kategori</span>
+      <i data-lucide="arrow-right" class="icon-sm"></i>
+    </a>
   </div>
   <div class="category-grid">
     @forelse($categories as $category)
     <a href="{{ route('workshops.index', ['category' => $category->id]) }}" class="category-card">
-      <div class="category-card__icon">{{ $category->icon ?? '🔧' }}</div>
-      <span>{{ $category->name }}</span>
-      <div class="category-card__count">{{ $category->services_count ?? 0 }} layanan</div>
+      <div class="category-card__icon">
+        <i data-lucide="{{ $categoryIcon($category->name) }}" class="icon-lg"></i>
+      </div>
+      <div class="category-card__name">{{ $category->name }}</div>
+      @if($category->description)
+      <p class="category-card__desc">{{ Str::limit($category->description, 60) }}</p>
+      @endif
+      <div class="category-card__count tabular-nums">{{ $category->services_count ?? 0 }} layanan tersedia</div>
     </a>
     @empty
-    <p style="color:var(--muted);padding:20px 0;">Kategori belum tersedia.</p>
+    <div class="empty-state" style="grid-column:1/-1;">
+      <div class="empty-state__icon"><i data-lucide="wrench" class="icon"></i></div>
+      <h3>Kategori belum tersedia</h3>
+      <p>Kategori layanan akan tampil setelah data ditambahkan.</p>
+    </div>
     @endforelse
   </div>
 </section>
 
-{{-- BENGKEL REKOMENDASI --}}
-<section class="container section" style="padding-top:0;">
+{{-- BENGKEL PILIHAN --}}
+<section class="container section reveal" style="padding-top:0;">
   <div class="section__head section__head--split">
     <div>
-      <p class="eyebrow">Rekomendasi</p>
-      <h2 style="font-size:1.6rem;margin-top:6px;">Bengkel Pilihan untuk Anda</h2>
+      <span class="section__label">Rekomendasi Mitra</span>
+      <h2 class="section__title">Bengkel pilihan di sekitar Anda</h2>
+      <p class="section__desc">Lihat status buka saat ini, estimasi harga awal, dan buka peta untuk membandingkan jarak.</p>
     </div>
-    <a href="{{ route('workshops.index') }}" class="link-arrow">Lihat semua bengkel →</a>
+    <a href="{{ route('workshops.index') }}" class="link-action">
+      <span>Jelajahi di peta</span>
+      <i data-lucide="map" class="icon-sm"></i>
+    </a>
   </div>
-  <div class="card-list">
+
+  <div class="workshop-grid">
     @forelse($workshops as $bengkel)
-    <a href="{{ route('workshops.show', $bengkel->slug) }}" class="bengkel-card" style="text-decoration:none;color:inherit;">
-      <img class="bengkel-card__img" src="{{ $bengkel->image_url }}" alt="Foto {{ $bengkel->name }}" loading="lazy">
-      <div class="bengkel-card__body">
-        <div class="bengkel-card__top">
-          <div>
-            <div class="bengkel-card__name">{{ $bengkel->name }}</div>
-            <div class="bengkel-card__badges">
-              @if($bengkel->is_verified)
-              <span class="badge-verified">✓ Terverifikasi</span>
-              @endif
-              @if($bengkel->isOpenNow())
-              <span class="badge-open" style="background:#dcfce7;color:#166534;">● Buka</span>
-              @else
-              <span class="badge-open" style="background:#fee2e2;color:#991b1b;">● Tutup</span>
-              @endif
-            </div>
+    @php $isOpen = $bengkel->isOpenNow(); @endphp
+    <article class="workshop-card">
+      <img class="workshop-card__img" src="{{ $bengkel->image_url }}" alt="Foto {{ $bengkel->name }}" loading="lazy">
+      <div class="workshop-card__body">
+        <div class="workshop-card__top">
+          <a href="{{ route('workshops.show', $bengkel->slug) }}" class="workshop-card__name">{{ $bengkel->name }}</a>
+          <div class="workshop-card__badges">
+            @if($bengkel->is_verified)
+            <span class="pill pill--verified">
+              <i data-lucide="badge-check" class="icon-sm"></i> Terverifikasi
+            </span>
+            @endif
+            <span class="pill {{ $isOpen ? 'pill--open' : 'pill--closed' }}">
+              {{ $isOpen ? 'Buka' : 'Tutup' }}
+            </span>
           </div>
         </div>
-        <div class="bengkel-card__rating">
-          ★ <strong>{{ $bengkel->avg_rating }}</strong>
-          <span>· {{ $bengkel->reviews_count }} ulasan</span>
+
+        <div class="workshop-card__meta">
+          <span class="workshop-card__rating tabular-nums">
+            <i data-lucide="star" class="icon-sm"></i>
+            {{ number_format($bengkel->avg_rating, 1) }}
+            <span style="font-weight:500;color:var(--ink-muted);">({{ $bengkel->reviews_count }})</span>
+          </span>
+          <span style="display:inline-flex;align-items:center;gap:4px;">
+            <i data-lucide="map-pin" class="icon-sm"></i>
+            {{ $bengkel->location ?: $bengkel->address }}
+          </span>
         </div>
-        <p class="bengkel-card__desc">{{ Str::limit($bengkel->description, 120) }}</p>
-        <div class="bengkel-card__meta">
-          <span>📍 {{ $bengkel->location }}</span>
-          <span>⏱️ ~{{ [5,15,30,45][$loop->index % 4] }} menit</span>
-        </div>
-        <div class="bengkel-card__actions">
-          <span class="bengkel-card__price">{{ $bengkel->min_price ? 'Mulai Rp' . number_format($bengkel->min_price, 0, ',', '.') : 'Hubungi' }}</span>
-          <span class="btn btn--outline btn--sm">Detail →</span>
-          @auth
-          <span class="btn btn--primary btn--sm">Booking</span>
-          @else
-          <span class="btn btn--primary btn--sm">Booking</span>
-          @endauth
+
+        <p class="workshop-card__desc">{{ $bengkel->description }}</p>
+
+        <div class="workshop-card__foot">
+          <span class="workshop-card__price tabular-nums">
+            @if($bengkel->min_price)
+              Mulai <strong>Rp{{ number_format($bengkel->min_price, 0, ',', '.') }}</strong>
+            @else
+              <strong>Cek daftar layanan</strong>
+            @endif
+          </span>
+          <div class="workshop-card__actions">
+            <a href="{{ route('workshops.show', $bengkel->slug) }}" class="btn btn--outline btn--sm">Detail</a>
+            <a href="{{ auth()->check() ? route('bookings.create', ['workshop_id' => $bengkel->id]) : route('login') }}" class="btn btn--primary btn--sm">Booking</a>
+          </div>
         </div>
       </div>
-    </a>
+    </article>
     @empty
-    <div class="empty-state">
-      <h3>Belum Ada Bengkel</h3>
+    <div class="empty-state" style="grid-column:1/-1;">
+      <div class="empty-state__icon"><i data-lucide="store" class="icon"></i></div>
+      <h3>Belum ada bengkel aktif</h3>
       <p>Bengkel mitra akan segera hadir di kota Anda.</p>
     </div>
     @endforelse
   </div>
 </section>
 
-{{-- PROMO CAROUSEL --}}
-<section class="container section" style="padding-top:0;">
+{{-- MENGAPA OTOGAP --}}
+<section class="container section reveal" style="padding-top:0;">
   <div class="section__head">
-    <p class="eyebrow">Promo Spesial</p>
-    <h2 style="font-size:1.6rem;margin-top:6px;">Penawaran Terbaik untuk Anda</h2>
+    <span class="section__label">Keunggulan Platform</span>
+    <h2 class="section__title">Dirancang untuk kepastian servis tanpa kejutan biaya</h2>
   </div>
-  <div style="position:relative;overflow:hidden;">
-    <div id="promoTrack" style="display:flex;gap:20px;transition:transform .4s ease;">
-      <div class="promo-card" style="min-width:calc(33.333% - 14px);flex-shrink:0;">
-        <span class="promo-card__tag">🔥 Hot Deal</span>
-        <h3>Diskon 20% Servis Berkala</h3>
-        <p>Berlaku untuk servis berkala mobil & motor. Gunakan kode <strong>HEMAT20</strong>.</p>
-      </div>
-      <div class="promo-card" style="min-width:calc(33.333% - 14px);flex-shrink:0;background:linear-gradient(135deg,#16a34a,#166534);">
-        <span class="promo-card__tag">✅ Gratis</span>
-        <h3>Gratis Cek Mesin</h3>
-        <p>Dapatkan pemeriksaan mesin gratis di bengkel mitra terdekat.</p>
-      </div>
-      <div class="promo-card" style="min-width:calc(33.333% - 14px);flex-shrink:0;background:linear-gradient(135deg,var(--gold),#d97706);">
-        <span class="promo-card__tag">🎫 Voucher</span>
-        <h3>Voucher Rp50.000</h3>
-        <p>Untuk pengguna baru. Gunakan saat booking pertama kali di OtoGap.</p>
-      </div>
+  <div class="grid-3">
+    <div class="value-card">
+      <div class="value-card__icon"><i data-lucide="shield-check" class="icon-lg"></i></div>
+      <h3>Mitra Terverifikasi</h3>
+      <p>Setiap bengkel melewati kurasi alamat, keahlian teknisi, serta ketersediaan layanan yang jelas.</p>
     </div>
-    <div style="display:flex;justify-content:center;gap:8px;margin-top:16px;">
-      <button onclick="movePromo(-1)" class="btn btn--outline btn--sm" style="width:36px;height:36px;padding:0;">←</button>
-      <button onclick="movePromo(1)" class="btn btn--outline btn--sm" style="width:36px;height:36px;padding:0;">→</button>
+    <div class="value-card">
+      <div class="value-card__icon"><i data-lucide="receipt" class="icon-lg"></i></div>
+      <h3>Estimasi Harga di Awal</h3>
+      <p>Bandingkan tarif layanan sebelum datang sehingga tidak ada biaya tersembunyi di kasir.</p>
+    </div>
+    <div class="value-card">
+      <div class="value-card__icon"><i data-lucide="map-pinned" class="icon-lg"></i></div>
+      <h3>Peta &amp; Jarak Akurat</h3>
+      <p>Urutkan bengkel berdasarkan jarak nyata dari posisi Anda dan navigasi langsung lewat peta.</p>
+    </div>
+    <div class="value-card">
+      <div class="value-card__icon"><i data-lucide="calendar-clock" class="icon-lg"></i></div>
+      <h3>Jadwal Tanpa Antre</h3>
+      <p>Pilih tanggal serta jam kedatangan dan pantau progres pengerjaan langsung dari dashboard.</p>
+    </div>
+    <div class="value-card">
+      <div class="value-card__icon"><i data-lucide="car" class="icon-lg"></i></div>
+      <h3>Garasi Kendaraan</h3>
+      <p>Simpan data mobil atau motor Anda sekali saja untuk mempercepat setiap pemesanan berikutnya.</p>
+    </div>
+    <div class="value-card">
+      <div class="value-card__icon"><i data-lucide="message-square" class="icon-lg"></i></div>
+      <h3>Ulasan Pelanggan Asli</h3>
+      <p>Ulasan hanya diberikan oleh pengguna yang benar-benar menyelesaikan booking di bengkel terkait.</p>
+    </div>
+  </div>
+</section>
+
+{{-- CARA KERJA (4 LANGKAH BERURUTAN) --}}
+<section class="container section reveal" style="padding-top:0;">
+  <div class="section__head">
+    <span class="section__label">Alur Pemesanan</span>
+    <h2 class="section__title">Empat langkah dari cari hingga selesai</h2>
+  </div>
+  <div class="grid-4">
+    <div class="step-card">
+      <span class="step-card__num">01</span>
+      <h3>Cari di Peta</h3>
+      <p>Filter berdasarkan lokasi terdekat, kategori layanan, rating, atau bengkel yang sedang buka.</p>
+    </div>
+    <div class="step-card">
+      <span class="step-card__num">02</span>
+      <h3>Pilih Layanan</h3>
+      <p>Tinjau daftar servis beserta harga transparan yang sesuai dengan tipe kendaraan Anda.</p>
+    </div>
+    <div class="step-card">
+      <span class="step-card__num">03</span>
+      <h3>Tentukan Jadwal</h3>
+      <p>Pilih kendaraan dari garasi Anda, tentukan tanggal dan slot jam, lalu konfirmasi booking.</p>
+    </div>
+    <div class="step-card">
+      <span class="step-card__num">04</span>
+      <h3>Pantau &amp; Nilai</h3>
+      <p>Ikuti status dari dikonfirmasi hingga selesai dikerjakan, lalu tinggalkan ulasan Anda.</p>
+    </div>
+  </div>
+</section>
+
+{{-- PROMO --}}
+<section class="container section reveal" style="padding-top:0;">
+  <div class="section__head">
+    <span class="section__label">Penawaran Mitra</span>
+    <h2 class="section__title">Program hemat perawatan berkala</h2>
+  </div>
+  <div class="promo-grid">
+    <div class="promo-card promo-card--dark">
+      <span class="promo-card__tag">Servis Berkala</span>
+      <h3>Diskon 20% Servis Rutin</h3>
+      <p>Berlaku untuk paket tune-up &amp; ganti oli di bengkel mitra bertanda khusus dengan kode <span class="promo-code">HEMAT20</span>.</p>
+    </div>
+    <div class="promo-card promo-card--accent">
+      <span class="promo-card__tag">Pemeriksaan Awal</span>
+      <h3>Gratis Cek Kondisi Mesin</h3>
+      <p>Inspeksi ringan kondisi aki, rem, dan cairan kendaraan sebelum menentukan tindakan servis.</p>
+    </div>
+    <div class="promo-card promo-card--light">
+      <span class="promo-card__tag">Pengguna Baru</span>
+      <h3>Potongan Rp50.000</h3>
+      <p>Berlaku untuk pemesanan servis pertama melalui akun pelanggan terdaftar di OtoGap.</p>
     </div>
   </div>
 </section>
 
 {{-- TESTIMONI --}}
-<section class="container section" style="padding-top:0;">
-  <div class="section__head" style="text-align:center;">
-    <p class="eyebrow">Testimoni</p>
-    <h2 style="font-size:1.6rem;margin-top:6px;">Kata Mereka tentang OtoGap</h2>
+<section class="container section reveal" style="padding-top:0;">
+  <div class="section__head">
+    <span class="section__label">Pengalaman Pelanggan</span>
+    <h2 class="section__title">Kata mereka setelah servis lewat OtoGap</h2>
   </div>
   @php
   $topReviews = \App\Models\Review::with('user','workshop')->whereNotNull('comment')->orderByDesc('created_at')->take(3)->get();
   @endphp
   @if($topReviews->count())
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;">
+  <div class="grid-3">
     @foreach($topReviews as $review)
-    <div class="testimonial-card">
+    <article class="testimonial-card">
       <div class="testimonial-card__header">
-        <div class="testimonial-card__avatar">{{ strtoupper(substr($review->user->name, 0, 1)) }}</div>
+        <div class="testimonial-card__avatar">{{ strtoupper(substr($review->user->name ?? 'U', 0, 1)) }}</div>
         <div>
-          <div class="testimonial-card__name">{{ $review->user->name }}</div>
-          <div class="testimonial-card__role">{{ $review->workshop->name ?? 'Customer' }}</div>
+          <div class="testimonial-card__name">{{ $review->user->name ?? 'Pelanggan' }}</div>
+          <div class="testimonial-card__role">{{ $review->workshop->name ?? 'Bengkel Mitra' }}</div>
         </div>
       </div>
-      <div class="testimonial-card__stars">{{ str_repeat('★ ', $review->rating) }}</div>
+      <div class="testimonial-card__stars" aria-label="Rating {{ $review->rating }} dari 5">
+        @for($i = 1; $i <= 5; $i++)
+          <i data-lucide="star" class="icon-sm" style="{{ $i <= $review->rating ? 'fill:currentColor;' : 'opacity:0.25;' }}"></i>
+        @endfor
+      </div>
       <p class="testimonial-card__text">"{{ $review->comment }}"</p>
-    </div>
+    </article>
     @endforeach
   </div>
   @else
-  <div style="text-align:center;padding:40px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);">
-    <p style="font-size:2rem;margin-bottom:8px;">⭐</p>
-    <h3 style="font-size:1rem;color:var(--muted);">Belum ada testimoni</h3>
-    <p style="color:var(--muted);font-size:0.88rem;">Jadilah yang pertama memberikan review!</p>
+  <div class="empty-state">
+    <div class="empty-state__icon"><i data-lucide="message-square" class="icon"></i></div>
+    <h3>Belum ada ulasan</h3>
+    <p>Jadilah pelanggan pertama yang membagikan pengalaman servis Anda.</p>
   </div>
   @endif
 </section>
 
-{{-- FAQ --}}
-<section class="container section" style="padding-top:0;">
+{{-- FAQ (NATIVE <details> ACCORDION) --}}
+<section class="container section reveal" id="faq" style="padding-top:0;">
   <div class="section__head" style="text-align:center;">
-    <p class="eyebrow">FAQ</p>
-    <h2 style="font-size:1.6rem;margin-top:6px;">Pertanyaan yang Sering Diajukan</h2>
+    <span class="section__label">Pertanyaan Umum</span>
+    <h2 class="section__title">Hal yang sering ditanyakan</h2>
   </div>
-  <div style="max-width:700px;margin:0 auto;">
-    @php
-    $faqs = [
-      ['q' => 'Bagaimana cara booking di OtoGap?', 'a' => 'Pilih bengkel, pilih layanan, pilih jadwal, lalu submit booking. Prosesnya hanya butuh 2 menit!'],
-      ['q' => 'Apakah bengkel di OtoGap sudah diverifikasi?', 'a' => 'Ya, seluruh mitra bengkel telah melalui proses verifikasi ketat oleh tim OtoGap.'],
-      ['q' => 'Bagaimana cara membatalkan booking?', 'a' => 'Anda bisa membatalkan booking melalui halaman "Booking Saya" di dashboard sebelum status dikonfirmasi.'],
-      ['q' => 'Apakah ada garansi servis?', 'a' => 'Ya, setiap servis di bengkel mitra OtoGap dilindungi garansi sesuai kebijakan masing-masing bengkel.'],
-      ['q' => 'Bagaimana cara menghubungi customer support?', 'a' => 'Anda bisa menghubungi kami melalui WhatsApp, email, atau chat di aplikasi. Tim kami siap membantu 24/7.'],
-    ];
-    @endphp
-    <div id="faqContainer">
-      @foreach($faqs as $i => $faq)
-      <div class="faq-item" style="border:1px solid var(--line);border-radius:var(--radius-sm);margin-bottom:8px;overflow:hidden;">
-        <button onclick="toggleFaq({{ $i }})" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:#fff;border:none;cursor:pointer;font-weight:600;font-size:0.95rem;text-align:left;">
-          <span>{{ $faq['q'] }}</span>
-          <span id="faqIcon{{ $i }}" style="transition:transform .2s;">+</span>
-        </button>
-        <div id="faqAnswer{{ $i }}" style="display:none;padding:0 20px 16px;color:var(--muted);font-size:0.9rem;line-height:1.6;">
-          {{ $faq['a'] }}
-        </div>
-      </div>
-      @endforeach
-    </div>
+  @php
+  $faqs = [
+    ['q' => 'Bagaimana cara booking servis di OtoGap?', 'a' => 'Cari bengkel di peta atau daftar, pilih layanan yang dibutuhkan, tentukan kendaraan dan jam kedatangan, lalu konfirmasi booking Anda.'],
+    ['q' => 'Apakah seluruh bengkel mitra sudah terverifikasi?', 'a' => 'Bengkel dengan lencana Terverifikasi telah dicek identitas usaha, alamat, koordinat lokasi, dan kelengkapan layanan oleh tim OtoGap.'],
+    ['q' => 'Apakah saya bisa mencari bengkel terdekat dari lokasi saya?', 'a' => 'Ya. Klik tombol Terdekat di kolom pencarian atau di halaman Cari Bengkel untuk mengurutkan bengkel berdasarkan jarak nyata dalam kilometer.'],
+    ['q' => 'Bagaimana cara memantau status pengerjaan servis?', 'a' => 'Setelah booking dibuat, buka menu Booking Saya di dashboard untuk melihat tahapan status mulai dari Menunggu, Dikonfirmasi, Sedang Dikerjakan, hingga Selesai.'],
+    ['q' => 'Bagaimana jika bengkel ingin bergabung sebagai mitra?', 'a' => 'Daftar akun baru atau masuk sebagai akun bengkel untuk melengkapi profil, menandai titik koordinat di peta, dan menambahkan daftar harga layanan.'],
+  ];
+  @endphp
+  <div class="faq-list">
+    @foreach($faqs as $idx => $faq)
+    <details class="faq-item" {{ $idx === 0 ? 'open' : '' }}>
+      <summary>{{ $faq['q'] }}</summary>
+      <div class="faq-item__body">{{ $faq['a'] }}</div>
+    </details>
+    @endforeach
   </div>
 </section>
 
-{{-- CTA --}}
-<section style="background:linear-gradient(135deg,var(--navy-800),var(--navy-900));padding:64px 0;text-align:center;">
-  <div class="container">
-    <h2 style="color:#fff;font-size:2rem;margin-bottom:12px;">Masih Bingung?</h2>
-    <p style="color:#aab3d8;font-size:1.05rem;margin-bottom:28px;">Hubungi kami atau langsung booking bengkel sekarang!</p>
-    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
-      <a href="https://wa.me/6281234567890?text=Halo%20OtoGap%2C%20saya%20butuh%20bantuan" target="_blank" class="btn" style="background:#25D366;color:#fff;">💬 Hubungi Kami</a>
-      <a href="{{ route('workshops.index') }}" class="btn btn--primary">🔧 Booking Sekarang</a>
+{{-- CTA BAND --}}
+<section class="cta-band">
+  <div class="container cta-band__inner">
+    <div>
+      <h2>Siap jadwalkan perawatan kendaraan Anda?</h2>
+      <p>Temukan bengkel mitra terdekat di peta atau hubungi tim support kami jika butuh rekomendasi layanan.</p>
+    </div>
+    <div class="cta-band__actions">
+      <a href="https://wa.me/6281234567890?text=Halo%20OtoGap%2C%20saya%20butuh%20bantuan" target="_blank" rel="noopener" class="btn btn--whatsapp btn--lg">
+        <i data-lucide="message-circle" class="icon"></i>
+        <span>Hubungi Support</span>
+      </a>
+      <a href="{{ route('workshops.index') }}" class="btn btn--primary btn--lg">
+        <i data-lucide="map-pin" class="icon"></i>
+        <span>Buka Peta Bengkel</span>
+      </a>
     </div>
   </div>
 </section>
-
 @endsection
 
 @section('scripts')
 <script>
-// AI Rekomendasi
 var serviceMap = {
   'motor susah hidup': 'Servis Injeksi, Tune Up, Ganti Busi',
   'rem bunyi': 'Servis Rem, Ganti Kampas Rem',
   'mesin cepat panas': 'Tune Up, Servis Radiator, Ganti Oli',
-  'ganti oli': 'Ganti Oli Mesin',
-  'aki mati': 'Ganti Aki, Servis Kelistrikan',
-  'ac dingin': 'Servis AC, Cek Freon',
-  'ban habis': 'Ganti Ban, Spooring & Balancing',
-  'cat baret': 'Body Repair, Cat Kendaraan',
-  'mesin bunyi aneh': 'Tune Up, Servis Injeksi, Overhaul',
-  'servis berkala': 'Ganti Oli, Tune Up, Servis Rem'
+  'ganti oli': 'Ganti Oli Mesin'
 };
 
 function recommend(query) {
   var input = document.getElementById('heroSearchInput');
-  input.value = query;
-  var result = document.getElementById('aiRecommendation');
-  var q = query.toLowerCase();
-  var found = false;
-
-  for (var key in serviceMap) {
-    if (q.includes(key)) {
-      result.innerHTML = '💡 Layanan yang cocok: <strong>' + serviceMap[key] + '</strong> — Cari bengkel di atas →';
-      found = true;
-      break;
-    }
-  }
-  if (!found) {
-    result.innerHTML = '🔍 Coba keyword lain: "Motor susah hidup", "Rem bunyi", "Mesin panas", "Ganti oli"';
+  var result = document.getElementById('serviceSuggestion');
+  if (input) input.value = query;
+  var key = query.toLowerCase();
+  if (result && serviceMap[key]) {
+    var searchUrl = '{{ route('workshops.index') }}?q=' + encodeURIComponent(query);
+    result.innerHTML = 'Saran layanan: <strong>' + serviceMap[key] + '</strong> · <a href="' + searchUrl + '" style="color:var(--accent);font-weight:600;text-decoration:underline;">Cari bengkel sekarang</a>';
   }
 }
 
-// FAQ Toggle
-function toggleFaq(i) {
-  var answer = document.getElementById('faqAnswer' + i);
-  var icon = document.getElementById('faqIcon' + i);
-  if (answer.style.display === 'none') {
-    answer.style.display = 'block';
-    icon.textContent = '−';
-    icon.style.transform = 'rotate(180deg)';
-  } else {
-    answer.style.display = 'none';
-    icon.textContent = '+';
-    icon.style.transform = 'rotate(0deg)';
+function heroUseLocation() {
+  var suggestion = document.getElementById('serviceSuggestion');
+  if (!navigator.geolocation) {
+    if (suggestion) suggestion.textContent = 'Browser Anda tidak mendukung fitur lokasi GPS.';
+    return;
   }
-}
-
-// Counter Animation
-function animateCounters() {
-  document.querySelectorAll('.counter').forEach(function(el) {
-    if (el.dataset.animated) return;
-    var target = parseFloat(el.dataset.target);
-    var suffix = el.dataset.suffix || '';
-    var decimal = parseInt(el.dataset.decimal) || 0;
-    var duration = 2000;
-    var start = 0;
-    var startTime = null;
-
-    function step(timestamp) {
-      if (!startTime) startTime = timestamp;
-      var progress = Math.min((timestamp - startTime) / duration, 1);
-      var eased = 1 - Math.pow(1 - progress, 3);
-      var current = eased * target;
-      if (decimal > 0) {
-        el.textContent = current.toFixed(decimal) + suffix;
-      } else {
-        el.textContent = Math.floor(current).toLocaleString('id-ID') + suffix;
-      }
-      if (progress < 1) requestAnimationFrame(step);
-    }
-    el.dataset.animated = 'true';
-    requestAnimationFrame(step);
-  });
-}
-
-// Promo Carousel
-var promoPos = 0;
-function movePromo(dir) {
-  var track = document.getElementById('promoTrack');
-  var cards = track.children;
-  var cardWidth = cards[0].offsetWidth + 20;
-  var visibleCards = window.innerWidth > 880 ? 3 : window.innerWidth > 680 ? 2 : 1;
-  var maxPos = Math.max(0, cards.length - visibleCards);
-  promoPos = Math.max(0, Math.min(promoPos + dir, maxPos));
-  track.style.transform = 'translateX(-' + (promoPos * cardWidth) + 'px)';
-}
-
-// Scroll Animation
-function handleScroll() {
-  document.querySelectorAll('.scroll-animate').forEach(function(el) {
-    var rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.85) {
-      el.classList.add('is-visible');
-      animateCounters();
-    }
-  });
+  if (suggestion) suggestion.textContent = 'Mengambil koordinat lokasi Anda...';
+  navigator.geolocation.getCurrentPosition(
+    function(pos) {
+      var q = document.getElementById('heroSearchInput') ? document.getElementById('heroSearchInput').value.trim() : '';
+      var url = '{{ route('workshops.index') }}?lat=' + encodeURIComponent(pos.coords.latitude.toFixed(6)) + '&lng=' + encodeURIComponent(pos.coords.longitude.toFixed(6)) + '&sort=terdekat';
+      if (q) url += '&q=' + encodeURIComponent(q);
+      window.location.href = url;
+    },
+    function(err) {
+      if (suggestion) suggestion.textContent = 'Gagal mengakses lokasi (' + err.message + '). Anda tetap bisa mencari lewat nama kota.';
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-  handleScroll();
-  window.addEventListener('scroll', handleScroll, { passive: true });
+  var counters = document.querySelectorAll('.counter');
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function renderFinal(el) {
+    var target = parseFloat(el.dataset.target || '0');
+    var decimal = parseInt(el.dataset.decimal || '0', 10);
+    var suffix = el.dataset.suffix || '';
+    el.textContent = (decimal > 0 ? target.toFixed(decimal) : Math.round(target).toLocaleString('id-ID')) + suffix;
+  }
+
+  function animateCounter(el) {
+    if (el.dataset.animated) return;
+    el.dataset.animated = '1';
+    if (reduced) { renderFinal(el); return; }
+
+    var target = parseFloat(el.dataset.target || '0');
+    var decimal = parseInt(el.dataset.decimal || '0', 10);
+    var suffix = el.dataset.suffix || '';
+    var duration = 900;
+    var startTime = null;
+
+    function step(ts) {
+      if (!startTime) startTime = ts;
+      var p = Math.min((ts - startTime) / duration, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      var val = eased * target;
+      el.textContent = (decimal > 0 ? val.toFixed(decimal) : Math.floor(val).toLocaleString('id-ID')) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+      else renderFinal(el);
+    }
+    requestAnimationFrame(step);
+  }
+
+  if ('IntersectionObserver' in window) {
+    var cio = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          animateCounter(entry.target);
+          cio.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2 });
+    counters.forEach(function(c) { cio.observe(c); });
+  } else {
+    counters.forEach(renderFinal);
+  }
 });
 </script>
 @endsection
