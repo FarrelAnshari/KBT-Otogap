@@ -113,15 +113,41 @@ $todayKeys = [
 
       {{-- Jam Operasional --}}
       @if($workshop->opening_hours)
+      @php
+        $normalizedHours = [];
+        foreach ($workshop->opening_hours as $k => $v) {
+            $normalizedHours[strtolower(trim((string) $k))] = $v;
+        }
+        $orderedDays = [
+            ['keys' => ['senin', 'monday'], 'label' => 'Senin'],
+            ['keys' => ['selasa', 'tuesday'], 'label' => 'Selasa'],
+            ['keys' => ['rabu', 'wednesday'], 'label' => 'Rabu'],
+            ['keys' => ['kamis', 'thursday'], 'label' => 'Kamis'],
+            ['keys' => ['jumat', 'friday'], 'label' => 'Jumat'],
+            ['keys' => ['sabtu', 'saturday'], 'label' => 'Sabtu'],
+            ['keys' => ['minggu', 'sunday'], 'label' => 'Minggu'],
+        ];
+      @endphp
       <div class="detail-panel">
         <h2><i data-lucide="clock" class="icon" style="color:var(--accent);"></i> Jam Operasional</h2>
         <div class="hours-list">
-          @foreach($workshop->opening_hours as $day => $hours)
-          @php $isTodayRow = in_array(strtolower((string) $day), $todayKeys, true); @endphp
+          @foreach($orderedDays as $dayDef)
+          @php
+            $hoursVal = null;
+            foreach ($dayDef['keys'] as $k) {
+                if (isset($normalizedHours[$k])) {
+                    $hoursVal = $normalizedHours[$k];
+                    break;
+                }
+            }
+            $isTodayRow = count(array_intersect($dayDef['keys'], $todayKeys)) > 0;
+          @endphp
+          @if($hoursVal !== null)
           <div class="hours-row {{ $isTodayRow ? 'is-today' : '' }}">
-            <span>{{ $dayLabels[strtolower((string) $day)] ?? ucfirst($day) }} @if($isTodayRow)(Hari ini)@endif</span>
-            <span class="tabular-nums" style="color:{{ strcasecmp($hours, 'Tutup') === 0 ? 'var(--ink-muted)' : 'var(--ink-primary)' }};font-weight:600;">{{ $hours }}</span>
+            <span>{{ $dayDef['label'] }} @if($isTodayRow)(Hari ini)@endif</span>
+            <span class="tabular-nums" style="color:{{ strcasecmp($hoursVal, 'Tutup') === 0 ? 'var(--ink-muted)' : 'var(--ink-primary)' }};font-weight:600;">{{ $hoursVal }}</span>
           </div>
+          @endif
           @endforeach
         </div>
       </div>

@@ -47,10 +47,11 @@ class DatabaseSeeder extends Seeder
             1 => ['Wonokromo', 'Gubeng', 'Tegalsari'],
             2 => ['Menteng', 'Kemayoran'],
         ];
-        $districtModels = [];
+        $districtsByCity = [];
         foreach ($districtMap as $cityIdx => $names) {
+            $districtsByCity[$cityIdx] = [];
             foreach ($names as $dName) {
-                $districtModels[] = District::create(['city_id' => $cities[$cityIdx]->id, 'name' => $dName]);
+                $districtsByCity[$cityIdx][] = District::create(['city_id' => $cities[$cityIdx]->id, 'name' => $dName]);
             }
         }
 
@@ -116,7 +117,9 @@ class DatabaseSeeder extends Seeder
             ]);
             $bengkelUsers[] = $bengkelUser;
 
-            $districtIdx = $i % count($districtModels);
+            $cityIdx = $i % 3;
+            $cityDistricts = $districtsByCity[$cityIdx];
+            $district = $cityDistricts[intdiv($i, 3) % count($cityDistricts)];
             $coords = $workshopCoords[$i];
             $workshop = Workshop::create([
                 'user_id' => $bengkelUser->id,
@@ -124,8 +127,8 @@ class DatabaseSeeder extends Seeder
                 'slug' => \Illuminate\Support\Str::slug($workshopNames[$i]),
                 'description' => $descriptions[$i],
                 'address' => 'Jl. Merdeka No. ' . ($i + 10),
-                'city_id' => $cities[$i % 3]->id,
-                'district_id' => $districtModels[$districtIdx]->id ?? null,
+                'city_id' => $cities[$cityIdx]->id,
+                'district_id' => $district->id,
                 'phone' => '08123456789' . $i,
                 'email' => $bengkelUser->email,
                 'latitude' => $coords[0],
@@ -148,7 +151,7 @@ class DatabaseSeeder extends Seeder
             foreach ($shuffledServices as $sIdx => $sName) {
                 Service::create([
                     'workshop_id' => $workshop->id,
-                    'service_category_id' => $catModels[$sIdx % count($catModels)]->id,
+                    'service_category_id' => $catModels[($i + $sIdx) % count($catModels)]->id,
                     'name' => $sName,
                     'description' => 'Layanan ' . strtolower($sName) . ' berkualitas.',
                     'price' => $servicePrices[array_search($sName, $services)] ?? rand(50000, 300000),
