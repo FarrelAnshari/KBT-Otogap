@@ -68,8 +68,8 @@ Route::middleware('auth')->group(function () {
     Route::put('/reviews/{id}', [ReviewController::class, 'update'])->name('reviews.update');
     Route::delete('/reviews/{id}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 
-    // Workshop (Bengkel) Routes - Accessible by authenticated users who have workshop
-    Route::middleware('auth')->prefix('workshop')->name('workshop.')->group(function () {
+    // Workshop (Bengkel) Routes
+    Route::middleware('role:bengkel')->prefix('workshop')->name('workshop.')->group(function () {
         Route::get('/', [WorkshopDashboardController::class, 'dashboard'])->name('dashboard');
         Route::post('/setup', [WorkshopDashboardController::class, 'storeWorkshop'])->name('setup');
         Route::get('/edit', [WorkshopDashboardController::class, 'editWorkshop'])->name('edit');

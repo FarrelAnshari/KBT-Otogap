@@ -7,6 +7,7 @@ use App\Models\BookingDetail;
 use App\Models\Workshop;
 use App\Models\Vehicle;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class BookingController extends Controller
 {
@@ -22,7 +23,10 @@ class BookingController extends Controller
     {
         $validated = $request->validate([
             'workshop_id' => 'required|exists:workshops,id',
-            'vehicle_id' => 'required|exists:vehicles,id',
+            'vehicle_id' => [
+                'required',
+                Rule::exists('vehicles', 'id')->where(fn($q) => $q->where('user_id', auth()->id())),
+            ],
             'booking_date' => 'required|date|after_or_equal:today',
             'booking_time' => 'required|string',
             'services' => 'required|array|min:1',
@@ -31,6 +35,7 @@ class BookingController extends Controller
         ], [
             'workshop_id.required' => 'Bengkel wajib dipilih.',
             'vehicle_id.required' => 'Kendaraan wajib dipilih.',
+            'vehicle_id.exists' => 'Kendaraan tidak ditemukan di garasi Anda.',
             'booking_date.required' => 'Tanggal booking wajib diisi.',
             'booking_date.after_or_equal' => 'Tanggal booking tidak boleh di masa lalu.',
             'booking_time.required' => 'Jam booking wajib diisi.',
@@ -50,6 +55,10 @@ class BookingController extends Controller
                     $totalPrice += $service->price;
                     $serviceData[] = ['service_id' => $serviceId, 'price' => $service->price];
                 }
+            }
+
+            if (empty($serviceData)) {
+                return back()->withInput()->with('error', 'Layanan yang dipilih tidak valid untuk bengkel ini.');
             }
 
             $booking = Booking::create([
