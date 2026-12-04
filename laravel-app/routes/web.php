@@ -58,6 +58,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/vehicles/{id}/edit', [CustomerController::class, 'editVehicle'])->name('vehicles.edit');
         Route::put('/vehicles/{id}', [CustomerController::class, 'updateVehicle'])->name('vehicles.update');
         Route::delete('/vehicles/{id}', [CustomerController::class, 'destroyVehicle'])->name('vehicles.destroy');
+        Route::get('/service-history', [CustomerController::class, 'serviceHistory'])->name('service-history');
     });
 
     // Booking

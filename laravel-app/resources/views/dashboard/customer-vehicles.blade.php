@@ -49,7 +49,10 @@
             </div>
           </div>
           <p style="font-size:0.84rem;color:var(--ink-muted);">Warna: {{ $v->color ?: '-' }}</p>
-          <div style="display:flex;gap:8px;margin-top:14px;">
+          <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+            <a href="{{ route('customer.service-history', ['vehicle_id' => $v->id]) }}" class="btn btn--outline btn--sm">
+              <i data-lucide="book-open" class="icon-sm"></i> Buku Servis
+            </a>
             <a href="{{ route('customer.vehicles.edit', $v->id) }}" class="btn btn--outline btn--sm">
               <i data-lucide="pencil" class="icon-sm"></i> Edit
             </a>

@@ -20,6 +20,9 @@
   <a href="{{ route('customer.vehicles') }}" class="sidebar__link {{ request()->routeIs('customer.vehicles*') ? 'is-active' : '' }}">
     <i data-lucide="car" class="icon"></i> <span>Kendaraan</span>
   </a>
+  <a href="{{ route('customer.service-history') }}" class="sidebar__link {{ request()->routeIs('customer.service-history') ? 'is-active' : '' }}">
+    <i data-lucide="book-open" class="icon"></i> <span>Buku Servis</span>
+  </a>
   <a href="{{ route('profile.edit') }}" class="sidebar__link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
     <i data-lucide="user" class="icon"></i> <span>Profil</span>
   </a>
@@ -48,6 +51,9 @@
       </a>
       <a href="{{ route('customer.vehicles') }}" class="sidebar__link {{ request()->routeIs('customer.vehicles*') ? 'is-active' : '' }}">
         <i data-lucide="car" class="icon"></i> <span>Kendaraan</span>
+      </a>
+      <a href="{{ route('customer.service-history') }}" class="sidebar__link {{ request()->routeIs('customer.service-history') ? 'is-active' : '' }}">
+        <i data-lucide="book-open" class="icon"></i> <span>Buku Servis</span>
       </a>
       <a href="{{ route('profile.edit') }}" class="sidebar__link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
         <i data-lucide="user" class="icon"></i> <span>Profil</span>

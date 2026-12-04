@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\Favorite;
+use App\Models\ServiceHistory;
 use App\Models\Vehicle;
 use Illuminate\Http\Request;
 
@@ -179,5 +180,32 @@ class CustomerController extends Controller
         } catch (\Exception $e) {
             return back()->with('error', 'Gagal menghapus kendaraan.');
         }
+    }
+
+    public function serviceHistory(Request $request)
+    {
+        $userId = auth()->id();
+        $vehicles = Vehicle::where('user_id', $userId)->get();
+
+        $query = ServiceHistory::where('user_id', $userId)
+            ->with(['workshop', 'vehicle', 'booking'])
+            ->orderByDesc('service_date');
+
+        if ($request->filled('vehicle_id')) {
+            $query->where('vehicle_id', (int) $request->input('vehicle_id'));
+        }
+
+        $totalCost = (int) (clone $query)->sum('cost');
+        $totalServices = (clone $query)->count();
+        $nextReminder = (clone $query)->whereNotNull('next_service_date')->orderBy('next_service_date')->first();
+        $histories = $query->paginate(10)->withQueryString();
+
+        return view('dashboard.customer-service-history', compact(
+            'histories',
+            'vehicles',
+            'totalCost',
+            'totalServices',
+            'nextReminder'
+        ));
     }
 }
