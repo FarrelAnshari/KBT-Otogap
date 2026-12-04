@@ -142,6 +142,29 @@ class BookingController extends Controller
         }
     }
 
+    public function invoice($id)
+    {
+        $booking = Booking::with([
+            'user',
+            'workshop.city',
+            'workshop.district',
+            'vehicle',
+            'bookingDetails.service',
+            'transaction.paymentMethod',
+        ])->findOrFail($id);
+
+        $user = auth()->user();
+        $isOwner = $booking->user_id === $user->id;
+        $isWorkshopOwner = $booking->workshop && $booking->workshop->user_id === $user->id;
+        $isAdmin = $user->role === 'admin';
+
+        if (!$isOwner && !$isWorkshopOwner && !$isAdmin) {
+            abort(403, 'Anda tidak memiliki akses ke invoice ini.');
+        }
+
+        return view('bookings.invoice', compact('booking'));
+    }
+
     private function buildSlotsForDate(Workshop $workshop, string $date): array
     {
         $parsedDate = Carbon::parse($date);

@@ -1,0 +1,128 @@
+@extends('layouts.app')
+@section('title', 'Invoice ' . ($booking->booking_code ?? '#' . $booking->id))
+
+@php
+$tx = $booking->transaction;
+$isPaid = $tx && $tx->status === 'paid';
+$backUrl = match(auth()->user()->role) {
+    'admin' => route('admin.bookings'),
+    'bengkel' => route('workshop.bookings'),
+    default => route('customer.bookings'),
+};
+@endphp
+
+@section('content')
+<section class="container section" style="padding-top:28px;">
+  <div class="no-print" style="max-width:780px;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+    <a href="{{ $backUrl }}" class="btn btn--outline btn--sm">
+      <i data-lucide="arrow-left" class="icon-sm"></i>
+      <span>Kembali ke Daftar Booking</span>
+    </a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      @if($booking->workshop && $booking->workshop->latitude && $booking->workshop->longitude)
+      <a href="https://www.google.com/maps/dir/?api=1&destination={{ $booking->workshop->latitude }},{{ $booking->workshop->longitude }}" target="_blank" rel="noopener" class="btn btn--outline btn--sm">
+        <i data-lucide="navigation-2" class="icon-sm"></i>
+        <span>Rute Google Maps</span>
+      </a>
+      @endif
+      <button type="button" class="btn btn--primary btn--sm" onclick="window.print()">
+        <i data-lucide="printer" class="icon-sm"></i>
+        <span>Cetak / Simpan PDF</span>
+      </button>
+    </div>
+  </div>
+
+  <article class="invoice-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid var(--border-crisp);margin-bottom:22px;">
+      <div>
+        <img src="{{ asset('logo.png') }}" alt="OtoGap" style="height:34px;width:auto;margin-bottom:10px;">
+        <div style="font-size:0.84rem;color:var(--ink-secondary);">Bukti Pemesanan &amp; Tagihan Digital</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="tabular-nums" style="font-family:var(--font-mono);font-weight:700;font-size:1.05rem;color:var(--ink-primary);">
+          {{ $booking->booking_code ?? ('OTG-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT)) }}
+        </div>
+        <div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px;">
+          <span class="badge badge--{{ $booking->status_color }}">{{ $booking->status_label }}</span>
+          <span class="badge badge--{{ $isPaid ? 'green' : 'yellow' }}">{{ $isPaid ? 'Lunas' : 'Belum Bayar' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-grid" style="margin-bottom:24px;">
+      <div class="info-tile">
+        <div class="info-tile__label">Bengkel Tujuan</div>
+        <div class="info-tile__val" style="margin-bottom:4px;">{{ $booking->workshop->name ?? '-' }}</div>
+        <div style="font-size:0.84rem;color:var(--ink-secondary);">
+          {{ $booking->workshop->address ?? '' }}@if($booking->workshop?->location), {{ $booking->workshop->location }}@endif
+          @if($booking->workshop?->phone)<br>Telp: {{ $booking->workshop->phone }}@endif
+        </div>
+      </div>
+
+      <div class="info-tile">
+        <div class="info-tile__label">Pelanggan &amp; Kendaraan</div>
+        <div class="info-tile__val" style="margin-bottom:4px;">{{ $booking->user->name ?? '-' }}</div>
+        <div style="font-size:0.84rem;color:var(--ink-secondary);">
+          @if($booking->vehicle)
+            {{ $booking->vehicle->brand }} {{ $booking->vehicle->type }} ({{ $booking->vehicle->year }}) · {{ $booking->vehicle->license_plate }}
+          @else
+            Kendaraan belum ditautkan
+          @endif
+          <br>
+          <span class="tabular-nums">Jadwal: {{ $booking->booking_date->format('d M Y') }} pukul {{ $booking->booking_time }}</span>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="font-size:1.02rem;margin-bottom:10px;">Rincian Layanan</h2>
+    <div tabindex="0" role="region" aria-label="Rincian layanan invoice" class="table-wrapper" style="margin-bottom:20px;">
+      <table style="min-width:100%;">
+        <thead>
+          <tr><th>Layanan</th><th style="text-align:right;">Biaya</th></tr>
+        </thead>
+        <tbody>
+          @forelse($booking->bookingDetails as $detail)
+          <tr>
+            <td><strong>{{ $detail->service->name ?? 'Layanan Servis' }}</strong></td>
+            <td class="tabular-nums" style="text-align:right;font-weight:600;">Rp{{ number_format($detail->price, 0, ',', '.') }}</td>
+          </tr>
+          @empty
+          <tr>
+            <td colspan="2" style="color:var(--ink-muted);">Tidak ada rincian layanan.</td>
+          </tr>
+          @endforelse
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--border-crisp);">
+      <div style="font-size:0.86rem;color:var(--ink-secondary);max-width:340px;">
+        <div><strong>Metode Pembayaran:</strong> {{ $tx?->paymentMethod?->name ?? 'Bayar di Bengkel' }}</div>
+        @if($tx?->paid_at)
+        <div class="tabular-nums" style="margin-top:4px;"><strong>Dibayar pada:</strong> {{ $tx->paid_at->format('d M Y H:i') }}</div>
+        @endif
+        @if($booking->notes)
+        <div style="margin-top:6px;"><strong>Catatan:</strong> {{ $booking->notes }}</div>
+        @endif
+      </div>
+
+      <div style="min-width:240px;margin-left:auto;display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:0.88rem;color:var(--ink-secondary);">
+          <span>Subtotal</span>
+          <span class="tabular-nums">Rp{{ number_format($booking->subtotal, 0, ',', '.') }}</span>
+        </div>
+        @if($booking->discount_amount > 0)
+        <div style="display:flex;justify-content:space-between;font-size:0.88rem;color:var(--success);font-weight:600;">
+          <span>Diskon ({{ $booking->promo_code }})</span>
+          <span class="tabular-nums">-Rp{{ number_format($booking->discount_amount, 0, ',', '.') }}</span>
+        </div>
+        @endif
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border-crisp);">
+          <span style="font-weight:700;">Total Tagihan</span>
+          <strong class="tabular-nums" style="font-size:1.25rem;color:var(--accent);">Rp{{ number_format($booking->total_price, 0, ',', '.') }}</strong>
+        </div>
+      </div>
+    </div>
+  </article>
+</section>
+@endsection

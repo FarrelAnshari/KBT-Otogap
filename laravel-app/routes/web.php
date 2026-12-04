@@ -50,6 +50,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:customer')->prefix('customer')->name('customer.')->group(function () {
         Route::get('/', [CustomerController::class, 'dashboard'])->name('dashboard');
         Route::get('/bookings', [CustomerController::class, 'bookings'])->name('bookings');
+        Route::put('/bookings/{id}/cancel', [CustomerController::class, 'cancelBooking'])->name('bookings.cancel');
         Route::get('/favorites', [CustomerController::class, 'favorites'])->name('favorites');
         Route::post('/favorites', [CustomerController::class, 'toggleFavorite'])->name('favorites.toggle');
         Route::get('/vehicles', [CustomerController::class, 'vehicles'])->name('vehicles');
@@ -63,6 +64,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/booking/create', [BookingController::class, 'create'])->name('bookings.create');
     Route::get('/booking/slots', [BookingController::class, 'availableSlots'])->name('bookings.slots');
     Route::get('/booking/check-promo', [BookingController::class, 'checkPromo'])->name('bookings.checkPromo');
+    Route::get('/booking/{id}/invoice', [BookingController::class, 'invoice'])->name('bookings.invoice');
     Route::post('/booking', [BookingController::class, 'store'])->name('bookings.store');
 
     // Reviews

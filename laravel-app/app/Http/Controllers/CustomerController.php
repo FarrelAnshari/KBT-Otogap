@@ -31,11 +31,31 @@ class CustomerController extends Controller
     public function bookings()
     {
         $bookings = Booking::where('user_id', auth()->id())
-            ->with('workshop')
+            ->with(['workshop', 'vehicle', 'transaction.paymentMethod'])
             ->orderByDesc('created_at')
             ->paginate(10);
 
         return view('dashboard.customer-bookings', compact('bookings'));
+    }
+
+    public function cancelBooking($id)
+    {
+        $booking = Booking::where('id', $id)
+            ->where('user_id', auth()->id())
+            ->with('transaction')
+            ->firstOrFail();
+
+        if ($booking->status !== 'pending') {
+            return back()->with('error', 'Hanya booking berstatus Menunggu yang dapat dibatalkan.');
+        }
+
+        $booking->update(['status' => 'cancelled']);
+
+        if ($booking->transaction && $booking->transaction->status === 'pending') {
+            $booking->transaction->update(['status' => 'failed']);
+        }
+
+        return back()->with('success', 'Booking berhasil dibatalkan.');
     }
 
     public function favorites()
