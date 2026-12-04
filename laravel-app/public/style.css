@@ -168,17 +168,16 @@ img {
   stroke-width: 1.75;
 }
 
-/* ===== PURPOSEFUL REVEAL MOTION ===== */
+/* ===== PURPOSEFUL MOTION (NO HIDDEN SECTIONS) ===== */
 @media (prefers-reduced-motion: no-preference) {
-  .reveal {
-    opacity: 0;
-    transform: translateY(14px);
-    transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+  .hero-editorial .hero-showcase {
+    animation: heroSettle 380ms var(--ease-out) both;
   }
-  .reveal.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
+}
+
+@keyframes heroSettle {
+  from { opacity: 0.92; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* ===== BUTTONS ===== */

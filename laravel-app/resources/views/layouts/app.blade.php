@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('style.css?v=2') }}">
+  <link rel="stylesheet" href="{{ asset('style.css?v=3') }}">
   <link rel="stylesheet" href="{{ asset('css/dashboard.css?v=2') }}">
   @yield('head')
 </head>
@@ -253,21 +253,6 @@ document.addEventListener('DOMContentLoaded', function() {
     if (navbar) navbar.classList.toggle('scrolled', window.scrollY > 8);
     if (topBtn) topBtn.classList.toggle('is-visible', window.scrollY > 360);
   }, { passive: true });
-
-  var reveals = document.querySelectorAll('.reveal');
-  if (reveals.length && 'IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function(entries) {
-      entries.forEach(function(entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1 });
-    reveals.forEach(function(el) { io.observe(el); });
-  } else {
-    reveals.forEach(function(el) { el.classList.add('is-visible'); });
-  }
 });
 </script>
 @yield('scripts')
