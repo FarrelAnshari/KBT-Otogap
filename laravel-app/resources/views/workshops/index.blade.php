@@ -29,6 +29,7 @@
       <input type="hidden" name="lng" id="inputLng" value="{{ request('lng') }}">
       <input type="hidden" name="radius" id="inputRadius" value="{{ request('radius') }}">
       <input type="hidden" name="open_now" id="inputOpenNow" value="{{ request('open_now') }}">
+      <input type="hidden" name="vehicle_type" id="inputVehicleType" value="{{ request('vehicle_type') }}">
       <input type="hidden" name="rating" id="inputRating" value="{{ request('rating') }}">
       <input type="hidden" name="min_price" id="inputMinPrice" value="{{ request('min_price') }}">
       <input type="hidden" name="max_price" id="inputMaxPrice" value="{{ request('max_price') }}">
@@ -83,6 +84,14 @@
     </form>
 
     <div class="finder-pills">
+      <button type="button" class="chip-btn {{ request('vehicle_type') === 'mobil' ? 'is-active' : '' }}" onclick="toggleQuickParam('inputVehicleType', '{{ request('vehicle_type') === 'mobil' ? '' : 'mobil' }}')">
+        <i data-lucide="car" class="icon-sm"></i>
+        <span>Mobil</span>
+      </button>
+      <button type="button" class="chip-btn {{ request('vehicle_type') === 'motor' ? 'is-active' : '' }}" onclick="toggleQuickParam('inputVehicleType', '{{ request('vehicle_type') === 'motor' ? '' : 'motor' }}')">
+        <i data-lucide="bike" class="icon-sm"></i>
+        <span>Motor</span>
+      </button>
       <button type="button" class="chip-btn {{ request('open_now') ? 'is-active' : '' }}" onclick="toggleQuickParam('inputOpenNow', '{{ request('open_now') ? '' : '1' }}')">
         <i data-lucide="clock" class="icon-sm"></i>
         <span>Buka Sekarang</span>
@@ -123,7 +132,7 @@
           @if($hasUserLocation) · Diurutkan dari lokasi Anda @endif
         </p>
       </div>
-      @if(request()->hasAny(['q', 'city', 'category', 'rating', 'min_price', 'max_price', 'open_now', 'radius', 'sw_lat']))
+      @if(request()->hasAny(['q', 'city', 'category', 'vehicle_type', 'rating', 'min_price', 'max_price', 'open_now', 'radius', 'sw_lat']))
       <a href="{{ route('workshops.index') }}" class="btn btn--ghost btn--sm">
         <i data-lucide="rotate-ccw" class="icon-sm"></i>
         <span>Reset Semua</span>
@@ -251,6 +260,14 @@
         </select>
       </div>
       <div class="form-group">
+        <label for="dlgVehicleType">Jenis Kendaraan</label>
+        <select id="dlgVehicleType">
+          <option value="">Mobil &amp; Motor</option>
+          <option value="mobil" {{ request('vehicle_type') === 'mobil' ? 'selected' : '' }}>Mobil</option>
+          <option value="motor" {{ request('vehicle_type') === 'motor' ? 'selected' : '' }}>Motor</option>
+        </select>
+      </div>
+      <div class="form-group">
         <label for="dlgSort">Urutkan</label>
         <select id="dlgSort">
           <option value="rekomendasi" {{ $sort === 'rekomendasi' ? 'selected' : '' }}>Rekomendasi</option>
@@ -326,6 +343,9 @@ function applyDialogFilters() {
   if (catSel && document.getElementById('dlgCategory')) catSel.value = document.getElementById('dlgCategory').value;
   if (sortSel && document.getElementById('dlgSort')) sortSel.value = document.getElementById('dlgSort').value;
 
+  if (document.getElementById('dlgVehicleType')) {
+    document.getElementById('inputVehicleType').value = document.getElementById('dlgVehicleType').value;
+  }
   document.getElementById('inputMinPrice').value = document.getElementById('dlgMinPrice').value;
   document.getElementById('inputMaxPrice').value = document.getElementById('dlgMaxPrice').value;
   document.getElementById('inputRating').value = document.getElementById('dlgRating').value;

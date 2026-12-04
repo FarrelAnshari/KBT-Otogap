@@ -42,10 +42,14 @@ $featuredHeroWorkshop = $workshops->first();
       </form>
 
       <div class="hero-quick">
-        <span class="hero-quick__label">Keluhan umum:</span>
-        <button type="button" class="chip-btn" onclick="recommend('Motor susah hidup')">Motor susah hidup</button>
+        <span class="hero-quick__label">Jenis kendaraan:</span>
+        <a href="{{ route('workshops.index', ['vehicle_type' => 'mobil']) }}" class="chip-btn">
+          <i data-lucide="car" class="icon-sm"></i> Bengkel Mobil
+        </a>
+        <a href="{{ route('workshops.index', ['vehicle_type' => 'motor']) }}" class="chip-btn">
+          <i data-lucide="bike" class="icon-sm"></i> Bengkel Motor
+        </a>
         <button type="button" class="chip-btn" onclick="recommend('Rem bunyi')">Rem bunyi</button>
-        <button type="button" class="chip-btn" onclick="recommend('Mesin cepat panas')">Mesin cepat panas</button>
         <button type="button" class="chip-btn" onclick="recommend('Ganti oli')">Ganti oli</button>
       </div>
       <p id="serviceSuggestion" style="font-size:0.86rem;color:var(--ink-secondary);margin-top:10px;min-height:22px;"></p>

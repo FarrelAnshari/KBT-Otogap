@@ -41,6 +41,13 @@ class WorkshopController extends Controller
             });
         }
 
+        $vehicleType = $request->input('vehicle_type');
+        if (in_array($vehicleType, ['mobil', 'motor'], true)) {
+            $query->whereHas('services', function ($q) use ($vehicleType) {
+                $q->whereIn('vehicle_type', [$vehicleType, 'semua']);
+            });
+        }
+
         if ($minRating = $request->input('rating')) {
             $query->whereIn('id', function ($q) use ($minRating) {
                 $q->select('workshop_id')
