@@ -1,23 +1,31 @@
 @extends('layouts.app')
 @section('title', $workshop->name)
+@section('body_class', 'has-mobile-booking-bar')
 
 @php
 $lat = $workshop->latitude ?? null;
 $lng = $workshop->longitude ?? null;
-$hasCoordinates = $lat && $lng;
-$isOpen = false;
-if ($workshop->opening_hours) {
-    $day = strtolower(now()->localeDayOfWeek);
-    $hours = $workshop->opening_hours[$day] ?? null;
-    if ($hours && $hours !== 'Tutup') {
-        $parts = explode(' - ', $hours);
-        if (count($parts) === 2) {
-            $open = \Carbon\Carbon::parse($parts[0]);
-            $close = \Carbon\Carbon::parse($parts[1]);
-            $isOpen = now()->between($open, $close);
-        }
-    }
-}
+$hasCoordinates = $lat !== null && $lng !== null;
+$isOpen = $workshop->isOpenNow();
+$dayLabels = [
+    'monday' => 'Senin', 'senin' => 'Senin',
+    'tuesday' => 'Selasa', 'selasa' => 'Selasa',
+    'wednesday' => 'Rabu', 'rabu' => 'Rabu',
+    'thursday' => 'Kamis', 'kamis' => 'Kamis',
+    'friday' => 'Jumat', 'jumat' => 'Jumat',
+    'saturday' => 'Sabtu', 'sabtu' => 'Sabtu',
+    'sunday' => 'Minggu', 'minggu' => 'Minggu',
+];
+$todayIdx = now()->dayOfWeek;
+$todayKeys = [
+    0 => ['sunday', 'minggu'],
+    1 => ['monday', 'senin'],
+    2 => ['tuesday', 'selasa'],
+    3 => ['wednesday', 'rabu'],
+    4 => ['thursday', 'kamis'],
+    5 => ['friday', 'jumat'],
+    6 => ['saturday', 'sabtu'],
+][$todayIdx] ?? [];
 @endphp
 
 @section('head')
@@ -26,154 +34,178 @@ if ($workshop->opening_hours) {
 @endsection
 
 @section('content')
-<section class="container section" style="padding-top:32px;">
+<section class="container section" style="padding-top:28px;">
+  <nav aria-label="Breadcrumb" style="display:flex;align-items:center;gap:8px;font-size:0.85rem;color:var(--ink-muted);margin-bottom:18px;">
+    <a href="{{ route('home') }}" class="link-muted">Beranda</a>
+    <i data-lucide="chevron-right" class="icon-sm"></i>
+    <a href="{{ route('workshops.index') }}" class="link-muted">Bengkel</a>
+    <i data-lucide="chevron-right" class="icon-sm"></i>
+    <span style="color:var(--ink-primary);font-weight:600;">{{ $workshop->name }}</span>
+  </nav>
+
   {{-- Photo Gallery --}}
-  <div style="margin-bottom:32px;">
-    <div style="display:grid;grid-template-columns:1fr 280px;gap:16px;">
-      <div style="border-radius:var(--radius-lg);overflow:hidden;height:380px;background:var(--line);position:relative;">
-        <img id="mainGalleryImg" src="{{ $workshop->image_url }}" alt="{{ $workshop->name }}" style="width:100%;height:100%;object-fit:cover;transition:opacity .3s;">
-      </div>
-      <div style="display:grid;grid-template-rows:repeat(3,1fr);gap:8px;">
-        @php
-        $galleryImages = [
-            $workshop->image_url,
-            'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?q=80&w=300&auto=format&fit=crop',
-            'https://images.unsplash.com/photo-1599256871439-eb40a5325464?q=80&w=300&auto=format&fit=crop',
-        ];
-        @endphp
-        @foreach($galleryImages as $gi)
-        <div style="border-radius:var(--radius-sm);overflow:hidden;cursor:pointer;" onclick="document.getElementById('mainGalleryImg').src='{{ $gi }}'">
-          <img src="{{ $gi }}" alt="Gallery" style="width:100%;height:100%;object-fit:cover;" loading="lazy">
-        </div>
-        @endforeach
-      </div>
+  @php
+  $galleryImages = [
+      $workshop->image_url,
+      'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?q=80&w=900&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1599256871439-eb40a5325464?q=80&w=900&auto=format&fit=crop',
+  ];
+  @endphp
+  <div class="detail-gallery">
+    <div class="detail-gallery__main">
+      <img id="mainGalleryImg" src="{{ $workshop->image_url }}" alt="Foto utama {{ $workshop->name }}">
+    </div>
+    <div class="detail-gallery__thumbs">
+      @foreach($galleryImages as $idx => $gi)
+      <button type="button" class="detail-gallery__thumb {{ $idx === 0 ? 'is-active' : '' }}" onclick="switchGallery('{{ $gi }}', this)" aria-label="Lihat foto {{ $idx + 1 }}">
+        <img src="{{ $gi }}" alt="Galeri {{ $workshop->name }} {{ $idx + 1 }}" loading="lazy">
+      </button>
+      @endforeach
     </div>
   </div>
 
-  <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:32px;align-items:start;">
+  <div class="detail-layout">
     <div>
-      {{-- Header --}}
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap;">
-        <h1 style="font-size:1.8rem;">{{ $workshop->name }}</h1>
-        @if($workshop->is_verified)
-        <span class="badge-verified" style="font-size:0.8rem;">✓ Terverifikasi</span>
-        @endif
-        <span style="font-size:0.8rem;font-weight:700;padding:4px 12px;border-radius:6px;{{ $isOpen ? 'background:#dcfce7;color:#166534;' : 'background:#fee2e2;color:#991b1b;' }}">
-          {{ $isOpen ? '🟢 Buka Sekarang' : '🔴 Tutup' }}
-        </span>
-        @if($hasCoordinates)
-        <span class="badge" style="background:#e8ecff;color:var(--blue-600);">📍 Koordinat: {{ number_format($lat, 4) }}, {{ number_format($lng, 4) }}</span>
-        @else
-        <span class="badge" style="background:#fff3cd;color:#856404;">⚠️ Koordinat belum diatur</span>
-        @endif
-      </div>
-
-      {{-- Rating --}}
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
-        <div style="display:flex;align-items:center;gap:2px;font-size:1.1rem;">
-          @for($i = 1; $i <= 5; $i++)
-            <span style="color:{{ $i <= $workshop->avg_rating ? 'var(--gold)' : '#ddd' }};">★</span>
-          @endfor
-        </div>
-        <span style="font-weight:700;font-size:1.1rem;">{{ $workshop->avg_rating }}</span>
-        <span style="color:var(--muted);font-size:0.9rem;">({{ $workshop->reviews_count }} ulasan)</span>
-      </div>
-
-      <p style="color:var(--muted);line-height:1.7;margin-bottom:24px;">{{ $workshop->description }}</p>
-
-      {{-- Info --}}
-      <div style="margin-bottom:24px;">
-        <h3 style="margin-bottom:12px;">📍 Informasi Bengkel</h3>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:0.9rem;">
-          <div style="padding:12px;background:var(--bg-soft);border-radius:var(--radius-sm);">
-            <strong style="color:var(--navy-800);">📍 Alamat</strong>
-            <p style="margin-top:4px;">{{ $workshop->address }}, {{ $workshop->location }}</p>
-          </div>
-          @if($workshop->phone)
-          <div style="padding:12px;background:var(--bg-soft);border-radius:var(--radius-sm);">
-            <strong style="color:var(--navy-800);">📞 Telepon</strong>
-            <p style="margin-top:4px;">{{ $workshop->phone }}</p>
-          </div>
+      {{-- Header Info --}}
+      <div class="detail-panel">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          @if($workshop->is_verified)
+          <span class="pill pill--verified">
+            <i data-lucide="badge-check" class="icon-sm"></i> Terverifikasi
+          </span>
           @endif
-          <div style="padding:12px;background:var(--bg-soft);border-radius:var(--radius-sm);">
-            <strong style="color:var(--navy-800);">🅿️ Parkir</strong>
-            <p style="margin-top:4px;">Tersedia</p>
+          <span class="pill {{ $isOpen ? 'pill--open' : 'pill--closed' }}">
+            {{ $isOpen ? 'Buka Sekarang' : 'Tutup' }}
+          </span>
+          @if($workshop->today_hours)
+          <span class="pill pill--neutral tabular-nums">
+            <i data-lucide="clock" class="icon-sm"></i> Hari ini: {{ $workshop->today_hours }}
+          </span>
+          @endif
+        </div>
+
+        <h1 style="font-size:clamp(1.55rem,3vw,2rem);margin-bottom:10px;">{{ $workshop->name }}</h1>
+
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+          <div style="display:inline-flex;align-items:center;gap:4px;color:var(--star);">
+            @for($i = 1; $i <= 5; $i++)
+              <i data-lucide="star" class="icon-sm" style="{{ $i <= round($workshop->avg_rating) ? 'fill:currentColor;' : 'opacity:0.25;' }}"></i>
+            @endfor
           </div>
-          <div style="padding:12px;background:var(--bg-soft);border-radius:var(--radius-sm);">
-            <strong style="color:var(--navy-800);">⏱️ Estimasi</strong>
-            <p style="margin-top:4px;">~{{ rand(15,45) }} menit</p>
+          <span class="tabular-nums" style="font-weight:700;">{{ number_format($workshop->avg_rating, 1) }}</span>
+          <span style="color:var(--ink-secondary);font-size:0.9rem;">({{ $workshop->reviews_count }} ulasan)</span>
+          <span id="liveDistanceBadge" class="pill pill--distance tabular-nums" style="display:none;"></span>
+        </div>
+
+        <p style="color:var(--ink-secondary);line-height:1.7;margin-bottom:18px;">{{ $workshop->description }}</p>
+
+        <div class="info-grid">
+          <div class="info-tile">
+            <div class="info-tile__label"><i data-lucide="map-pin" class="icon-sm"></i> Alamat</div>
+            <div class="info-tile__val">{{ $workshop->address }}@if($workshop->location), {{ $workshop->location }}@endif</div>
+          </div>
+          <div class="info-tile">
+            <div class="info-tile__label"><i data-lucide="phone" class="icon-sm"></i> Telepon</div>
+            <div class="info-tile__val tabular-nums">
+              @if($workshop->phone)
+              <a href="tel:{{ $workshop->phone }}" style="color:var(--accent);">{{ $workshop->phone }}</a>
+              @else
+              -
+              @endif
+            </div>
           </div>
         </div>
       </div>
 
       {{-- Jam Operasional --}}
       @if($workshop->opening_hours)
-      <div style="margin-bottom:24px;">
-        <h3 style="margin-bottom:12px;">🕒 Jam Operasional</h3>
-        <div style="background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;">
+      <div class="detail-panel">
+        <h2><i data-lucide="clock" class="icon" style="color:var(--accent);"></i> Jam Operasional</h2>
+        <div class="hours-list">
           @foreach($workshop->opening_hours as $day => $hours)
-          <div style="display:flex;justify-content:space-between;padding:10px 16px;{{ !$loop->last ? 'border-bottom:1px solid var(--line);' : '' }}">
-            <span style="font-weight:500;">{{ ucfirst($day) }}</span>
-            <span style="color:{{ $hours === 'Tutup' ? 'var(--muted)' : 'var(--navy-800)' }};font-weight:{{ $hours === 'Tutup' ? '400' : '600' }};">{{ $hours }}</span>
+          @php $isTodayRow = in_array(strtolower((string) $day), $todayKeys, true); @endphp
+          <div class="hours-row {{ $isTodayRow ? 'is-today' : '' }}">
+            <span>{{ $dayLabels[strtolower((string) $day)] ?? ucfirst($day) }} @if($isTodayRow)(Hari ini)@endif</span>
+            <span class="tabular-nums" style="color:{{ strcasecmp($hours, 'Tutup') === 0 ? 'var(--ink-muted)' : 'var(--ink-primary)' }};font-weight:600;">{{ $hours }}</span>
           </div>
           @endforeach
         </div>
       </div>
       @endif
 
-      {{-- Leaflet Map --}}
-      <div style="margin-bottom:24px;">
-        <h3 style="margin-bottom:12px;">🗺️ Lokasi di Peta</h3>
+      {{-- Peta Lokasi --}}
+      <div class="detail-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <h2 style="margin-bottom:0;"><i data-lucide="map-pinned" class="icon" style="color:var(--accent);"></i> Lokasi di Peta</h2>
+          @if($hasCoordinates)
+          <button type="button" class="btn btn--outline btn--sm" onclick="computeDistanceFromMe()">
+            <i data-lucide="navigation" class="icon-sm" style="color:var(--accent);"></i>
+            <span>Hitung Jarak dari Saya</span>
+          </button>
+          @endif
+        </div>
+
         @if($hasCoordinates)
-        <div id="workshopMap" style="height:300px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);"></div>
-        <a href="https://www.google.com/maps/search/?api=1&query={{ $lat }},{{ $lng }}" target="_blank" class="btn btn--outline btn--sm" style="margin-top:10px;">📍 Buka di Google Maps</a>
+        <div id="workshopMap" style="height:310px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border-crisp);"></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;">
+          <a href="https://www.google.com/maps/dir/?api=1&destination={{ $lat }},{{ $lng }}" target="_blank" rel="noopener" class="btn btn--charcoal btn--sm">
+            <i data-lucide="navigation-2" class="icon-sm"></i>
+            <span>Rute Google Maps</span>
+          </a>
+          <a href="https://waze.com/ul?ll={{ $lat }},{{ $lng }}&navigate=yes" target="_blank" rel="noopener" class="btn btn--outline btn--sm">
+            <i data-lucide="compass" class="icon-sm"></i>
+            <span>Buka di Waze</span>
+          </a>
+          <span class="tabular-nums" style="font-size:0.8rem;color:var(--ink-muted);margin-left:auto;">{{ number_format($lat, 5) }}, {{ number_format($lng, 5) }}</span>
+        </div>
         @else
-        <div style="height:300px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:#f8f9fa;display:flex;align-items:center;justify-content:center;color:var(--muted);">
-          <div style="text-align:center;">
-            <p style="font-size:2rem;margin-bottom:8px;">📍</p>
-            <p>Koordinat lokasi belum diatur</p>
-            <p style="font-size:0.85rem;">Silakan hubungi admin untuk menambahkan koordinat</p>
-          </div>
+        <div class="empty-state" style="padding:36px 20px;">
+          <div class="empty-state__icon"><i data-lucide="map-pin-off" class="icon"></i></div>
+          <h3>Koordinat peta belum diatur</h3>
+          <p style="margin-bottom:0;">Pemilik bengkel dapat mengatur titik peta melalui menu Edit Bengkel.</p>
         </div>
         @endif
       </div>
 
-      {{-- Layanan --}}
-      <div style="margin-bottom:24px;">
-        <h3 style="margin-bottom:12px;">🔧 Daftar Layanan & Harga</h3>
+      {{-- Daftar Layanan --}}
+      <div class="detail-panel">
+        <h2><i data-lucide="wrench" class="icon" style="color:var(--accent);"></i> Daftar Layanan &amp; Harga</h2>
         @if($workshop->services->count())
-        <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;flex-direction:column;gap:10px;">
           @foreach($workshop->services as $service)
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);transition:var(--transition);" onmouseover="this.style.borderColor='var(--blue-600)'" onmouseout="this.style.borderColor='var(--line)'">
+          <div class="service-row">
             <div>
-              <strong>{{ $service->name }}</strong>
-              <span style="color:var(--muted);font-size:0.82rem;margin-left:8px;">{{ $service->serviceCategory->name ?? '' }}</span>
-              <span style="font-size:0.78rem;color:var(--muted);margin-left:8px;">⏱️ ~{{ rand(15,60) }}m</span>
+              <div style="font-weight:700;font-size:0.96rem;">{{ $service->name }}</div>
+              <div style="font-size:0.82rem;color:var(--ink-secondary);margin-top:2px;">
+                {{ $service->serviceCategory->name ?? 'Umum' }} · <span style="text-transform:capitalize;">{{ $service->vehicle_type }}</span>
+              </div>
             </div>
-            <span style="font-weight:700;color:var(--blue-600);">{{ $service->price_formatted }}</span>
+            <div style="text-align:right;flex-shrink:0;">
+              <div class="tabular-nums" style="font-weight:700;color:var(--accent);font-size:0.98rem;">{{ $service->price_formatted }}</div>
+            </div>
           </div>
           @endforeach
         </div>
         @else
-        <p style="color:var(--muted);">Belum ada layanan tersedia.</p>
+        <p style="color:var(--ink-secondary);">Belum ada layanan terdaftar di bengkel ini.</p>
         @endif
       </div>
 
-      {{-- Reviews --}}
-      <div>
-        <h3 style="margin-bottom:16px;">⭐ Ulasan ({{ $workshop->reviews_count }})</h3>
-        
+      {{-- Ulasan --}}
+      <div class="detail-panel" id="review-section">
+        <h2><i data-lucide="message-square" class="icon" style="color:var(--accent);"></i> Ulasan Pelanggan ({{ $workshop->reviews_count }})</h2>
+
         @auth
         @php
         $bookingId = request()->query('booking_id');
         $hasCompletedBooking = $workshop->bookings()->where('user_id', auth()->id())->where('status', 'completed')->exists();
         $showReviewForm = $isFavorited || $hasCompletedBooking || $bookingId;
         @endphp
-        
+
         @if($showReviewForm)
-        <div style="background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:20px;margin-bottom:20px;" id="review-section">
-          <h4 style="margin-bottom:12px;font-size:1rem;">Tulis Ulasan</h4>
-          <form method="POST" action="{{ route('reviews.store') }}" class="review-form">
+        <div style="background:var(--surface-page);border:1px solid var(--border-crisp);border-radius:var(--radius-sm);padding:18px;margin-bottom:18px;">
+          <h3 style="margin-bottom:12px;font-size:0.98rem;">Tulis Ulasan Anda</h3>
+          <form method="POST" action="{{ route('reviews.store') }}" class="auth-form">
             @csrf
             <input type="hidden" name="workshop_id" value="{{ $workshop->id }}">
             @if($bookingId)
@@ -181,100 +213,191 @@ if ($workshop->opening_hours) {
             @elseif($hasCompletedBooking)
             <input type="hidden" name="booking_id" value="{{ $workshop->bookings()->where('user_id', auth()->id())->where('status', 'completed')->first()->id }}">
             @endif
-            <div style="margin-bottom:12px;">
-              <label style="display:block;margin-bottom:6px;font-weight:600;font-size:0.9rem;">Rating</label>
-              <div class="star-rating" style="display:flex;gap:4px;cursor:pointer;">
+            <div class="form-group">
+              <label>Rating</label>
+              <div class="star-rating" style="display:flex;gap:6px;">
                 @for($i = 1; $i <= 5; $i++)
-                <span class="star" data-rating="{{ $i }}" style="font-size:1.8rem;color:#ddd;cursor:pointer;transition:color .2s;">★</span>
+                <button type="button" class="star" data-rating="{{ $i }}" aria-label="Beri {{ $i }} bintang" style="background:none;border:0;font-size:1.75rem;line-height:1;color:#D1D5DB;cursor:pointer;">★</button>
                 @endfor
                 <input type="hidden" name="rating" id="ratingInput" value="0" required>
               </div>
             </div>
             <div class="form-group">
-              <label>Komentar <span style="color:#ef4444;">*</span></label>
-              <textarea name="comment" rows="3" placeholder="Bagaimana pengalaman Anda di {{ $workshop->name }}?" required></textarea>
-              <p style="font-size:0.82rem;color:var(--muted);margin-top:4px;">Komentar wajib diisi untuk membantu pengguna lain.</p>
+              <label for="reviewComment">Komentar *</label>
+              <textarea id="reviewComment" name="comment" rows="3" placeholder="Bagikan pengalaman servis Anda di {{ $workshop->name }}..." required></textarea>
             </div>
-            <button type="submit" class="btn btn--primary btn--sm">Kirim Ulasan</button>
+            <button type="submit" class="btn btn--primary btn--sm" style="width:fit-content;">Kirim Ulasan</button>
           </form>
         </div>
         @endif
         @endauth
-        
+
         @if($workshop->reviews->count())
         <div style="display:flex;flex-direction:column;gap:12px;">
           @foreach($workshop->reviews as $review)
-          <div style="padding:18px;background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div style="padding:16px;border:1px solid var(--border-crisp);border-radius:var(--radius-sm);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
               <div style="display:flex;align-items:center;gap:10px;">
-                <div style="width:36px;height:36px;border-radius:50%;background:var(--blue-100);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--blue-600);font-size:0.85rem;">{{ strtoupper(substr($review->user->name, 0, 1)) }}</div>
+                <div class="testimonial-card__avatar" style="width:36px;height:36px;font-size:0.84rem;">{{ strtoupper(substr($review->user->name ?? 'U', 0, 1)) }}</div>
                 <div>
-                  <strong style="font-size:0.9rem;">{{ $review->user->name }}</strong>
-                  <span style="color:var(--gold);margin-left:6px;">{{ str_repeat('★', $review->rating) }}</span>
+                  <div style="font-weight:700;font-size:0.92rem;">{{ $review->user->name ?? 'Pelanggan' }}</div>
+                  <div style="display:flex;gap:2px;color:var(--star);">
+                    @for($i = 1; $i <= 5; $i++)
+                      <i data-lucide="star" class="icon-sm" style="width:13px;height:13px;{{ $i <= $review->rating ? 'fill:currentColor;' : 'opacity:0.25;' }}"></i>
+                    @endfor
+                  </div>
                 </div>
               </div>
-              <span style="color:var(--muted);font-size:0.8rem;">{{ $review->created_at->diffForHumans() }}</span>
+              <span style="color:var(--ink-muted);font-size:0.8rem;">{{ $review->created_at->diffForHumans() }}</span>
             </div>
             @if($review->comment)
-            <p style="color:var(--muted);font-size:0.9rem;line-height:1.5;">{{ $review->comment }}</p>
+            <p style="color:var(--ink-secondary);font-size:0.9rem;line-height:1.55;">{{ $review->comment }}</p>
             @endif
           </div>
           @endforeach
         </div>
         @else
-        <div style="text-align:center;padding:40px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);">
-          <p style="font-size:2rem;margin-bottom:8px;">⭐</p>
-          <h3 style="font-size:1rem;color:var(--muted);">Belum ada ulasan</h3>
-          <p style="color:var(--muted);font-size:0.88rem;">Jadilah yang pertama memberikan review!</p>
+        <div class="empty-state" style="padding:32px 20px;">
+          <div class="empty-state__icon"><i data-lucide="star" class="icon"></i></div>
+          <h3>Belum ada ulasan</h3>
+          <p style="margin-bottom:0;">Jadilah yang pertama memberikan ulasan setelah servis selesai.</p>
         </div>
         @endif
       </div>
     </div>
 
-    {{-- Sidebar --}}
-    <div style="position:sticky;top:90px;">
-      <div style="background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin-bottom:16px;">
-        <h3 style="margin-bottom:12px;">Booking di Bengkel Ini</h3>
+    {{-- Sticky Sidebar --}}
+    <aside class="detail-sidebar">
+      <div class="detail-panel" style="margin-bottom:0;">
+        <h3 style="margin-bottom:8px;">Pesan Servis Sekarang</h3>
         @if($workshop->min_price)
-        <p style="color:var(--muted);font-size:0.9rem;margin-bottom:16px;">Harga mulai dari <strong style="color:var(--navy-800);">Rp{{ number_format($workshop->min_price, 0, ',', '.') }}</strong></p>
-        @endif
-        @auth
-        <a href="{{ route('bookings.create', ['workshop_id' => $workshop->id]) }}" class="btn btn--primary btn--full" style="margin-bottom:10px;">🔧 Booking Sekarang</a>
-        <button onclick="toggleFav()" id="favBtn" class="btn btn--outline btn--full">
-          {{ $isFavorited ? '❤️ Hapus dari Favorit' : '🤍 Tambah ke Favorit' }}
-        </button>
+        <p style="color:var(--ink-secondary);font-size:0.92rem;margin-bottom:16px;">
+          Harga layanan mulai dari <strong class="tabular-nums" style="color:var(--ink-primary);">Rp{{ number_format($workshop->min_price, 0, ',', '.') }}</strong>
+        </p>
         @else
-        <a href="{{ route('login') }}" class="btn btn--primary btn--full">Masuk untuk Booking</a>
-        @endauth
-      </div>
+        <p style="color:var(--ink-secondary);font-size:0.92rem;margin-bottom:16px;">Pilih layanan dan tentukan jadwal kedatangan Anda.</p>
+        @endif
 
-      @if($workshop->phone)
-      <a href="https://wa.me/62{{ ltrim($workshop->phone, '0') }}?text=Halo%20{{ urlencode($workshop->name) }}%2C%20saya%20ingin%20bertanya%20tentang%20layanan" target="_blank" class="btn btn--full" style="background:#25D366;color:#fff;margin-bottom:16px;">💬 Chat WhatsApp</a>
-      @endif
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          @auth
+          <a href="{{ route('bookings.create', ['workshop_id' => $workshop->id]) }}" class="btn btn--primary btn--full btn--lg">
+            <i data-lucide="calendar-plus" class="icon"></i>
+            <span>Booking Sekarang</span>
+          </a>
+          <button type="button" onclick="toggleFav()" id="favBtn" class="btn btn--outline btn--full">
+            <i data-lucide="heart" class="icon-sm" style="{{ $isFavorited ? 'fill:var(--accent);color:var(--accent);' : '' }}"></i>
+            <span>{{ $isFavorited ? 'Hapus dari Favorit' : 'Simpan ke Favorit' }}</span>
+          </button>
+          @else
+          <a href="{{ route('login') }}" class="btn btn--primary btn--full btn--lg">Masuk untuk Booking</a>
+          @endauth
 
-      <div style="background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;">
-        <p style="font-weight:600;margin-bottom:10px;font-size:0.9rem;">Bagikan Bengkel</p>
-        <div style="display:flex;gap:8px;">
-          <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url('/bengkel/' . $workshop->slug)) }}" target="_blank" class="btn btn--outline btn--sm" style="flex:1;">📘</a>
-          <a href="https://api.whatsapp.com/send?text={{ urlencode($workshop->name . ' - ' . url('/bengkel/' . $workshop->slug)) }}" target="_blank" class="btn btn--outline btn--sm" style="flex:1;">💬</a>
-          <button onclick="copyLink()" class="btn btn--outline btn--sm" style="flex:1;">🔗</button>
+          @if($workshop->phone)
+          <a href="https://wa.me/62{{ ltrim($workshop->phone, '0') }}?text=Halo%20{{ urlencode($workshop->name) }}%2C%20saya%20ingin%20bertanya%20tentang%20layanan" target="_blank" rel="noopener" class="btn btn--whatsapp btn--full">
+            <i data-lucide="message-circle" class="icon-sm"></i>
+            <span>Chat WhatsApp Bengkel</span>
+          </a>
+          @endif
         </div>
       </div>
-    </div>
+
+      <div class="detail-panel" style="margin-bottom:0;">
+        <p style="font-weight:700;font-size:0.9rem;margin-bottom:10px;">Bagikan Bengkel</p>
+        <div style="display:flex;gap:8px;">
+          <a href="https://api.whatsapp.com/send?text={{ urlencode($workshop->name . ' - ' . url('/bengkel/' . $workshop->slug)) }}" target="_blank" rel="noopener" class="btn btn--outline btn--sm" style="flex:1;">
+            <i data-lucide="message-circle" class="icon-sm"></i> WhatsApp
+          </a>
+          <button type="button" onclick="copyLink()" class="btn btn--outline btn--sm" style="flex:1;">
+            <i data-lucide="link" class="icon-sm"></i> Salin Link
+          </button>
+        </div>
+      </div>
+    </aside>
   </div>
 </section>
+
+{{-- Mobile Sticky Booking Bar --}}
+<div class="mobile-booking-bar">
+  <div>
+    <div style="font-size:0.76rem;color:var(--ink-muted);">Mulai dari</div>
+    <div class="tabular-nums" style="font-weight:700;font-size:1rem;">
+      {{ $workshop->min_price ? 'Rp' . number_format($workshop->min_price, 0, ',', '.') : 'Lihat Layanan' }}
+    </div>
+  </div>
+  <a href="{{ auth()->check() ? route('bookings.create', ['workshop_id' => $workshop->id]) : route('login') }}" class="btn btn--primary">
+    <i data-lucide="calendar-plus" class="icon-sm"></i>
+    <span>Booking Sekarang</span>
+  </a>
+</div>
 @endsection
 
 @section('scripts')
 <script>
+function switchGallery(src, btn) {
+  var img = document.getElementById('mainGalleryImg');
+  if (img) img.src = src;
+  document.querySelectorAll('.detail-gallery__thumb').forEach(function(el) { el.classList.remove('is-active'); });
+  if (btn) btn.classList.add('is-active');
+}
+
 @if($hasCoordinates)
-// Leaflet Map
-var map = L.map('workshopMap').setView([{{ $lat }}, {{ $lng }}], 15);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '© OpenStreetMap'
-}).addTo(map);
-L.marker([{{ $lat }}, {{ $lng }}]).addTo(map)
-  .bindPopup('<strong>{{ $workshop->name }}</strong><br>{{ $workshop->address }}<br>📞 {{ $workshop->phone ?? "N/A" }}').openPopup();
+var workshopLat = {{ $lat }};
+var workshopLng = {{ $lng }};
+var detailMap = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+  if (typeof L === 'undefined') return;
+  detailMap = L.map('workshopMap').setView([workshopLat, workshopLng], 15);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    maxZoom: 19
+  }).addTo(detailMap);
+
+  var pinIcon = L.divIcon({
+    className: 'otogap-pin-wrapper',
+    html: '<div class="otogap-pin is-active">{{ addslashes($workshop->name) }}</div>',
+    iconSize: [140, 30],
+    iconAnchor: [70, 15]
+  });
+
+  L.marker([workshopLat, workshopLng], { icon: pinIcon }).addTo(detailMap)
+    .bindPopup('<strong>{{ addslashes($workshop->name) }}</strong><br>{{ addslashes($workshop->address) }}');
+});
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  var R = 6371;
+  var dLat = (lat2 - lat1) * Math.PI / 180;
+  var dLon = (lon2 - lon1) * Math.PI / 180;
+  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+          Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
+function computeDistanceFromMe() {
+  if (!navigator.geolocation) {
+    window.showOtogapToast('Browser tidak mendukung geolocation.', 'error');
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(function(pos) {
+    var km = haversineKm(pos.coords.latitude, pos.coords.longitude, workshopLat, workshopLng);
+    var eta = Math.max(2, Math.round((km / 25) * 60));
+    var badge = document.getElementById('liveDistanceBadge');
+    if (badge) {
+      badge.style.display = 'inline-flex';
+      badge.innerHTML = '<i data-lucide="navigation" class="icon-sm"></i> ' + km.toFixed(1).replace('.', ',') + ' km dari Anda (~' + eta + ' mnt)';
+      if (window.lucide) lucide.createIcons();
+    }
+    if (detailMap) {
+      L.circleMarker([pos.coords.latitude, pos.coords.longitude], {
+        radius: 7, color: '#FFFFFF', weight: 2, fillColor: '#1E40AF', fillOpacity: 1
+      }).addTo(detailMap).bindPopup('Lokasi Anda');
+      detailMap.fitBounds([[pos.coords.latitude, pos.coords.longitude], [workshopLat, workshopLng]], { padding: [40, 40] });
+    }
+  }, function(err) {
+    window.showOtogapToast('Gagal membaca lokasi: ' + err.message, 'error');
+  }, { enableHighAccuracy: true, timeout: 10000 });
+}
 @endif
 
 function toggleFav() {
@@ -286,66 +409,52 @@ function toggleFav() {
   .then(function(r) { return r.json(); })
   .then(function(data) {
     var btn = document.getElementById('favBtn');
-    btn.innerHTML = data.status === 'added' ? '❤️ Hapus dari Favorit' : '🤍 Tambah ke Favorit';
-    // Toast
-    var toast = document.createElement('div');
-    toast.className = 'toast toast--success';
-    toast.innerHTML = '✅ ' + data.message;
-    document.body.appendChild(toast);
-    setTimeout(function() { toast.style.opacity = '0'; toast.style.transform = 'translateX(100px)'; toast.style.transition = 'all .3s ease'; }, 2500);
-    setTimeout(function() { toast.remove(); }, 3000);
+    var added = data.status === 'added';
+    btn.innerHTML = '<i data-lucide="heart" class="icon-sm" style="' + (added ? 'fill:var(--accent);color:var(--accent);' : '') + '"></i><span>' + (added ? 'Hapus dari Favorit' : 'Simpan ke Favorit') + '</span>';
+    if (window.lucide) lucide.createIcons();
+    window.showOtogapToast(data.message, 'success');
   });
 }
 
 function copyLink() {
   navigator.clipboard.writeText('{{ url("/bengkel/" . $workshop->slug) }}');
-  var toast = document.createElement('div');
-  toast.className = 'toast toast--success';
-  toast.innerHTML = '✅ Link berhasil disalin!';
-  document.body.appendChild(toast);
-  setTimeout(function() { toast.style.opacity = '0'; toast.style.transform = 'translateX(100px)'; toast.style.transition = 'all .3s ease'; }, 2000);
-  setTimeout(function() { toast.remove(); }, 2500);
+  window.showOtogapToast('Link bengkel berhasil disalin.', 'success');
 }
 
-// Auto-scroll to review section if booking_id in URL
 @if(request()->query('booking_id'))
 window.addEventListener('load', function() {
   setTimeout(function() {
     var reviewSection = document.getElementById('review-section');
     if (reviewSection) {
       reviewSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      reviewSection.style.boxShadow = '0 0 0 3px var(--blue-600)';
-      setTimeout(function() {
-        reviewSection.style.boxShadow = '';
-      }, 3000);
+      reviewSection.style.borderColor = 'var(--accent)';
     }
-  }, 500);
+  }, 350);
 });
 @endif
 
-// Star Rating
-document.querySelectorAll('.star').forEach(function(star) {
-  star.addEventListener('click', function() {
-    var rating = this.dataset.rating;
-    document.getElementById('ratingInput').value = rating;
-    document.querySelectorAll('.star').forEach(function(s) {
-      s.style.color = s.dataset.rating <= rating ? '#f59e0b' : '#ddd';
+var starButtons = document.querySelectorAll('.star');
+var ratingInput = document.getElementById('ratingInput');
+var starWrap = document.querySelector('.star-rating');
+if (starButtons.length && ratingInput && starWrap) {
+  function paintStars(val) {
+    starButtons.forEach(function(s) {
+      s.style.color = parseInt(s.dataset.rating, 10) <= val ? '#D97706' : '#D1D5DB';
+    });
+  }
+  starButtons.forEach(function(star) {
+    star.addEventListener('click', function() {
+      var val = parseInt(this.dataset.rating, 10);
+      ratingInput.value = val;
+      paintStars(val);
+    });
+    star.addEventListener('mouseover', function() {
+      paintStars(parseInt(this.dataset.rating, 10));
     });
   });
-  
-  star.addEventListener('mouseover', function() {
-    var rating = this.dataset.rating;
-    document.querySelectorAll('.star').forEach(function(s) {
-      s.style.color = s.dataset.rating <= rating ? '#f59e0b' : '#ddd';
-    });
+  starWrap.addEventListener('mouseleave', function() {
+    paintStars(parseInt(ratingInput.value || '0', 10));
   });
-});
-
-document.querySelector('.star-rating').addEventListener('mouseleave', function() {
-  var selected = document.getElementById('ratingInput').value;
-  document.querySelectorAll('.star').forEach(function(s) {
-    s.style.color = s.dataset.rating <= selected ? '#f59e0b' : '#ddd';
-  });
-});
+}
 </script>
 @endsection

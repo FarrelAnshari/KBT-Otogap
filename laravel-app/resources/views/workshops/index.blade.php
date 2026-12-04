@@ -1,210 +1,491 @@
 @extends('layouts.app')
-@section('title', 'Daftar Bengkel')
+@section('title', 'Cari Bengkel di Peta')
+
+@section('head')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<style>
+  .marker-cluster-small, .marker-cluster-medium, .marker-cluster-large {
+    background-color: rgba(217, 78, 31, 0.22);
+  }
+  .marker-cluster-small div, .marker-cluster-medium div, .marker-cluster-large div {
+    background-color: var(--accent);
+    color: #FFFFFF;
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+</style>
+@endsection
 
 @section('content')
-<section class="hero hero--compact">
-  <div class="hero__bg" aria-hidden="true"></div>
+<div class="finder-toolbar">
   <div class="container">
-    <p class="eyebrow eyebrow--light">Cari & Bandingkan</p>
-    <h1>Daftar Bengkel di Sekitarmu</h1>
-    <p class="hero__sub">Gunakan filter untuk menemukan bengkel yang paling sesuai kebutuhan Anda.</p>
-    <form class="searchbar searchbar--small" action="{{ route('workshops.index') }}" method="GET" id="searchForm">
-      <div class="searchbar__field">
-        <span class="searchbar__icon">📍</span>
-        <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari nama bengkel atau lokasi">
-      </div>
-      <div class="searchbar__divider"></div>
-      <div class="searchbar__field">
-        <span class="searchbar__icon">🔧</span>
-        <select name="category" style="border:none;outline:none;font-size:0.95rem;width:100%;font-family:inherit;background:transparent;">
-          <option value="">Semua Kategori</option>
-          @foreach($categories as $cat)
-          <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
-          @endforeach
-        </select>
-      </div>
-      <button type="submit" class="btn btn--primary searchbar__btn">Cari</button>
-    </form>
-    <button onclick="findNearest()" class="btn btn--outline" style="margin-top:12px;background:rgba(255,255,255,0.9);">📍 Cari Bengkel Terdekat</button>
-    <p id="geoStatus" style="font-size:0.82rem;color:rgba(255,255,255,0.7);margin-top:8px;min-height:20px;"></p>
-  </div>
-</section>
+    <form action="{{ route('workshops.index') }}" method="GET" id="finderForm">
+      <input type="hidden" name="lat" id="inputLat" value="{{ request('lat') }}">
+      <input type="hidden" name="lng" id="inputLng" value="{{ request('lng') }}">
+      <input type="hidden" name="radius" id="inputRadius" value="{{ request('radius') }}">
+      <input type="hidden" name="open_now" id="inputOpenNow" value="{{ request('open_now') }}">
+      <input type="hidden" name="rating" id="inputRating" value="{{ request('rating') }}">
+      <input type="hidden" name="min_price" id="inputMinPrice" value="{{ request('min_price') }}">
+      <input type="hidden" name="max_price" id="inputMaxPrice" value="{{ request('max_price') }}">
+      <input type="hidden" name="sw_lat" id="inputSwLat" value="{{ request('sw_lat') }}">
+      <input type="hidden" name="sw_lng" id="inputSwLng" value="{{ request('sw_lng') }}">
+      <input type="hidden" name="ne_lat" id="inputNeLat" value="{{ request('ne_lat') }}">
+      <input type="hidden" name="ne_lng" id="inputNeLng" value="{{ request('ne_lng') }}">
 
-<section class="container section listing">
-  <aside class="filterbox">
-    <h3 style="display:flex;align-items:center;gap:8px;">🎛️ Filter</h3>
-    <form action="{{ route('workshops.index') }}" method="GET" id="filterForm">
-      <input type="hidden" name="q" value="{{ request('q') }}">
-      <input type="hidden" name="category" value="{{ request('category') }}">
+      <div class="finder-toolbar__row">
+        <div class="finder-search-group">
+          <i data-lucide="search" class="icon-sm" style="color:var(--ink-muted);"></i>
+          <label for="finderSearch" class="sr-only">Cari bengkel, alamat, atau layanan</label>
+          <input id="finderSearch" type="text" name="q" value="{{ request('q') }}" placeholder="Cari nama bengkel, alamat, kota, atau layanan...">
+        </div>
 
-      <div class="filtergroup">
-        <label>🏙️ Kota</label>
-        <select name="city" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:var(--radius-sm);font-size:0.85rem;">
+        <select name="city" class="finder-select" aria-label="Filter kota" onchange="this.form.submit()">
           <option value="">Semua Kota</option>
           @foreach($cities as $city)
           <option value="{{ $city->id }}" {{ request('city') == $city->id ? 'selected' : '' }}>{{ $city->name }}</option>
           @endforeach
         </select>
-      </div>
 
-      <div class="filtergroup">
-        <label>💰 Rentang Harga</label>
-        <div class="pricefields">
-          <input type="number" name="min_price" placeholder="Min" value="{{ request('min_price') }}">
-          <span>—</span>
-          <input type="number" name="max_price" placeholder="Maks" value="{{ request('max_price') }}">
-        </div>
-      </div>
-
-      <div class="filtergroup">
-        <label>⭐ Rating Minimal</label>
-        <div class="chip-group">
-          <button type="button" class="chip {{ request('rating') == '4.5' ? 'is-active' : '' }}" onclick="this.form.rating.value='4.5';this.form.submit();">4.5+</button>
-          <button type="button" class="chip {{ request('rating') == '4.0' ? 'is-active' : '' }}" onclick="this.form.rating.value='4.0';this.form.submit();">4.0+</button>
-          <button type="button" class="chip {{ !request('rating') ? 'is-active' : '' }}" onclick="this.form.rating.value='';this.form.submit();">Semua</button>
-        </div>
-        <input type="hidden" name="rating" value="{{ request('rating') }}">
-      </div>
-
-      <div class="filtergroup">
-        <label>📊 Urutkan</label>
-        <select name="sort" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:var(--radius-sm);font-size:0.85rem;">
-          <option value="rekomendasi" {{ request('sort') == 'rekomendasi' ? 'selected' : '' }}>Rekomendasi</option>
-          <option value="rating" {{ request('sort') == 'rating' ? 'selected' : '' }}>Rating Tertinggi</option>
-          <option value="harga" {{ request('sort') == 'harga' ? 'selected' : '' }}>Harga Terendah</option>
-          <option value="terbaru" {{ request('sort') == 'terbaru' ? 'selected' : '' }}>Terbaru</option>
+        <select name="category" class="finder-select" aria-label="Filter kategori" onchange="this.form.submit()">
+          <option value="">Semua Layanan</option>
+          @foreach($categories as $cat)
+          <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
+          @endforeach
         </select>
+
+        <select name="sort" class="finder-select" aria-label="Urutkan hasil" onchange="this.form.submit()">
+          <option value="rekomendasi" {{ $sort === 'rekomendasi' ? 'selected' : '' }}>Rekomendasi</option>
+          @if($hasUserLocation)
+          <option value="terdekat" {{ $sort === 'terdekat' ? 'selected' : '' }}>Terdekat</option>
+          @endif
+          <option value="rating" {{ $sort === 'rating' ? 'selected' : '' }}>Rating Tertinggi</option>
+          <option value="harga" {{ $sort === 'harga' ? 'selected' : '' }}>Harga Terendah</option>
+          <option value="terbaru" {{ $sort === 'terbaru' ? 'selected' : '' }}>Terbaru</option>
+        </select>
+
+        <button type="button" class="btn btn--outline btn--sm" style="height:42px;" onclick="findNearest()">
+          <i data-lucide="crosshair" class="icon-sm" style="color:var(--accent);"></i>
+          <span>Lokasi Saya</span>
+        </button>
+
+        <button type="button" id="filterDialogOpen" class="btn btn--outline btn--sm" style="height:42px;" aria-controls="filterDialog" aria-expanded="false">
+          <i data-lucide="sliders-horizontal" class="icon-sm"></i>
+          <span>Filter</span>
+        </button>
+
+        <button type="submit" class="btn btn--primary btn--sm" style="height:42px;">Cari</button>
       </div>
-
-      <button type="submit" class="btn btn--primary btn--full" style="margin-bottom:8px;">Terapkan Filter</button>
     </form>
-    <a href="{{ route('workshops.index') }}" class="btn btn--outline btn--full">🔄 Reset Filter</a>
-  </aside>
 
-  <div class="listing__results">
-    <div class="listing__head">
-      <p>Menampilkan <strong>{{ $workshops->total() }}</strong> bengkel</p>
+    <div class="finder-pills">
+      <button type="button" class="chip-btn {{ request('open_now') ? 'is-active' : '' }}" onclick="toggleQuickParam('inputOpenNow', '{{ request('open_now') ? '' : '1' }}')">
+        <i data-lucide="clock" class="icon-sm"></i>
+        <span>Buka Sekarang</span>
+      </button>
+      <button type="button" class="chip-btn {{ request('rating') == '4.5' ? 'is-active' : '' }}" onclick="toggleQuickParam('inputRating', '{{ request('rating') == '4.5' ? '' : '4.5' }}')">
+        <i data-lucide="star" class="icon-sm"></i>
+        <span>Rating 4.5+</span>
+      </button>
+      <button type="button" class="chip-btn {{ request('rating') == '4.0' ? 'is-active' : '' }}" onclick="toggleQuickParam('inputRating', '{{ request('rating') == '4.0' ? '' : '4.0' }}')">
+        <span>Rating 4.0+</span>
+      </button>
+
+      @if($hasUserLocation)
+        @foreach([3, 5, 10, 25] as $km)
+        <button type="button" class="chip-btn {{ request('radius') == $km ? 'is-active' : '' }}" onclick="toggleQuickParam('inputRadius', '{{ request('radius') == $km ? '' : $km }}')">
+          <span>Radius {{ $km }} km</span>
+        </button>
+        @endforeach
+        <button type="button" class="chip-btn" onclick="clearGeoParams()">
+          <i data-lucide="x" class="icon-sm"></i>
+          <span>Hapus Lokasi GPS</span>
+        </button>
+      @endif
+
+      <span id="geoStatus" style="font-size:0.82rem;color:var(--ink-secondary);margin-left:auto;"></span>
     </div>
-    <div class="card-list">
+  </div>
+</div>
+
+{{-- SPLIT VIEW: LIST + INTERACTIVE MAP --}}
+<section class="map-finder" id="mapFinderRoot" data-mobile-view="list">
+  <div class="map-finder__list">
+    <div class="map-finder__head">
+      <div>
+        <h1 style="font-size:1.25rem;">Daftar Bengkel</h1>
+        <p style="font-size:0.86rem;color:var(--ink-secondary);">
+          Menampilkan <strong class="tabular-nums">{{ $workshops->total() }}</strong> bengkel
+          @if($hasUserLocation) · Diurutkan dari lokasi Anda @endif
+        </p>
+      </div>
+      @if(request()->hasAny(['q', 'city', 'category', 'rating', 'min_price', 'max_price', 'open_now', 'radius', 'sw_lat']))
+      <a href="{{ route('workshops.index') }}" class="btn btn--ghost btn--sm">
+        <i data-lucide="rotate-ccw" class="icon-sm"></i>
+        <span>Reset Semua</span>
+      </a>
+      @endif
+    </div>
+
+    <div class="map-finder__cards" id="workshopCardsList">
       @forelse($workshops as $bengkel)
       @php
-      $isOpen = false;
-      if ($bengkel->opening_hours) {
-          $day = strtolower(now()->localeDayOfWeek);
-          $hours = $bengkel->opening_hours[$day] ?? null;
-          if ($hours && $hours !== 'Tutup') {
-              $parts = explode(' - ', $hours);
-              if (count($parts) === 2) {
-                  $open = \Carbon\Carbon::parse($parts[0]);
-                  $close = \Carbon\Carbon::parse($parts[1]);
-                  $isOpen = now()->between($open, $close);
-              }
-          }
-      }
-      $waitTimes = [5,15,30,45,60];
-      $waitTime = $waitTimes[array_rand($waitTimes)];
+        $isOpen = $bengkel->isOpenNow();
+        $distKm = ($hasUserLocation && $bengkel->distance_km !== null) ? round((float) $bengkel->distance_km, 1) : null;
+        $etaMin = $distKm !== null ? max(2, (int) round(($distKm / 25) * 60)) : null;
       @endphp
-      <a href="{{ route('workshops.show', $bengkel->slug) }}" class="bengkel-card" style="text-decoration:none;color:inherit;">
-        <img class="bengkel-card__img" src="{{ $bengkel->image_url }}" alt="{{ $bengkel->name }}" loading="lazy">
-        <div class="bengkel-card__body">
-          <div class="bengkel-card__top">
-            <div>
-              <div class="bengkel-card__name">{{ $bengkel->name }}</div>
-              <div class="bengkel-card__badges">
-                @if($bengkel->is_verified)
-                <span class="badge-verified">✓ Terverifikasi</span>
-                @endif
-                @if($bengkel->avg_rating >= 4.5)
-                <span class="badge" style="background:#fef3c7;color:#92400e;">⭐ Top Rated</span>
-                @endif
-                <span style="font-size:0.7rem;font-weight:700;padding:3px 10px;border-radius:6px;{{ $isOpen ? 'background:#dcfce7;color:#166534;' : 'background:#fee2e2;color:#991b1b;' }}">
-                  {{ $isOpen ? '● Buka' : '● Tutup' }}
-                </span>
-              </div>
+      <article class="workshop-card" data-workshop-id="{{ $bengkel->id }}">
+        <img class="workshop-card__img" src="{{ $bengkel->image_url }}" alt="Foto {{ $bengkel->name }}" loading="lazy">
+        <div class="workshop-card__body">
+          <div class="workshop-card__top">
+            <a href="{{ route('workshops.show', $bengkel->slug) }}" class="workshop-card__name">{{ $bengkel->name }}</a>
+            <div class="workshop-card__badges">
+              @if($bengkel->is_verified)
+              <span class="pill pill--verified">
+                <i data-lucide="badge-check" class="icon-sm"></i> Terverifikasi
+              </span>
+              @endif
+              <span class="pill {{ $isOpen ? 'pill--open' : 'pill--closed' }}">
+                {{ $isOpen ? 'Buka' : 'Tutup' }}
+              </span>
             </div>
           </div>
-          <div class="bengkel-card__rating">
-            ★ <strong>{{ $bengkel->avg_rating }}</strong>
-            <span>· {{ $bengkel->reviews_count }} ulasan</span>
+
+          <div class="workshop-card__meta">
+            <span class="workshop-card__rating tabular-nums">
+              <i data-lucide="star" class="icon-sm"></i>
+              {{ number_format($bengkel->avg_rating, 1) }}
+              <span style="font-weight:500;color:var(--ink-muted);">({{ $bengkel->reviews_count }})</span>
+            </span>
+            <span style="display:inline-flex;align-items:center;gap:4px;">
+              <i data-lucide="map-pin" class="icon-sm"></i>
+              {{ $bengkel->location ?: $bengkel->address }}
+            </span>
+            @if($distKm !== null)
+            <span class="pill pill--distance tabular-nums">
+              <i data-lucide="navigation" class="icon-sm"></i>
+              {{ number_format($distKm, 1, ',', '.') }} km (~{{ $etaMin }} mnt)
+            </span>
+            @endif
           </div>
-          <p class="bengkel-card__desc">{{ Str::limit($bengkel->description, 100) }}</p>
-          <div class="bengkel-card__meta">
-            <span>📍 {{ $bengkel->location }}</span>
-            <span>⏱️ ~{{ $waitTime }} menit</span>
-          </div>
-          <div class="bengkel-card__actions">
-            <span class="bengkel-card__price">{{ $bengkel->min_price ? 'Mulai Rp' . number_format($bengkel->min_price, 0, ',', '.') : 'Hubungi' }}</span>
-            <span class="btn btn--outline btn--sm">Detail →</span>
-            @auth
-            <span class="btn btn--primary btn--sm">Booking</span>
-            @else
-            <span class="btn btn--primary btn--sm">Booking</span>
-            @endauth
+
+          <p class="workshop-card__desc">{{ $bengkel->description }}</p>
+
+          <div class="workshop-card__foot">
+            <span class="workshop-card__price tabular-nums">
+              @if($bengkel->min_price)
+                Mulai <strong>Rp{{ number_format($bengkel->min_price, 0, ',', '.') }}</strong>
+              @else
+                <strong>Cek daftar layanan</strong>
+              @endif
+            </span>
+            <div class="workshop-card__actions">
+              <a href="{{ route('workshops.show', $bengkel->slug) }}" class="btn btn--outline btn--sm">Detail</a>
+              <a href="{{ auth()->check() ? route('bookings.create', ['workshop_id' => $bengkel->id]) : route('login') }}" class="btn btn--primary btn--sm">Booking</a>
+            </div>
           </div>
         </div>
-      </a>
+      </article>
       @empty
-      <div class="empty-state" style="grid-column:1/-1;">
-        <p style="font-size:3rem;">🔍</p>
-        <h3 style="font-size:1.2rem;">Tidak ada bengkel ditemukan</h3>
-        <p style="color:var(--muted);font-size:0.9rem;">Coba ubah filter atau kata kunci pencarian Anda.</p>
+      <div class="empty-state">
+        <div class="empty-state__icon"><i data-lucide="map-pin-off" class="icon"></i></div>
+        <h3>Tidak ada bengkel ditemukan</h3>
+        <p>Coba perluas radius pencarian, geser area peta, atau atur ulang filter yang aktif.</p>
         <a href="{{ route('workshops.index') }}" class="btn btn--primary btn--sm">Reset Filter</a>
       </div>
       @endforelse
     </div>
+
     @if($workshops->hasPages())
-    <div style="margin-top:24px;">
+    <div class="pagination-wrap">
       {{ $workshops->links() }}
     </div>
     @endif
   </div>
+
+  <div class="map-finder__map-col">
+    <button type="button" id="searchAreaBtn" class="map-area-btn" onclick="searchInMapArea()">
+      <i data-lucide="scan-search" class="icon-sm" style="color:var(--accent);"></i>
+      <span>Cari di area peta ini</span>
+    </button>
+    <div id="workshopsMap" class="map-finder__map" aria-label="Peta sebaran bengkel"></div>
+  </div>
 </section>
+
+<button type="button" class="btn btn--charcoal mobile-view-switch" id="mobileViewSwitch" onclick="toggleMobileMapView()">
+  <i data-lucide="map" class="icon-sm" id="mobileViewIcon"></i>
+  <span id="mobileViewLabel">Lihat Peta</span>
+</button>
+
+{{-- FILTER DIALOG MODAL --}}
+<dialog class="app-drawer app-drawer--right" id="filterDialog" aria-label="Filter lanjutan">
+  <div class="app-drawer__panel">
+    <div class="app-drawer__head">
+      <h2 style="font-size:1.1rem;">Filter Lanjutan</h2>
+      <button type="button" class="app-drawer__close" id="filterDialogClose" aria-label="Tutup filter" autofocus>
+        <i data-lucide="x" class="icon"></i>
+      </button>
+    </div>
+
+    <div class="auth-form">
+      <div class="form-group">
+        <label for="dlgMinPrice">Harga Minimum (Rp)</label>
+        <input id="dlgMinPrice" type="number" min="0" step="5000" value="{{ request('min_price') }}" placeholder="Contoh: 50000">
+      </div>
+      <div class="form-group">
+        <label for="dlgMaxPrice">Harga Maksimum (Rp)</label>
+        <input id="dlgMaxPrice" type="number" min="0" step="5000" value="{{ request('max_price') }}" placeholder="Contoh: 500000">
+      </div>
+      <div class="form-group">
+        <label for="dlgRating">Rating Minimal</label>
+        <select id="dlgRating">
+          <option value="">Semua Rating</option>
+          <option value="4.5" {{ request('rating') == '4.5' ? 'selected' : '' }}>4.5 ke atas</option>
+          <option value="4.0" {{ request('rating') == '4.0' ? 'selected' : '' }}>4.0 ke atas</option>
+          <option value="3.5" {{ request('rating') == '3.5' ? 'selected' : '' }}>3.5 ke atas</option>
+        </select>
+      </div>
+      <label class="checkbox-label">
+        <input type="checkbox" id="dlgOpenNow" {{ request('open_now') ? 'checked' : '' }}>
+        <span>Hanya tampilkan bengkel yang buka sekarang</span>
+      </label>
+
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        <button type="button" class="btn btn--primary btn--full" onclick="applyDialogFilters()">Terapkan Filter</button>
+      </div>
+      <a href="{{ route('workshops.index') }}" class="btn btn--outline btn--full">Reset Semua</a>
+    </div>
+  </div>
+</dialog>
 @endsection
 
 @section('scripts')
 <script>
+var mapWorkshops = @json($mapWorkshops);
+var hasUserLocation = @json($hasUserLocation);
+var userLat = @json($lat);
+var userLng = @json($lng);
+var activeRadius = @json(request('radius') ? (float) request('radius') : null);
+var finderMap = null;
+var markerRefs = {};
+
+function toggleQuickParam(inputId, val) {
+  var el = document.getElementById(inputId);
+  if (!el) return;
+  el.value = val;
+  document.getElementById('finderForm').submit();
+}
+
+function clearGeoParams() {
+  document.getElementById('inputLat').value = '';
+  document.getElementById('inputLng').value = '';
+  document.getElementById('inputRadius').value = '';
+  document.getElementById('finderForm').submit();
+}
+
+function applyDialogFilters() {
+  document.getElementById('inputMinPrice').value = document.getElementById('dlgMinPrice').value;
+  document.getElementById('inputMaxPrice').value = document.getElementById('dlgMaxPrice').value;
+  document.getElementById('inputRating').value = document.getElementById('dlgRating').value;
+  document.getElementById('inputOpenNow').value = document.getElementById('dlgOpenNow').checked ? '1' : '';
+  document.getElementById('finderForm').submit();
+}
+
 function findNearest() {
   var status = document.getElementById('geoStatus');
   if (!navigator.geolocation) {
-    status.textContent = '⚠️ Geolocation tidak didukung browser Anda.';
+    status.textContent = 'Geolocation tidak didukung browser Anda.';
     return;
   }
-  status.textContent = '📍 Mendapatkan lokasi...';
-
+  status.textContent = 'Mengambil lokasi GPS...';
   navigator.geolocation.getCurrentPosition(
     function(pos) {
-      var lat = pos.coords.latitude;
-      var lng = pos.coords.longitude;
-      status.textContent = '✅ Lokasi ditemukan! Mencari bengkel terdekat...';
-
-      // Redirect with lat/lng params (nearest sorting)
-      var form = document.getElementById('searchForm');
-      var input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = 'lat';
-      input.value = lat;
-      form.appendChild(input);
-
-      var input2 = document.createElement('input');
-      input2.type = 'hidden';
-      input2.name = 'lng';
-      input2.value = lng;
-      form.appendChild(input2);
-
-      // Add nearest sort
-      var input3 = document.createElement('input');
-      input3.type = 'hidden';
-      input3.name = 'sort';
-      input3.value = 'terbaru';
-      form.appendChild(input3);
-
-      form.submit();
+      document.getElementById('inputLat').value = pos.coords.latitude.toFixed(6);
+      document.getElementById('inputLng').value = pos.coords.longitude.toFixed(6);
+      document.getElementById('inputSwLat').value = '';
+      document.getElementById('inputSwLng').value = '';
+      document.getElementById('inputNeLat').value = '';
+      document.getElementById('inputNeLng').value = '';
+      var sortSelect = document.querySelector('#finderForm select[name="sort"]');
+      if (sortSelect) {
+        var opt = sortSelect.querySelector('option[value="terdekat"]');
+        if (!opt) {
+          opt = document.createElement('option');
+          opt.value = 'terdekat';
+          opt.textContent = 'Terdekat';
+          sortSelect.appendChild(opt);
+        }
+        sortSelect.value = 'terdekat';
+      }
+      document.getElementById('finderForm').submit();
     },
     function(err) {
-      status.textContent = '⚠️ Gagal mendapatkan lokasi: ' + err.message;
+      status.textContent = 'Gagal mengakses lokasi: ' + err.message;
     },
     { enableHighAccuracy: true, timeout: 10000 }
   );
 }
+
+function searchInMapArea() {
+  if (!finderMap) return;
+  var b = finderMap.getBounds();
+  document.getElementById('inputSwLat').value = b.getSouthWest().lat.toFixed(6);
+  document.getElementById('inputSwLng').value = b.getSouthWest().lng.toFixed(6);
+  document.getElementById('inputNeLat').value = b.getNorthEast().lat.toFixed(6);
+  document.getElementById('inputNeLng').value = b.getNorthEast().lng.toFixed(6);
+  document.getElementById('finderForm').submit();
+}
+
+function toggleMobileMapView() {
+  var root = document.getElementById('mapFinderRoot');
+  var label = document.getElementById('mobileViewLabel');
+  var isMap = root.getAttribute('data-mobile-view') === 'map';
+  root.setAttribute('data-mobile-view', isMap ? 'list' : 'map');
+  label.textContent = isMap ? 'Lihat Peta' : 'Lihat Daftar';
+  if (!isMap && finderMap) {
+    setTimeout(function() { finderMap.invalidateSize(); }, 120);
+  }
+}
+
+function formatRupiahShort(amount) {
+  if (!amount) return 'Cek';
+  if (amount >= 1000) return 'Rp' + Math.round(amount / 1000) + 'rb';
+  return 'Rp' + amount;
+}
+
+function escapeHtml(str) {
+  var div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+
+function highlightCard(workshopId, scrollIntoView) {
+  document.querySelectorAll('.workshop-card.is-highlighted').forEach(function(el) {
+    el.classList.remove('is-highlighted');
+  });
+  var card = document.querySelector('.workshop-card[data-workshop-id="' + workshopId + '"]');
+  if (card) {
+    card.classList.add('is-highlighted');
+    if (scrollIntoView) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+}
+
+function setActivePin(workshopId, active) {
+  var marker = markerRefs[workshopId];
+  if (!marker) return;
+  var el = marker.getElement();
+  if (el) {
+    var pin = el.querySelector('.otogap-pin');
+    if (pin) pin.classList.toggle('is-active', active);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  if (window.setupDialogDrawer) {
+    window.setupDialogDrawer('filterDialog', 'filterDialogOpen', 'filterDialogClose');
+  }
+
+  var mapContainer = document.getElementById('workshopsMap');
+  if (!mapContainer || typeof L === 'undefined') return;
+
+  var initialLat = hasUserLocation ? userLat : -7.536064;
+  var initialLng = hasUserLocation ? userLng : 112.238402;
+  finderMap = L.map('workshopsMap', { scrollWheelZoom: true }).setView([initialLat, initialLng], hasUserLocation ? 12 : 7);
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    maxZoom: 19
+  }).addTo(finderMap);
+
+  var bounds = [];
+
+  if (hasUserLocation) {
+    var userIcon = L.divIcon({
+      className: 'user-loc-wrap',
+      html: '<div style="width:16px;height:16px;border-radius:50%;background:#1E40AF;border:3px solid #FFFFFF;box-shadow:0 2px 8px rgba(0,0,0,0.3);"></div>',
+      iconSize: [16, 16],
+      iconAnchor: [8, 8]
+    });
+    L.marker([userLat, userLng], { icon: userIcon }).addTo(finderMap).bindPopup('<strong>Lokasi Anda</strong>');
+    bounds.push([userLat, userLng]);
+
+    if (activeRadius) {
+      L.circle([userLat, userLng], {
+        radius: activeRadius * 1000,
+        color: '#D94E1F',
+        fillColor: '#D94E1F',
+        fillOpacity: 0.08,
+        weight: 1.5
+      }).addTo(finderMap);
+    }
+  }
+
+  var clusterGroup = typeof L.markerClusterGroup === 'function'
+    ? L.markerClusterGroup({ maxClusterRadius: 42, showCoverageOnHover: false })
+    : L.layerGroup();
+
+  mapWorkshops.forEach(function(w) {
+    var badgeLabel = w.min_price ? formatRupiahShort(w.min_price) : (w.rating ? w.rating.toFixed(1) + '★' : 'Bengkel');
+    var pinIcon = L.divIcon({
+      className: 'otogap-pin-wrapper',
+      html: '<div class="otogap-pin">' + escapeHtml(badgeLabel) + '</div>',
+      iconSize: [72, 30],
+      iconAnchor: [36, 15]
+    });
+
+    var distText = w.distance_km !== null ? ' · ' + w.distance_km.toFixed(1) + ' km' : '';
+    var popupHtml = '' +
+      '<img class="map-popup__img" src="' + escapeHtml(w.image_url) + '" alt="' + escapeHtml(w.name) + '">' +
+      '<div class="map-popup__body">' +
+        '<div class="map-popup__title">' + escapeHtml(w.name) + '</div>' +
+        '<div class="map-popup__meta">★ ' + (w.rating || 0).toFixed(1) + ' (' + w.reviews_count + ')' + escapeHtml(distText) + '</div>' +
+        '<div class="map-popup__actions">' +
+          '<a href="' + escapeHtml(w.url) + '" class="btn btn--outline btn--sm" style="flex:1;">Detail</a>' +
+          '<a href="' + escapeHtml(w.booking_url) + '" class="btn btn--primary btn--sm" style="flex:1;">Booking</a>' +
+        '</div>' +
+      '</div>';
+
+    var marker = L.marker([w.lat, w.lng], { icon: pinIcon }).bindPopup(popupHtml);
+    marker.on('click', function() {
+      highlightCard(w.id, true);
+    });
+    markerRefs[w.id] = marker;
+    clusterGroup.addLayer(marker);
+    bounds.push([w.lat, w.lng]);
+  });
+
+  finderMap.addLayer(clusterGroup);
+
+  if (bounds.length > 1) {
+    finderMap.fitBounds(bounds, { padding: [48, 48], maxZoom: 14 });
+  } else if (bounds.length === 1) {
+    finderMap.setView(bounds[0], 14);
+  }
+
+  var initialMoveSkipped = false;
+  finderMap.on('moveend', function() {
+    if (!initialMoveSkipped) {
+      initialMoveSkipped = true;
+      return;
+    }
+    var areaBtn = document.getElementById('searchAreaBtn');
+    if (areaBtn) areaBtn.classList.add('is-visible');
+  });
+
+  document.querySelectorAll('.workshop-card[data-workshop-id]').forEach(function(card) {
+    var id = parseInt(card.dataset.workshopId, 10);
+    card.addEventListener('mouseenter', function() {
+      setActivePin(id, true);
+    });
+    card.addEventListener('mouseleave', function() {
+      setActivePin(id, false);
+    });
+  });
+});
 </script>
 @endsection
