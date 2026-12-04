@@ -378,6 +378,39 @@ $featuredHeroWorkshop = $workshops->first();
   </div>
 </section>
 
+{{-- SUPPORTED BRANDS & SERVICES MARQUEE --}}
+@php
+$marqueeItems = [
+  'Toyota', 'Honda', 'Yamaha', 'Suzuki', 'Daihatsu', 'Mitsubishi', 'Kawasaki', 'Nissan',
+  'Servis Berkala', 'Tune Up & Injeksi', 'Spooring & Balancing', 'Servis AC', 'Kelistrikan & Aki'
+];
+@endphp
+<section class="brand-marquee" aria-label="Merek kendaraan dan layanan yang didukung">
+  <div class="container">
+    <div class="brand-marquee__head">
+      <span class="brand-marquee__label">Didukung untuk berbagai merek kendaraan &amp; layanan spesialis</span>
+      <button type="button" class="brand-marquee__toggle" id="marqueeToggleBtn" onclick="toggleBrandMarquee(this)">
+        <i data-lucide="pause" class="icon-sm" style="width:13px;height:13px;"></i>
+        <span>Jeda</span>
+      </button>
+    </div>
+  </div>
+  <div class="brand-marquee__viewport">
+    <div class="brand-marquee__track" id="brandMarqueeTrack">
+      <div class="brand-marquee__group">
+        @foreach($marqueeItems as $item)
+        <span class="brand-marquee__item"><span class="brand-marquee__dot" aria-hidden="true"></span>{{ $item }}</span>
+        @endforeach
+      </div>
+      <div class="brand-marquee__group" aria-hidden="true">
+        @foreach($marqueeItems as $item)
+        <span class="brand-marquee__item"><span class="brand-marquee__dot"></span>{{ $item }}</span>
+        @endforeach
+      </div>
+    </div>
+  </div>
+</section>
+
 {{-- CTA BAND --}}
 <section class="cta-band">
   <div class="container cta-band__inner">
@@ -438,6 +471,16 @@ function heroUseLocation() {
     },
     { enableHighAccuracy: true, timeout: 10000 }
   );
+}
+
+function toggleBrandMarquee(btn) {
+  var track = document.getElementById('brandMarqueeTrack');
+  if (!track || !btn) return;
+  var paused = track.classList.toggle('is-paused');
+  btn.innerHTML = paused
+    ? '<i data-lucide="play" class="icon-sm" style="width:13px;height:13px;"></i><span>Jalankan</span>'
+    : '<i data-lucide="pause" class="icon-sm" style="width:13px;height:13px;"></i><span>Jeda</span>';
+  if (window.lucide) lucide.createIcons();
 }
 
 document.addEventListener('DOMContentLoaded', function() {

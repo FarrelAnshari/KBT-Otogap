@@ -1386,6 +1386,104 @@ dialog.app-drawer::backdrop {
   }
 }
 
+/* ===== BRANDS & SERVICES MARQUEE ===== */
+.brand-marquee {
+  padding: 20px 0 12px;
+}
+
+.brand-marquee__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.brand-marquee__label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.brand-marquee__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-crisp);
+  background: var(--surface-card);
+  color: var(--ink-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: border-color var(--transition), color var(--transition);
+}
+
+.brand-marquee__toggle:hover {
+  border-color: var(--ink-primary);
+  color: var(--ink-primary);
+}
+
+.brand-marquee__viewport {
+  overflow: hidden;
+  border-top: 1px solid var(--border-crisp);
+  border-bottom: 1px solid var(--border-crisp);
+  background: var(--surface-card);
+  padding: 14px 0;
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.brand-marquee__track {
+  display: flex;
+  width: max-content;
+}
+
+.brand-marquee__group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 12px;
+}
+
+.brand-marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-crisp);
+  background: var(--surface-page);
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.brand-marquee__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+@keyframes marqueeScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand-marquee__track {
+    animation: marqueeScroll 34s linear infinite;
+  }
+  .brand-marquee__viewport:hover .brand-marquee__track,
+  .brand-marquee__viewport:focus-within .brand-marquee__track,
+  .brand-marquee__track.is-paused {
+    animation-play-state: paused;
+  }
+}
+
 /* ===== CTA BANNER ===== */
 .cta-band {
   background: var(--charcoal-900);
