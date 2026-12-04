@@ -20,8 +20,32 @@
     </div>
     @endif
 
+    @php
+      $selectedRole = old('role', request('role') === 'bengkel' ? 'bengkel' : 'customer');
+    @endphp
+
     <form method="POST" action="{{ route('register') }}" class="auth-form">
       @csrf
+      <div class="form-group">
+        <label>Daftar Sebagai</label>
+        <div class="role-selector">
+          <label class="role-option">
+            <span class="role-option__head">
+              <input type="radio" name="role" value="customer" {{ $selectedRole === 'customer' ? 'checked' : '' }}>
+              <span>Pemilik Kendaraan</span>
+            </span>
+            <span class="role-option__sub">Cari bengkel &amp; booking servis</span>
+          </label>
+          <label class="role-option">
+            <span class="role-option__head">
+              <input type="radio" name="role" value="bengkel" {{ $selectedRole === 'bengkel' ? 'checked' : '' }}>
+              <span>Mitra Bengkel</span>
+            </span>
+            <span class="role-option__sub">Kelola jadwal, peta &amp; layanan</span>
+          </label>
+        </div>
+      </div>
+
       <div class="form-group">
         <label for="name">Nama Lengkap</label>
         <input type="text" id="name" name="name" value="{{ old('name') }}" required autocomplete="name" placeholder="Masukkan nama lengkap">

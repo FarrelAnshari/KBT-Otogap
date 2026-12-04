@@ -57,6 +57,7 @@ class AuthController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'password' => ['required', 'confirmed', Password::min(8)],
+            'role' => 'nullable|in:customer,bengkel',
         ], [
             'name.required' => 'Nama wajib diisi.',
             'email.required' => 'Email wajib diisi.',
@@ -65,18 +66,25 @@ class AuthController extends Controller
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
+        $role = in_array($request->input('role'), ['customer', 'bengkel'], true)
+            ? $request->input('role')
+            : 'customer';
+
         try {
             $user = User::create([
                 'name' => $request->name,
                 'email' => $request->email,
                 'password' => $request->password, // Auto-hashed by model cast
-                'role' => 'customer',
+                'role' => $role,
             ]);
 
             Auth::login($user);
 
-            return redirect()->route('dashboard')
-                ->with('success', 'Registrasi berhasil! Selamat datang di OtoGap.');
+            $message = $role === 'bengkel'
+                ? 'Akun mitra bengkel dibuat! Silakan lengkapi profil dan lokasi bengkel Anda.'
+                : 'Registrasi berhasil! Selamat datang di OtoGap.';
+
+            return $this->redirectByRole()->with('success', $message);
         } catch (\Exception $e) {
             return back()->withInput()->withErrors([
                 'email' => 'Terjadi kesalahan saat registrasi. Silakan coba lagi.',

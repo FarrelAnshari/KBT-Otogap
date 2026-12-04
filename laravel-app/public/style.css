@@ -1954,6 +1954,52 @@ dialog.app-drawer::backdrop {
   box-shadow: var(--shadow-sm);
 }
 
+.role-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.role-option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-crisp);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.role-option:hover {
+  border-color: var(--accent);
+}
+
+.role-option:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.role-option__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--ink-primary);
+}
+
+.role-option__head input {
+  accent-color: var(--accent);
+  width: auto;
+}
+
+.role-option__sub {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
 @media (max-width: 640px) {
   .payment-grid {
     grid-template-columns: 1fr;

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('style.css?v=4') }}">
+  <link rel="stylesheet" href="{{ asset('style.css?v=5') }}">
   <link rel="stylesheet" href="{{ asset('css/dashboard.css?v=2') }}">
   @yield('head')
 </head>
@@ -120,7 +120,7 @@
       <a href="{{ route('workshops.index') }}">Cari Bengkel</a>
       <a href="{{ route('layanan') }}">Kategori Layanan</a>
       <a href="{{ route('tentang') }}">Tentang Kami</a>
-      <a href="{{ route('register') }}">Daftar Mitra</a>
+      <a href="{{ route('register', ['role' => 'bengkel']) }}">Daftar Mitra</a>
     </div>
 
     <div class="footer__col">
