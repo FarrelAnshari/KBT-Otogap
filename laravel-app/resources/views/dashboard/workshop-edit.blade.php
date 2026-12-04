@@ -164,10 +164,28 @@ document.addEventListener('DOMContentLoaded', function() {
   var startZoom = existingLat !== null ? 15 : 6;
 
   pickerMap = L.map('pinPickerMap').setView([startLat, startLng], startZoom);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
+  var osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
     maxZoom: 19
-  }).addTo(pickerMap);
+  });
+  var esriStreetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri',
+    maxZoom: 19
+  });
+  var esriSatLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri',
+    maxZoom: 19
+  });
+
+  osmLayer.addTo(pickerMap);
+  L.control.layers({
+    'Peta Jalan (OSM)': osmLayer,
+    'Peta Street (Esri)': esriStreetLayer,
+    'Satelit (Esri)': esriSatLayer
+  }, null, { position: 'topright' }).addTo(pickerMap);
+
+  setTimeout(function() { if (pickerMap) pickerMap.invalidateSize(); }, 200);
+  window.addEventListener('resize', function() { if (pickerMap) pickerMap.invalidateSize(); });
 
   if (existingLat !== null && existingLng !== null) {
     setPin(startLat, startLng, 15);

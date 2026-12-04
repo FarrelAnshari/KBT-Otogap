@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Cari Bengkel di Peta')
+@section('body_class', 'page-map-finder')
 
 @section('head')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -397,10 +398,28 @@ document.addEventListener('DOMContentLoaded', function() {
   var initialLng = hasUserLocation ? userLng : 112.238402;
   finderMap = L.map('workshopsMap', { scrollWheelZoom: true }).setView([initialLat, initialLng], hasUserLocation ? 12 : 7);
 
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
+  var osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
     maxZoom: 19
-  }).addTo(finderMap);
+  });
+  var esriStreetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri',
+    maxZoom: 19
+  });
+  var esriSatLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri',
+    maxZoom: 19
+  });
+
+  osmLayer.addTo(finderMap);
+  L.control.layers({
+    'Peta Jalan (OSM)': osmLayer,
+    'Peta Street (Esri)': esriStreetLayer,
+    'Satelit (Esri)': esriSatLayer
+  }, null, { position: 'topright' }).addTo(finderMap);
+
+  setTimeout(function() { if (finderMap) finderMap.invalidateSize(); }, 200);
+  window.addEventListener('resize', function() { if (finderMap) finderMap.invalidateSize(); });
 
   var bounds = [];
 
@@ -434,8 +453,8 @@ document.addEventListener('DOMContentLoaded', function() {
     var pinIcon = L.divIcon({
       className: 'otogap-pin-wrapper',
       html: '<div class="otogap-pin">' + escapeHtml(badgeLabel) + '</div>',
-      iconSize: [72, 30],
-      iconAnchor: [36, 15]
+      iconSize: null,
+      iconAnchor: [0, 0]
     });
 
     var distText = w.distance_km !== null ? ' · ' + w.distance_km.toFixed(1) + ' km' : '';

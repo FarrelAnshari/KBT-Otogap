@@ -348,16 +348,34 @@ var detailMap = null;
 document.addEventListener('DOMContentLoaded', function() {
   if (typeof L === 'undefined') return;
   detailMap = L.map('workshopMap').setView([workshopLat, workshopLng], 15);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
+  var osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
     maxZoom: 19
-  }).addTo(detailMap);
+  });
+  var esriStreetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri',
+    maxZoom: 19
+  });
+  var esriSatLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri',
+    maxZoom: 19
+  });
+
+  osmLayer.addTo(detailMap);
+  L.control.layers({
+    'Peta Jalan (OSM)': osmLayer,
+    'Peta Street (Esri)': esriStreetLayer,
+    'Satelit (Esri)': esriSatLayer
+  }, null, { position: 'topright' }).addTo(detailMap);
+
+  setTimeout(function() { if (detailMap) detailMap.invalidateSize(); }, 200);
+  window.addEventListener('resize', function() { if (detailMap) detailMap.invalidateSize(); });
 
   var pinIcon = L.divIcon({
     className: 'otogap-pin-wrapper',
     html: '<div class="otogap-pin is-active">{{ addslashes($workshop->name) }}</div>',
-    iconSize: [140, 30],
-    iconAnchor: [70, 15]
+    iconSize: null,
+    iconAnchor: [0, 0]
   });
 
   L.marker([workshopLat, workshopLng], { icon: pinIcon }).addTo(detailMap)
