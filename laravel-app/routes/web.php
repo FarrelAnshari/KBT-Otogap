@@ -61,6 +61,7 @@ Route::middleware('auth')->group(function () {
 
     // Booking
     Route::get('/booking/create', [BookingController::class, 'create'])->name('bookings.create');
+    Route::get('/booking/check-promo', [BookingController::class, 'checkPromo'])->name('bookings.checkPromo');
     Route::post('/booking', [BookingController::class, 'store'])->name('bookings.store');
 
     // Reviews

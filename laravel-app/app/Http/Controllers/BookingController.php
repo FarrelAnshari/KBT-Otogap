@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\BookingDetail;
+use App\Models\PaymentMethod;
+use App\Models\Transaction;
 use App\Models\Workshop;
 use App\Models\Vehicle;
+use App\Support\PromoCode;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -13,10 +16,23 @@ class BookingController extends Controller
 {
     public function create(Request $request)
     {
-        $workshop = Workshop::with('services')->findOrFail($request->workshop_id);
+        $workshop = Workshop::with('services.serviceCategory')->findOrFail($request->workshop_id);
         $vehicles = auth()->user()->vehicles;
+        $paymentMethods = PaymentMethod::where('is_active', true)->get();
 
-        return view('bookings.create', compact('workshop', 'vehicles'));
+        return view('bookings.create', compact('workshop', 'vehicles', 'paymentMethods'));
+    }
+
+    public function checkPromo(Request $request)
+    {
+        $validated = $request->validate([
+            'code' => 'nullable|string|max:32',
+            'subtotal' => 'required|integer|min:0',
+        ]);
+
+        $result = PromoCode::evaluate($validated['code'] ?? '', (int) $validated['subtotal'], auth()->id());
+
+        return response()->json($result);
     }
 
     public function store(Request $request)
@@ -29,6 +45,8 @@ class BookingController extends Controller
             ],
             'booking_date' => 'required|date|after_or_equal:today',
             'booking_time' => 'required|string',
+            'payment_method_id' => 'required|exists:payment_methods,id',
+            'promo_code' => 'nullable|string|max:32',
             'services' => 'required|array|min:1',
             'services.*' => 'exists:services,id',
             'notes' => 'nullable|string|max:500',
@@ -39,6 +57,7 @@ class BookingController extends Controller
             'booking_date.required' => 'Tanggal booking wajib diisi.',
             'booking_date.after_or_equal' => 'Tanggal booking tidak boleh di masa lalu.',
             'booking_time.required' => 'Jam booking wajib diisi.',
+            'payment_method_id.required' => 'Metode pembayaran wajib dipilih.',
             'services.required' => 'Pilih minimal satu layanan.',
             'services.min' => 'Pilih minimal satu layanan.',
         ]);
@@ -46,13 +65,13 @@ class BookingController extends Controller
         try {
             $workshop = Workshop::findOrFail($request->workshop_id);
 
-            $totalPrice = 0;
+            $subtotal = 0;
             $serviceData = [];
 
             foreach ($request->services as $serviceId) {
                 $service = $workshop->services()->where('id', $serviceId)->first();
                 if ($service) {
-                    $totalPrice += $service->price;
+                    $subtotal += $service->price;
                     $serviceData[] = ['service_id' => $serviceId, 'price' => $service->price];
                 }
             }
@@ -61,6 +80,11 @@ class BookingController extends Controller
                 return back()->withInput()->with('error', 'Layanan yang dipilih tidak valid untuk bengkel ini.');
             }
 
+            $promoResult = PromoCode::evaluate($request->input('promo_code'), $subtotal, auth()->id());
+            $discountAmount = $promoResult['valid'] ? (int) $promoResult['discount'] : 0;
+            $appliedPromoCode = $promoResult['valid'] ? $promoResult['code'] : null;
+            $finalTotal = max(0, $subtotal - $discountAmount);
+
             $booking = Booking::create([
                 'user_id' => auth()->id(),
                 'workshop_id' => $request->workshop_id,
@@ -68,16 +92,25 @@ class BookingController extends Controller
                 'booking_date' => $request->booking_date,
                 'booking_time' => $request->booking_time,
                 'notes' => $request->notes,
+                'promo_code' => $appliedPromoCode,
+                'discount_amount' => $discountAmount,
                 'status' => 'pending',
-                'total_price' => $totalPrice,
+                'total_price' => $finalTotal,
             ]);
 
             foreach ($serviceData as $detail) {
                 BookingDetail::create(array_merge($detail, ['booking_id' => $booking->id]));
             }
 
+            Transaction::create([
+                'booking_id' => $booking->id,
+                'payment_method_id' => $request->payment_method_id,
+                'amount' => $finalTotal,
+                'status' => 'pending',
+            ]);
+
             return redirect()->route('customer.bookings')
-                ->with('success', 'Booking berhasil dibuat! Menunggu konfirmasi dari bengkel.');
+                ->with('success', 'Booking ' . $booking->booking_code . ' berhasil dibuat! Menunggu konfirmasi dari bengkel.');
         } catch (\Exception $e) {
             return back()->withInput()->with('error', 'Gagal membuat booking. Silakan coba lagi.');
         }

@@ -11,6 +11,7 @@ use App\Models\PaymentMethod;
 use App\Models\Review;
 use App\Models\Service;
 use App\Models\ServiceCategory;
+use App\Models\Transaction;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\Workshop;
@@ -64,9 +65,11 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // 5. Payment Methods
-        PaymentMethod::create(['name' => 'Cash', 'icon' => '💵']);
-        PaymentMethod::create(['name' => 'Transfer Bank', 'icon' => '🏦']);
-        PaymentMethod::create(['name' => 'E-Wallet', 'icon' => '📱']);
+        $paymentMethods = collect([
+            PaymentMethod::create(['name' => 'Cash', 'icon' => '💵']),
+            PaymentMethod::create(['name' => 'Transfer Bank', 'icon' => '🏦']),
+            PaymentMethod::create(['name' => 'E-Wallet', 'icon' => '📱']),
+        ]);
 
         // 6. 10 Bengkel users + workshops
         $bengkelUsers = collect();
@@ -244,6 +247,14 @@ class DatabaseSeeder extends Seeder
                     'price' => $svc->price,
                 ]);
             }
+
+            Transaction::create([
+                'booking_id' => $booking->id,
+                'payment_method_id' => $paymentMethods[$i % $paymentMethods->count()]->id,
+                'amount' => $total,
+                'status' => $status === 'completed' ? 'paid' : 'pending',
+                'paid_at' => $status === 'completed' ? now() : null,
+            ]);
 
             $allBookings[] = $booking;
         }
