@@ -44,21 +44,21 @@
           <input id="finderSearch" type="text" name="q" value="{{ request('q') }}" placeholder="Cari nama bengkel, alamat, kota, atau layanan...">
         </div>
 
-        <select name="city" class="finder-select" aria-label="Filter kota" onchange="this.form.submit()">
+        <select name="city" class="finder-select finder-select--desktop" aria-label="Filter kota" onchange="this.form.submit()">
           <option value="">Semua Kota</option>
           @foreach($cities as $city)
           <option value="{{ $city->id }}" {{ request('city') == $city->id ? 'selected' : '' }}>{{ $city->name }}</option>
           @endforeach
         </select>
 
-        <select name="category" class="finder-select" aria-label="Filter kategori" onchange="this.form.submit()">
+        <select name="category" class="finder-select finder-select--desktop" aria-label="Filter kategori" onchange="this.form.submit()">
           <option value="">Semua Layanan</option>
           @foreach($categories as $cat)
           <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
           @endforeach
         </select>
 
-        <select name="sort" class="finder-select" aria-label="Urutkan hasil" onchange="this.form.submit()">
+        <select name="sort" class="finder-select finder-select--desktop" aria-label="Urutkan hasil" onchange="this.form.submit()">
           <option value="rekomendasi" {{ $sort === 'rekomendasi' ? 'selected' : '' }}>Rekomendasi</option>
           @if($hasUserLocation)
           <option value="terdekat" {{ $sort === 'terdekat' ? 'selected' : '' }}>Terdekat</option>
@@ -139,7 +139,7 @@
         $etaMin = $distKm !== null ? max(2, (int) round(($distKm / 25) * 60)) : null;
       @endphp
       <article class="workshop-card" data-workshop-id="{{ $bengkel->id }}">
-        <img class="workshop-card__img" src="{{ $bengkel->image_url }}" alt="Foto {{ $bengkel->name }}" loading="lazy">
+        <img class="workshop-card__img" src="{{ $bengkel->image_url }}" alt="Foto {{ $bengkel->name }}" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1625047509248-ec889cbff17f?q=80&w=800&auto=format&fit=crop';">
         <div class="workshop-card__body">
           <div class="workshop-card__top">
             <a href="{{ route('workshops.show', $bengkel->slug) }}" class="workshop-card__name">{{ $bengkel->name }}</a>
@@ -233,6 +233,36 @@
 
     <div class="auth-form">
       <div class="form-group">
+        <label for="dlgCity">Kota</label>
+        <select id="dlgCity">
+          <option value="">Semua Kota</option>
+          @foreach($cities as $city)
+          <option value="{{ $city->id }}" {{ request('city') == $city->id ? 'selected' : '' }}>{{ $city->name }}</option>
+          @endforeach
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="dlgCategory">Kategori Layanan</label>
+        <select id="dlgCategory">
+          <option value="">Semua Layanan</option>
+          @foreach($categories as $cat)
+          <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
+          @endforeach
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="dlgSort">Urutkan</label>
+        <select id="dlgSort">
+          <option value="rekomendasi" {{ $sort === 'rekomendasi' ? 'selected' : '' }}>Rekomendasi</option>
+          @if($hasUserLocation)
+          <option value="terdekat" {{ $sort === 'terdekat' ? 'selected' : '' }}>Terdekat</option>
+          @endif
+          <option value="rating" {{ $sort === 'rating' ? 'selected' : '' }}>Rating Tertinggi</option>
+          <option value="harga" {{ $sort === 'harga' ? 'selected' : '' }}>Harga Terendah</option>
+          <option value="terbaru" {{ $sort === 'terbaru' ? 'selected' : '' }}>Terbaru</option>
+        </select>
+      </div>
+      <div class="form-group">
         <label for="dlgMinPrice">Harga Minimum (Rp)</label>
         <input id="dlgMinPrice" type="number" min="0" step="5000" value="{{ request('min_price') }}" placeholder="Contoh: 50000">
       </div>
@@ -288,11 +318,19 @@ function clearGeoParams() {
 }
 
 function applyDialogFilters() {
+  var form = document.getElementById('finderForm');
+  var citySel = form.querySelector('select[name="city"]');
+  var catSel = form.querySelector('select[name="category"]');
+  var sortSel = form.querySelector('select[name="sort"]');
+  if (citySel && document.getElementById('dlgCity')) citySel.value = document.getElementById('dlgCity').value;
+  if (catSel && document.getElementById('dlgCategory')) catSel.value = document.getElementById('dlgCategory').value;
+  if (sortSel && document.getElementById('dlgSort')) sortSel.value = document.getElementById('dlgSort').value;
+
   document.getElementById('inputMinPrice').value = document.getElementById('dlgMinPrice').value;
   document.getElementById('inputMaxPrice').value = document.getElementById('dlgMaxPrice').value;
   document.getElementById('inputRating').value = document.getElementById('dlgRating').value;
   document.getElementById('inputOpenNow').value = document.getElementById('dlgOpenNow').checked ? '1' : '';
-  document.getElementById('finderForm').submit();
+  form.submit();
 }
 
 function findNearest() {

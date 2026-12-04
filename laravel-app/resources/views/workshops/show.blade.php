@@ -44,21 +44,15 @@ $todayKeys = [
   </nav>
 
   {{-- Photo Gallery --}}
-  @php
-  $galleryImages = [
-      $workshop->image_url,
-      'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?q=80&w=900&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1599256871439-eb40a5325464?q=80&w=900&auto=format&fit=crop',
-  ];
-  @endphp
+  @php $galleryImages = $workshop->gallery_urls; @endphp
   <div class="detail-gallery">
     <div class="detail-gallery__main">
-      <img id="mainGalleryImg" src="{{ $workshop->image_url }}" alt="Foto utama {{ $workshop->name }}">
+      <img id="mainGalleryImg" src="{{ $workshop->image_url }}" alt="Foto utama {{ $workshop->name }}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1625047509248-ec889cbff17f?q=80&w=800&auto=format&fit=crop';">
     </div>
     <div class="detail-gallery__thumbs">
       @foreach($galleryImages as $idx => $gi)
       <button type="button" class="detail-gallery__thumb {{ $idx === 0 ? 'is-active' : '' }}" onclick="switchGallery('{{ $gi }}', this)" aria-label="Lihat foto {{ $idx + 1 }}">
-        <img src="{{ $gi }}" alt="Galeri {{ $workshop->name }} {{ $idx + 1 }}" loading="lazy">
+        <img src="{{ $gi }}" alt="Galeri {{ $workshop->name }} {{ $idx + 1 }}" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?q=80&w=800&auto=format&fit=crop';">
       </button>
       @endforeach
     </div>

@@ -92,17 +92,38 @@ class Workshop extends Model
         if ($this->image) {
             return asset('storage/' . $this->image);
         }
-        // Unique workshop images based on ID
-        $images = [
-            'https://images.unsplash.com/photo-1625047509248-ec889cbff17f?q=80&w=600&auto=format&fit=crop',
-            'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?q=80&w=600&auto=format&fit=crop',
-            'https://images.unsplash.com/photo-1599256871439-eb40a5325464?q=80&w=600&auto=format&fit=crop',
-            'https://images.unsplash.com/photo-1632823469850-1b7b1e8b7178?q=80&w=600&auto=format&fit=crop',
-            'https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=600&auto=format&fit=crop',
-            'https://images.unsplash.com/photo-1517524008697-84bbe3c3fd98?q=80&w=600&auto=format&fit=crop',
-            'https://images.unsplash.com/photo-1580273916550-e3df93c8e3db?q=80&w=600&auto=format&fit=crop',
-        ];
+        $images = self::verifiedPlaceholderImages();
         return $images[$this->id % count($images)];
+    }
+
+    public function getGalleryUrlsAttribute(): array
+    {
+        $pool = self::verifiedPlaceholderImages();
+        $primary = $this->image_url;
+        $gallery = [$primary];
+
+        foreach ($pool as $url) {
+            if (count($gallery) >= 3) {
+                break;
+            }
+            if ($url !== $primary) {
+                $gallery[] = $url;
+            }
+        }
+
+        return $gallery;
+    }
+
+    public static function verifiedPlaceholderImages(): array
+    {
+        return [
+            'https://images.unsplash.com/photo-1625047509248-ec889cbff17f?q=80&w=800&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?q=80&w=800&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=800&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1517524008697-84bbe3c3fd98?q=80&w=800&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?q=80&w=800&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?q=80&w=800&auto=format&fit=crop',
+        ];
     }
 
     public function getLocationAttribute(): string

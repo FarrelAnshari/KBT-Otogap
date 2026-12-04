@@ -161,7 +161,7 @@ $featuredHeroWorkshop = $workshops->first();
     @forelse($workshops as $bengkel)
     @php $isOpen = $bengkel->isOpenNow(); @endphp
     <article class="workshop-card">
-      <img class="workshop-card__img" src="{{ $bengkel->image_url }}" alt="Foto {{ $bengkel->name }}" loading="lazy">
+      <img class="workshop-card__img" src="{{ $bengkel->image_url }}" alt="Foto {{ $bengkel->name }}" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1625047509248-ec889cbff17f?q=80&w=800&auto=format&fit=crop';">
       <div class="workshop-card__body">
         <div class="workshop-card__top">
           <a href="{{ route('workshops.show', $bengkel->slug) }}" class="workshop-card__name">{{ $bengkel->name }}</a>

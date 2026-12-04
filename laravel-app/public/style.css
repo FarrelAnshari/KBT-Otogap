@@ -884,6 +884,10 @@ dialog.app-drawer::backdrop {
   gap: 16px;
 }
 
+.category-grid--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .category-card {
   background: var(--surface-card);
   border: 1px solid var(--border-crisp);
@@ -1964,6 +1968,10 @@ dialog.app-drawer::backdrop {
   padding: 52px 24px 36px;
 }
 
+.footer__brand img {
+  mix-blend-mode: lighten;
+}
+
 .footer__brand p {
   margin-top: 12px;
   font-size: 0.88rem;
@@ -2062,23 +2070,31 @@ dialog.app-drawer::backdrop {
 }
 
 /* ===== PAGINATION ===== */
-nav[aria-label="Pagination Navigation"],
-.pagination-wrap nav {
+.otogap-pagination {
   display: flex;
-  justify-content: center;
-  margin-top: 16px;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-crisp);
 }
 
-.pagination {
+.otogap-pagination__info {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.otogap-pagination__list {
   display: flex;
+  align-items: center;
   justify-content: center;
   gap: 6px;
   list-style: none;
-  margin-top: 20px;
+  flex-wrap: wrap;
 }
 
-.pagination li a,
-.pagination li span {
+.otogap-page-btn {
   min-width: 36px;
   height: 36px;
   padding: 0 10px;
@@ -2091,12 +2107,30 @@ nav[aria-label="Pagination Navigation"],
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: border-color var(--transition), background-color var(--transition), color var(--transition);
 }
 
-.pagination li.active span {
+a.otogap-page-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.otogap-page-btn.is-active {
   background: var(--charcoal-800);
   border-color: var(--charcoal-800);
   color: #FFFFFF;
+}
+
+.otogap-page-btn.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.otogap-page-dots {
+  padding: 0 6px;
+  color: var(--ink-muted);
+  font-weight: 600;
 }
 
 /* ===== TOASTS & FLOATING ACTIONS ===== */
@@ -2237,9 +2271,15 @@ body.page-map-finder .floating-actions {
   .mobile-view-switch {
     display: inline-flex;
   }
+  .map-finder__list {
+    padding-bottom: 84px;
+  }
 }
 
 @media (max-width: 920px) {
+  .category-grid--3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
   .navlinks,
   .navbar__actions {
     display: none;
@@ -2280,7 +2320,16 @@ body.page-map-finder .floating-actions {
   }
 }
 
+@media (max-width: 768px) {
+  .finder-select--desktop {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
+  .category-grid--3 {
+    grid-template-columns: 1fr;
+  }
   .container {
     padding: 0 16px;
   }

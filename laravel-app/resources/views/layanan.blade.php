@@ -28,7 +28,7 @@ $categoryIcon = function ($name) {
 </section>
 
 <section class="container section">
-  <div class="category-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));">
+  <div class="category-grid category-grid--3">
     @forelse($categories as $category)
     <a href="{{ route('workshops.index', ['category' => $category->id]) }}" class="category-card">
       <div class="category-card__icon">
