@@ -1,0 +1,163 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Booking;
+use App\Models\Favorite;
+use App\Models\Vehicle;
+use Illuminate\Http\Request;
+
+class CustomerController extends Controller
+{
+    public function dashboard()
+    {
+        $user = auth()->user();
+        $activeBookings = Booking::where('user_id', $user->id)
+            ->whereIn('status', ['pending', 'confirmed', 'on_process'])
+            ->with('workshop')
+            ->orderByDesc('created_at')
+            ->get();
+        $recentBookings = Booking::where('user_id', $user->id)
+            ->with('workshop')
+            ->orderByDesc('created_at')
+            ->take(5)
+            ->get();
+        $totalBookings = Booking::where('user_id', $user->id)->count();
+        $favoriteCount = Favorite::where('user_id', $user->id)->count();
+
+        return view('dashboard.customer', compact('user', 'activeBookings', 'recentBookings', 'totalBookings', 'favoriteCount'));
+    }
+
+    public function bookings()
+    {
+        $bookings = Booking::where('user_id', auth()->id())
+            ->with('workshop')
+            ->orderByDesc('created_at')
+            ->paginate(10);
+
+        return view('dashboard.customer-bookings', compact('bookings'));
+    }
+
+    public function favorites()
+    {
+        $favorites = Favorite::where('user_id', auth()->id())
+            ->with('workshop.city', 'workshop.district')
+            ->withCount(['workshop' => function ($query) {
+                $query->withCount('reviews');
+            }])
+            ->get();
+
+        return view('dashboard.customer-favorites', compact('favorites'));
+    }
+
+    public function toggleFavorite(Request $request)
+    {
+        $workshopId = $request->workshop_id;
+
+        $existing = Favorite::where('user_id', auth()->id())
+            ->where('workshop_id', $workshopId)
+            ->first();
+
+        if ($existing) {
+            $existing->delete();
+            return response()->json(['status' => 'removed', 'message' => 'Dihapus dari favorit.']);
+        }
+
+        Favorite::create([
+            'user_id' => auth()->id(),
+            'workshop_id' => $workshopId,
+        ]);
+
+        return response()->json(['status' => 'added', 'message' => 'Ditambahkan ke favorit.']);
+    }
+
+    public function vehicles()
+    {
+        $vehicles = Vehicle::where('user_id', auth()->id())->get();
+        return view('dashboard.customer-vehicles', compact('vehicles'));
+    }
+
+    public function storeVehicle(Request $request)
+    {
+        $request->validate([
+            'brand' => 'required|string|max:255',
+            'type' => 'required|string|max:255',
+            'year' => 'required|integer|min:1990|max:' . (date('Y') + 1),
+            'license_plate' => 'required|string|max:20',
+            'color' => 'nullable|string|max:50',
+        ], [
+            'brand.required' => 'Merk kendaraan wajib diisi.',
+            'type.required' => 'Model kendaraan wajib diisi.',
+            'year.required' => 'Tahun kendaraan wajib diisi.',
+            'license_plate.required' => 'Nomor polisi wajib diisi.',
+        ]);
+
+        try {
+            $vehicle = Vehicle::create([
+                'user_id' => auth()->id(),
+                'name' => $request->brand . ' ' . $request->type,
+                'brand' => $request->brand,
+                'type' => $request->type,
+                'year' => $request->year,
+                'license_plate' => $request->license_plate,
+                'color' => $request->color,
+            ]);
+
+            // Redirect back to booking page if coming from there
+            if ($request->from_booking) {
+                return redirect()->route('bookings.create', ['workshop_id' => $request->workshop_id])
+                    ->with('success', 'Kendaraan berhasil ditambahkan. Silakan pilih kendaraan Anda.');
+            }
+
+            return redirect()->route('customer.vehicles')->with('success', 'Kendaraan berhasil ditambahkan.');
+        } catch (\Exception $e) {
+            return back()->withInput()->with('error', 'Gagal menambahkan kendaraan.');
+        }
+    }
+
+    public function editVehicle($id)
+    {
+        $vehicle = Vehicle::where('id', $id)->where('user_id', auth()->id())->firstOrFail();
+        $vehicles = Vehicle::where('user_id', auth()->id())->get();
+        return view('dashboard.customer-vehicles', compact('vehicles', 'vehicle'));
+    }
+
+    public function updateVehicle(Request $request, $id)
+    {
+        $vehicle = Vehicle::where('id', $id)->where('user_id', auth()->id())->firstOrFail();
+
+        $request->validate([
+            'brand' => 'required|string|max:255',
+            'type' => 'required|string|max:255',
+            'year' => 'required|integer|min:1990|max:' . (date('Y') + 1),
+            'license_plate' => 'required|string|max:20',
+            'color' => 'nullable|string|max:50',
+        ]);
+
+        try {
+            $vehicle->update([
+                'name' => $request->brand . ' ' . $request->type,
+                'brand' => $request->brand,
+                'type' => $request->type,
+                'year' => $request->year,
+                'license_plate' => $request->license_plate,
+                'color' => $request->color,
+            ]);
+
+            return redirect()->route('customer.vehicles')->with('success', 'Kendaraan berhasil diperbarui.');
+        } catch (\Exception $e) {
+            return back()->withInput()->with('error', 'Gagal memperbarui kendaraan.');
+        }
+    }
+
+    public function destroyVehicle($id)
+    {
+        try {
+            $vehicle = Vehicle::where('id', $id)->where('user_id', auth()->id())->firstOrFail();
+            $vehicle->delete();
+            return redirect()->route('customer.vehicles')->with('success', 'Kendaraan berhasil dihapus.');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Gagal menghapus kendaraan.');
+        }
+    }
+}

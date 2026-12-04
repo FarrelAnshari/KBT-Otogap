@@ -1,0 +1,153 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Activity;
+use App\Models\Booking;
+use App\Models\City;
+use App\Models\Favorite;
+use App\Models\Review;
+use App\Models\ServiceCategory;
+use App\Models\Vehicle;
+use App\Models\WebsiteVisit;
+use App\Models\Workshop;
+use Illuminate\Http\Request;
+use App\Models\User;
+use Carbon\Carbon;
+
+class AdminController extends Controller
+{
+    public function dashboard()
+    {
+        // Analytics Stats
+        $stats = [
+            'total_visits' => WebsiteVisit::count(),
+            'total_users' => User::count(),
+            'total_workshops' => Workshop::count(),
+            'total_bookings' => Booking::count(),
+            'total_vehicles' => Vehicle::count(),
+            'total_favorites' => Favorite::count(),
+        ];
+
+        // Website visits last 7 days
+        $visitData = [];
+        $visitLabels = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $date = Carbon::now()->subDays($i);
+            $visitLabels[] = $date->format('D, d M');
+            $visitData[] = WebsiteVisit::whereDate('visited_at', $date)->count();
+        }
+
+        // Most visited pages
+        $topPages = WebsiteVisit::select('page', \Illuminate\Support\Facades\DB::raw('COUNT(*) as count'))
+            ->groupBy('page')
+            ->orderByDesc('count')
+            ->limit(5)
+            ->get();
+
+        // User type distribution
+        $userTypes = [
+            'guest' => WebsiteVisit::whereNull('user_id')->count(),
+            'customer' => WebsiteVisit::whereHas('user', function($q) {
+                $q->where('role', 'customer');
+            })->count(),
+            'admin' => WebsiteVisit::whereHas('user', function($q) {
+                $q->where('role', 'admin');
+            })->count(),
+        ];
+
+        // Recent activity (last 10 visits)
+        $recentActivity = WebsiteVisit::with('user')
+            ->orderByDesc('visited_at')
+            ->limit(10)
+            ->get();
+
+        return view('dashboard.admin', compact(
+            'stats',
+            'visitData',
+            'visitLabels',
+            'topPages',
+            'userTypes',
+            'recentActivity'
+        ));
+    }
+
+    public function users()
+    {
+        $users = User::orderByDesc('created_at')->paginate(15);
+        return view('dashboard.admin-users', compact('users'));
+    }
+
+    public function updateUser(Request $request, $id)
+    {
+        $user = User::findOrFail($id);
+        $request->validate([
+            'role' => 'required|in:admin,bengkel,customer',
+            'is_active' => 'required|boolean',
+        ]);
+
+        $user->update($request->only(['role', 'is_active']));
+        return redirect()->route('admin.users')->with('success', 'User berhasil diperbarui.');
+    }
+
+    public function workshops()
+    {
+        $workshops = Workshop::with('user', 'city')->orderByDesc('created_at')->paginate(15);
+        return view('dashboard.admin-workshops', compact('workshops'));
+    }
+
+    public function verifyWorkshop($id)
+    {
+        $workshop = Workshop::findOrFail($id);
+        $workshop->update(['is_verified' => !$workshop->is_verified]);
+        return back()->with('success', $workshop->is_verified ? 'Bengkel diverifikasi.' : 'Verifikasi dicabut.');
+    }
+
+    public function categories()
+    {
+        $categories = ServiceCategory::all();
+        return view('dashboard.admin-categories', compact('categories'));
+    }
+
+    public function storeCategory(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'icon' => 'nullable|string|max:10',
+        ]);
+
+        ServiceCategory::create($request->only(['name', 'icon']));
+        return redirect()->route('admin.categories')->with('success', 'Kategori berhasil ditambahkan.');
+    }
+
+    public function destroyCategory($id)
+    {
+        ServiceCategory::findOrFail($id)->delete();
+        return redirect()->route('admin.categories')->with('success', 'Kategori berhasil dihapus.');
+    }
+
+    public function cities()
+    {
+        $cities = City::withCount('workshops')->orderBy('name')->get();
+        return view('dashboard.admin-cities', compact('cities'));
+    }
+
+    public function storeCity(Request $request)
+    {
+        $request->validate(['name' => 'required|string|max:255']);
+        City::create($request->only(['name']));
+        return redirect()->route('admin.cities')->with('success', 'Kota berhasil ditambahkan.');
+    }
+
+    public function destroyCity($id)
+    {
+        City::findOrFail($id)->delete();
+        return redirect()->route('admin.cities')->with('success', 'Kota berhasil dihapus.');
+    }
+
+    public function bookings()
+    {
+        $bookings = Booking::with('user', 'workshop')->orderByDesc('created_at')->paginate(20);
+        return view('dashboard.admin-bookings', compact('bookings'));
+    }
+}

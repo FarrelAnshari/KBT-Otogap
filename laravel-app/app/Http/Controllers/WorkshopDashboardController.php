@@ -1,0 +1,177 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Booking;
+use App\Models\Service;
+use App\Models\ServiceCategory;
+use App\Models\Workshop;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+class WorkshopDashboardController extends Controller
+{
+    public function dashboard()
+    {
+        $user = auth()->user();
+        $workshop = $user->workshops()->first();
+
+        if (!$workshop) {
+            return view('dashboard.workshop-setup');
+        }
+
+        $bookings = Booking::where('workshop_id', $workshop->id)
+            ->with('user')
+            ->orderByDesc('created_at')
+            ->take(10)
+            ->get();
+
+        $stats = [
+            'total_bookings' => Booking::where('workshop_id', $workshop->id)->count(),
+            'pending' => Booking::where('workshop_id', $workshop->id)->where('status', 'pending')->count(),
+            'completed' => Booking::where('workshop_id', $workshop->id)->where('status', 'completed')->count(),
+            'total_services' => Service::where('workshop_id', $workshop->id)->count(),
+        ];
+
+        return view('dashboard.workshop', compact('workshop', 'bookings', 'stats'));
+    }
+
+    public function storeWorkshop(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'address' => 'required|string',
+            'city_id' => 'required|exists:cities,id',
+            'phone' => 'nullable|string|max:20',
+        ]);
+
+        try {
+            $workshop = Workshop::create([
+                'user_id' => auth()->id(),
+                'name' => $request->name,
+                'slug' => Str::slug($request->name) . '-' . Str::random(5),
+                'description' => $request->description,
+                'address' => $request->address,
+                'city_id' => $request->city_id,
+                'phone' => $request->phone,
+            ]);
+
+            return redirect()->route('workshop.dashboard')->with('success', 'Bengkel berhasil dibuat!');
+        } catch (\Exception $e) {
+            return back()->withInput()->with('error', 'Gagal membuat bengkel.');
+        }
+    }
+
+    public function editWorkshop()
+    {
+        $workshop = auth()->user()->workshops()->firstOrFail();
+        return view('dashboard.workshop-edit', compact('workshop'));
+    }
+
+    public function updateWorkshop(Request $request)
+    {
+        $workshop = auth()->user()->workshops()->firstOrFail();
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'address' => 'required|string',
+            'phone' => 'nullable|string|max:20',
+        ]);
+
+        try {
+            $data = $request->only(['name', 'description', 'address', 'phone']);
+            
+            // Handle opening_hours
+            if ($request->has('opening_hours')) {
+                $openingHours = $request->input('opening_hours', []);
+                // Clean up empty values
+                $data['opening_hours'] = array_filter($openingHours, function($value) {
+                    return !empty(trim($value));
+                });
+            }
+            
+            $workshop->update($data);
+            return redirect()->route('workshop.dashboard')->with('success', 'Bengkel berhasil diperbarui.');
+        } catch (\Exception $e) {
+            return back()->withInput()->with('error', 'Gagal memperbarui bengkel.');
+        }
+    }
+
+    public function services()
+    {
+        $workshop = auth()->user()->workshops()->firstOrFail();
+        $services = Service::where('workshop_id', $workshop->id)
+            ->with('serviceCategory')
+            ->get();
+        $categories = ServiceCategory::all();
+
+        return view('dashboard.workshop-services', compact('workshop', 'services', 'categories'));
+    }
+
+    public function storeService(Request $request)
+    {
+        $workshop = auth()->user()->workshops()->firstOrFail();
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'service_category_id' => 'required|exists:service_categories,id',
+            'description' => 'nullable|string',
+            'price' => 'required|integer|min:0',
+            'vehicle_type' => 'required|in:mobil,motor,semua',
+        ]);
+
+        try {
+            Service::create([
+                'workshop_id' => $workshop->id,
+                'service_category_id' => $request->service_category_id,
+                'name' => $request->name,
+                'description' => $request->description,
+                'price' => $request->price,
+                'vehicle_type' => $request->vehicle_type,
+            ]);
+
+            return redirect()->route('workshop.services')->with('success', 'Layanan berhasil ditambahkan.');
+        } catch (\Exception $e) {
+            return back()->withInput()->with('error', 'Gagal menambahkan layanan.');
+        }
+    }
+
+    public function destroyService($id)
+    {
+        $workshop = auth()->user()->workshops()->firstOrFail();
+        $service = Service::where('id', $id)->where('workshop_id', $workshop->id)->firstOrFail();
+        $service->delete();
+
+        return redirect()->route('workshop.services')->with('success', 'Layanan berhasil dihapus.');
+    }
+
+    public function bookings()
+    {
+        $workshop = auth()->user()->workshops()->firstOrFail();
+        $bookings = Booking::where('workshop_id', $workshop->id)
+            ->with('user', 'vehicle', 'bookingDetails.service')
+            ->orderByDesc('created_at')
+            ->paginate(15);
+
+        return view('dashboard.workshop-bookings', compact('workshop', 'bookings'));
+    }
+
+    public function updateBookingStatus(Request $request, $id)
+    {
+        $workshop = auth()->user()->workshops()->firstOrFail();
+        $booking = Booking::where('id', $id)->where('workshop_id', $workshop->id)->firstOrFail();
+
+        $request->validate([
+            'status' => 'required|in:confirmed,on_process,completed,cancelled',
+        ]);
+
+        try {
+            $booking->update(['status' => $request->status]);
+            return redirect()->route('workshop.bookings')->with('success', 'Status booking berhasil diperbarui.');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Gagal memperbarui status booking.');
+        }
+    }
+}

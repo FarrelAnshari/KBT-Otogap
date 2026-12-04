@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class ServiceHistory extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'user_id', 'workshop_id', 'service_name', 'description',
+        'cost', 'service_date',
+    ];
+
+    protected $casts = [
+        'cost' => 'integer',
+        'service_date' => 'date',
+    ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function workshop()
+    {
+        return $this->belongsTo(Workshop::class);
+    }
+}

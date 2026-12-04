@@ -1,0 +1,99 @@
+<?php
+
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\WorkshopController;
+use App\Http\Controllers\WorkshopDashboardController;
+use Illuminate\Support\Facades\Route;
+
+// Public Routes
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/bengkel', [WorkshopController::class, 'index'])->name('workshops.index');
+Route::get('/bengkel/{slug}', [WorkshopController::class, 'show'])->name('workshops.show');
+Route::get('/layanan', function () {
+    $categories = \App\Models\ServiceCategory::withCount('services')->get();
+    return view('layanan', compact('categories'));
+})->name('layanan');
+Route::get('/tentang', function () {
+    return view('tentang');
+})->name('tentang');
+
+// Auth Routes
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login']);
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Authenticated Routes
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', function () {
+        return match(auth()->user()->role) {
+            'admin' => redirect()->route('admin.dashboard'),
+            'bengkel' => redirect()->route('workshop.dashboard'),
+            'customer' => redirect()->route('customer.dashboard'),
+            default => redirect()->route('home'),
+        };
+    })->name('dashboard');
+
+    // Profile
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
+    // Customer Routes
+    Route::middleware('role:customer')->prefix('customer')->name('customer.')->group(function () {
+        Route::get('/', [CustomerController::class, 'dashboard'])->name('dashboard');
+        Route::get('/bookings', [CustomerController::class, 'bookings'])->name('bookings');
+        Route::get('/favorites', [CustomerController::class, 'favorites'])->name('favorites');
+        Route::post('/favorites', [CustomerController::class, 'toggleFavorite'])->name('favorites.toggle');
+        Route::get('/vehicles', [CustomerController::class, 'vehicles'])->name('vehicles');
+        Route::post('/vehicles', [CustomerController::class, 'storeVehicle'])->name('vehicles.store');
+        Route::get('/vehicles/{id}/edit', [CustomerController::class, 'editVehicle'])->name('vehicles.edit');
+        Route::put('/vehicles/{id}', [CustomerController::class, 'updateVehicle'])->name('vehicles.update');
+        Route::delete('/vehicles/{id}', [CustomerController::class, 'destroyVehicle'])->name('vehicles.destroy');
+    });
+
+    // Booking
+    Route::get('/booking/create', [BookingController::class, 'create'])->name('bookings.create');
+    Route::post('/booking', [BookingController::class, 'store'])->name('bookings.store');
+
+    // Reviews
+    Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
+    Route::put('/reviews/{id}', [ReviewController::class, 'update'])->name('reviews.update');
+    Route::delete('/reviews/{id}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
+
+    // Workshop (Bengkel) Routes - Accessible by authenticated users who have workshop
+    Route::middleware('auth')->prefix('workshop')->name('workshop.')->group(function () {
+        Route::get('/', [WorkshopDashboardController::class, 'dashboard'])->name('dashboard');
+        Route::post('/setup', [WorkshopDashboardController::class, 'storeWorkshop'])->name('setup');
+        Route::get('/edit', [WorkshopDashboardController::class, 'editWorkshop'])->name('edit');
+        Route::put('/edit', [WorkshopDashboardController::class, 'updateWorkshop'])->name('update');
+        Route::get('/services', [WorkshopDashboardController::class, 'services'])->name('services');
+        Route::post('/services', [WorkshopDashboardController::class, 'storeService'])->name('services.store');
+        Route::delete('/services/{id}', [WorkshopDashboardController::class, 'destroyService'])->name('services.destroy');
+        Route::get('/bookings', [WorkshopDashboardController::class, 'bookings'])->name('bookings');
+        Route::put('/bookings/{id}/status', [WorkshopDashboardController::class, 'updateBookingStatus'])->name('bookings.status');
+    });
+
+    // Admin Routes
+    Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('/users', [AdminController::class, 'users'])->name('users');
+        Route::put('/users/{id}', [AdminController::class, 'updateUser'])->name('users.update');
+        Route::get('/workshops', [AdminController::class, 'workshops'])->name('workshops');
+        Route::put('/workshops/{id}/verify', [AdminController::class, 'verifyWorkshop'])->name('workshops.verify');
+        Route::get('/categories', [AdminController::class, 'categories'])->name('categories');
+        Route::post('/categories', [AdminController::class, 'storeCategory'])->name('categories.store');
+        Route::delete('/categories/{id}', [AdminController::class, 'destroyCategory'])->name('categories.destroy');
+        Route::get('/cities', [AdminController::class, 'cities'])->name('cities');
+        Route::post('/cities', [AdminController::class, 'storeCity'])->name('cities.store');
+        Route::delete('/cities/{id}', [AdminController::class, 'destroyCity'])->name('cities.destroy');
+        Route::get('/bookings', [AdminController::class, 'bookings'])->name('bookings');
+    });
+});
