@@ -22,7 +22,7 @@
       <div class="alert alert--error">@foreach($errors->all() as $e)<p>{{ $e }}</p>@endforeach</div>
       @endif
 
-      <form method="POST" action="{{ route('workshop.update') }}" class="auth-form">
+      <form method="POST" action="{{ route('workshop.update') }}" enctype="multipart/form-data" class="auth-form">
         @csrf @method('PUT')
         <div class="form-group">
           <label for="wName">Nama Bengkel *</label>
@@ -42,6 +42,22 @@
           <div class="form-group">
             <label for="wPhone">Telepon / WhatsApp</label>
             <input id="wPhone" type="text" name="phone" value="{{ old('phone', $workshop->phone) }}">
+          </div>
+        </div>
+
+        {{-- Foto Profil & Galeri --}}
+        <div class="pin-picker">
+          <label style="display:block;font-size:0.86rem;font-weight:700;margin-bottom:8px;">Foto Profil &amp; Galeri Bengkel</label>
+          <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+            <img id="mainPhotoPreview" src="{{ $workshop->image_url }}" alt="{{ $workshop->name }}" style="width:120px;height:84px;border-radius:8px;object-fit:cover;border:1px solid var(--border-crisp);">
+            <div style="flex:1;min-width:200px;">
+              <label for="wImage" style="display:block;font-size:0.82rem;font-weight:600;margin-bottom:4px;">Foto Utama (JPG/PNG/WebP, maks. 3 MB)</label>
+              <input id="wImage" type="file" name="image" accept="image/*" onchange="previewMainPhoto(this)">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="wGallery">Foto Galeri Tambahan (Opsional, maks. 3 foto)</label>
+            <input id="wGallery" type="file" name="gallery[]" accept="image/*" multiple>
           </div>
         </div>
 
@@ -155,6 +171,17 @@ function useCurrentGps() {
   }, function(err) {
     window.showOtogapToast('Gagal mengakses GPS: ' + err.message, 'error');
   }, { enableHighAccuracy: true, timeout: 10000 });
+}
+
+function previewMainPhoto(input) {
+  if (input.files && input.files[0]) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = document.getElementById('mainPhotoPreview');
+      if (img) img.src = e.target.result;
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
 }
 
 document.addEventListener('DOMContentLoaded', function() {

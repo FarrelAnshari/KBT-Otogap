@@ -10,6 +10,7 @@ use App\Models\ServiceHistory;
 use App\Models\Transaction;
 use App\Models\Workshop;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class WorkshopDashboardController extends Controller
@@ -49,9 +50,23 @@ class WorkshopDashboardController extends Controller
             'phone' => 'nullable|string|max:20',
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
+            'gallery' => 'nullable|array|max:3',
+            'gallery.*' => 'image|mimes:jpg,jpeg,png,webp|max:3072',
         ]);
 
         try {
+            $imagePath = $request->hasFile('image')
+                ? $request->file('image')->store('workshops', 'public')
+                : null;
+
+            $galleryPaths = [];
+            if ($request->hasFile('gallery')) {
+                foreach ($request->file('gallery') as $file) {
+                    $galleryPaths[] = $file->store('workshops/gallery', 'public');
+                }
+            }
+
             $workshop = Workshop::create([
                 'user_id' => auth()->id(),
                 'name' => $request->name,
@@ -62,6 +77,8 @@ class WorkshopDashboardController extends Controller
                 'phone' => $request->phone,
                 'latitude' => $request->filled('latitude') ? $request->latitude : null,
                 'longitude' => $request->filled('longitude') ? $request->longitude : null,
+                'image' => $imagePath,
+                'gallery' => !empty($galleryPaths) ? $galleryPaths : null,
             ]);
 
             return redirect()->route('workshop.dashboard')->with('success', 'Bengkel berhasil dibuat!');
@@ -87,12 +104,37 @@ class WorkshopDashboardController extends Controller
             'phone' => 'nullable|string|max:20',
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
+            'gallery' => 'nullable|array|max:3',
+            'gallery.*' => 'image|mimes:jpg,jpeg,png,webp|max:3072',
         ]);
 
         try {
             $data = $request->only(['name', 'description', 'address', 'phone']);
             $data['latitude'] = $request->filled('latitude') ? $request->latitude : null;
             $data['longitude'] = $request->filled('longitude') ? $request->longitude : null;
+
+            if ($request->hasFile('image')) {
+                if ($workshop->image && Storage::disk('public')->exists($workshop->image)) {
+                    Storage::disk('public')->delete($workshop->image);
+                }
+                $data['image'] = $request->file('image')->store('workshops', 'public');
+            }
+
+            if ($request->hasFile('gallery')) {
+                if (is_array($workshop->gallery)) {
+                    foreach ($workshop->gallery as $oldPath) {
+                        if ($oldPath && Storage::disk('public')->exists($oldPath)) {
+                            Storage::disk('public')->delete($oldPath);
+                        }
+                    }
+                }
+                $galleryPaths = [];
+                foreach ($request->file('gallery') as $file) {
+                    $galleryPaths[] = $file->store('workshops/gallery', 'public');
+                }
+                $data['gallery'] = $galleryPaths;
+            }
             
             // Handle opening_hours
             if ($request->has('opening_hours')) {

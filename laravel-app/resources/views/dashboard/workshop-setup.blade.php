@@ -22,7 +22,7 @@
       <div class="alert alert--error">@foreach($errors->all() as $e)<p>{{ $e }}</p>@endforeach</div>
       @endif
 
-      <form method="POST" action="{{ route('workshop.setup') }}" class="auth-form">
+      <form method="POST" action="{{ route('workshop.setup') }}" enctype="multipart/form-data" class="auth-form">
         @csrf
         <div class="form-group">
           <label for="wName">Nama Bengkel *</label>
@@ -53,6 +53,20 @@
         <div class="form-group">
           <label for="wAddress">Alamat Lengkap *</label>
           <input id="wAddress" type="text" name="address" value="{{ old('address') }}" required placeholder="Jl. Merdeka No. 10">
+        </div>
+
+        <div class="pin-picker">
+          <label style="display:block;font-size:0.86rem;font-weight:700;margin-bottom:8px;">Foto Profil &amp; Galeri Bengkel (Opsional)</label>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="wImage">Foto Utama (maks. 3 MB)</label>
+              <input id="wImage" type="file" name="image" accept="image/*">
+            </div>
+            <div class="form-group">
+              <label for="wGallery">Galeri Tambahan (maks. 3 foto)</label>
+              <input id="wGallery" type="file" name="gallery[]" accept="image/*" multiple>
+            </div>
+          </div>
         </div>
 
         <div class="pin-picker">

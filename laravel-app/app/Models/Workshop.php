@@ -102,11 +102,28 @@ class Workshop extends Model
         $primary = $this->image_url;
         $gallery = [$primary];
 
+        if (is_array($this->gallery)) {
+            foreach ($this->gallery as $path) {
+                if (empty($path)) {
+                    continue;
+                }
+                $url = str_starts_with((string) $path, 'http')
+                    ? (string) $path
+                    : asset('storage/' . ltrim((string) $path, '/'));
+                if (!in_array($url, $gallery, true)) {
+                    $gallery[] = $url;
+                }
+                if (count($gallery) >= 3) {
+                    return $gallery;
+                }
+            }
+        }
+
         foreach ($pool as $url) {
             if (count($gallery) >= 3) {
                 break;
             }
-            if ($url !== $primary) {
+            if (!in_array($url, $gallery, true)) {
                 $gallery[] = $url;
             }
         }
