@@ -11,6 +11,7 @@ use App\Models\PaymentMethod;
 use App\Models\Review;
 use App\Models\Service;
 use App\Models\ServiceCategory;
+use App\Models\ServiceHistory;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -255,6 +256,20 @@ class DatabaseSeeder extends Seeder
                 'status' => $status === 'completed' ? 'paid' : 'pending',
                 'paid_at' => $status === 'completed' ? now() : null,
             ]);
+
+            if ($status === 'completed') {
+                ServiceHistory::create([
+                    'user_id' => $customer->id,
+                    'workshop_id' => $workshop->id,
+                    'vehicle_id' => $booking->vehicle_id,
+                    'booking_id' => $booking->id,
+                    'service_name' => $wkServices->pluck('name')->implode(', '),
+                    'description' => $booking->notes,
+                    'cost' => $total,
+                    'service_date' => $booking->booking_date,
+                    'next_service_date' => $booking->booking_date->copy()->addMonths(3),
+                ]);
+            }
 
             $allBookings[] = $booking;
         }

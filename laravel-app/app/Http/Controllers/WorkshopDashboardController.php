@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\PaymentMethod;
 use App\Models\Service;
 use App\Models\ServiceCategory;
+use App\Models\ServiceHistory;
 use App\Models\Transaction;
 use App\Models\Workshop;
 use Illuminate\Http\Request;
@@ -206,6 +207,26 @@ class WorkshopDashboardController extends Controller
 
         try {
             $booking->update(['status' => $request->status]);
+
+            if ($request->status === 'completed') {
+                $booking->loadMissing('bookingDetails.service');
+                $serviceName = $booking->bookingDetails->pluck('service.name')->filter()->implode(', ') ?: 'Servis Berkala';
+
+                ServiceHistory::firstOrCreate(
+                    ['booking_id' => $booking->id],
+                    [
+                        'user_id' => $booking->user_id,
+                        'workshop_id' => $booking->workshop_id,
+                        'vehicle_id' => $booking->vehicle_id,
+                        'service_name' => $serviceName,
+                        'description' => $booking->notes,
+                        'cost' => $booking->total_price,
+                        'service_date' => $booking->booking_date,
+                        'next_service_date' => $booking->booking_date->copy()->addMonths(3),
+                    ]
+                );
+            }
+
             return redirect()->route('workshop.bookings')->with('success', 'Status booking berhasil diperbarui.');
         } catch (\Exception $e) {
             return back()->with('error', 'Gagal memperbarui status booking.');

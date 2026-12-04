@@ -10,13 +10,14 @@ class ServiceHistory extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id', 'workshop_id', 'service_name', 'description',
-        'cost', 'service_date',
+        'user_id', 'workshop_id', 'vehicle_id', 'booking_id',
+        'service_name', 'description', 'cost', 'service_date', 'next_service_date',
     ];
 
     protected $casts = [
         'cost' => 'integer',
         'service_date' => 'date',
+        'next_service_date' => 'date',
     ];
 
     public function user()
@@ -27,5 +28,15 @@ class ServiceHistory extends Model
     public function workshop()
     {
         return $this->belongsTo(Workshop::class);
+    }
+
+    public function vehicle()
+    {
+        return $this->belongsTo(Vehicle::class);
+    }
+
+    public function booking()
+    {
+        return $this->belongsTo(Booking::class);
     }
 }

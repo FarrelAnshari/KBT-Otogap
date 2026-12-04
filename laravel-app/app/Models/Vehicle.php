@@ -27,6 +27,11 @@ class Vehicle extends Model
         return $this->hasMany(Booking::class);
     }
 
+    public function serviceHistories()
+    {
+        return $this->hasMany(ServiceHistory::class);
+    }
+
     public function getDisplayNameAttribute(): string
     {
         return $this->brand . ' ' . $this->type . ' ' . $this->year;
