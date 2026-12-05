@@ -12,6 +12,12 @@
       <p>Kelola booking servis dan pantau perawatan kendaraan Anda.</p>
     </div>
 
+    @if(session('status'))
+    <div class="alert alert--success" role="status">
+      <p>{{ session('status') }}</p>
+    </div>
+    @endif
+
     @if($errors->any())
     <div class="alert alert--error" role="alert">
       @foreach($errors->all() as $error)
@@ -42,6 +48,7 @@
           <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}>
           <span>Ingat saya</span>
         </label>
+        <a href="{{ route('password.request') }}" style="font-size:0.86rem;font-weight:600;color:var(--accent);">Lupa password?</a>
       </div>
 
       <button type="submit" class="btn btn--primary btn--full btn--lg">Masuk</button>
