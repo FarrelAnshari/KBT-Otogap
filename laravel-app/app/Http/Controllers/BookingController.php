@@ -15,6 +15,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class BookingController extends Controller
@@ -271,6 +272,58 @@ class BookingController extends Controller
         }
 
         return view('bookings.track', compact('booking', 'searched', 'code', 'email'));
+    }
+
+    public function uploadPaymentProof(Request $request, $id)
+    {
+        $booking = Booking::where('id', $id)
+            ->where('user_id', auth()->id())
+            ->with(['transaction', 'workshop'])
+            ->firstOrFail();
+
+        if ($booking->status === 'cancelled') {
+            return back()->with('error', 'Booking yang dibatalkan tidak dapat diunggah bukti pembayarannya.');
+        }
+
+        $request->validate([
+            'payment_proof' => 'required|image|mimes:jpg,jpeg,png,webp|max:3072',
+        ], [
+            'payment_proof.required' => 'Pilih file gambar bukti pembayaran terlebih dahulu.',
+            'payment_proof.image' => 'Bukti pembayaran harus berupa gambar (JPG, PNG, atau WebP).',
+            'payment_proof.max' => 'Ukuran file maksimal 3 MB.',
+        ]);
+
+        $tx = $booking->transaction;
+        if (!$tx) {
+            $tx = Transaction::create([
+                'booking_id' => $booking->id,
+                'payment_method_id' => PaymentMethod::first()?->id,
+                'amount' => $booking->total_price,
+                'status' => 'pending',
+            ]);
+        }
+
+        if ($tx->payment_proof && Storage::disk('public')->exists($tx->payment_proof)) {
+            Storage::disk('public')->delete($tx->payment_proof);
+        }
+
+        $path = $request->file('payment_proof')->store('payment-proofs', 'public');
+        $tx->update([
+            'payment_proof' => $path,
+            'proof_uploaded_at' => now(),
+        ]);
+
+        if ($booking->workshop?->user_id) {
+            AppNotification::notify(
+                (int) $booking->workshop->user_id,
+                'Bukti Pembayaran Diunggah ' . $booking->booking_code,
+                auth()->user()->name . ' mengunggah bukti pembayaran untuk booking ' . $booking->booking_code . '.',
+                route('workshop.bookings'),
+                'payment'
+            );
+        }
+
+        return back()->with('success', 'Bukti pembayaran berhasil diunggah. Menunggu verifikasi bengkel.');
     }
 
     private function buildSlotsForDate(Workshop $workshop, string $date): array

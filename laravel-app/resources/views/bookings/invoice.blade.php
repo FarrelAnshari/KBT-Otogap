@@ -143,6 +143,32 @@ $backUrl = match(auth()->user()->role) {
         </div>
       </div>
     </div>
+
+    @if($tx?->payment_proof_url)
+      <div class="no-print" style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border-crisp);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:0.94rem;">Bukti Pembayaran Terunggah</strong>
+          <p class="tabular-nums" style="font-size:0.82rem;color:var(--ink-secondary);margin-top:2px;">
+            Diunggah pada {{ $tx->proof_uploaded_at?->format('d M Y H:i') ?? '-' }}
+          </p>
+        </div>
+        <a href="{{ $tx->payment_proof_url }}" target="_blank" rel="noopener" class="btn btn--outline btn--sm">
+          <i data-lucide="image" class="icon-sm"></i>
+          <span>Lihat Bukti Pembayaran</span>
+        </a>
+      </div>
+    @endif
+
+    @if(!$isPaid && $booking->status !== 'cancelled' && (int) $booking->user_id === (int) auth()->id())
+      <div class="no-print" style="margin-top:20px;padding:16px;border-radius:var(--radius-sm);background:var(--surface-page);border:1px solid var(--border-crisp);">
+        <strong style="font-size:0.94rem;display:block;margin-bottom:6px;">{{ $tx?->payment_proof_url ? 'Perbarui Bukti Pembayaran (Transfer / QRIS)' : 'Unggah Bukti Pembayaran (Transfer / QRIS)' }}</strong>
+        <form action="{{ route('bookings.paymentProof', $booking->id) }}" method="POST" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          @csrf
+          <input type="file" name="payment_proof" accept="image/*" required style="flex:1;min-width:200px;">
+          <button type="submit" class="btn btn--primary btn--sm">Unggah Bukti</button>
+        </form>
+      </div>
+    @endif
   </article>
 </section>
 @endsection

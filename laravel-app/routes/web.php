@@ -183,6 +183,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/booking/slots', [BookingController::class, 'availableSlots'])->name('bookings.slots');
     Route::get('/booking/{id}/invoice', [BookingController::class, 'invoice'])->name('bookings.invoice');
     Route::get('/booking/{id}/calendar', [BookingController::class, 'downloadCalendar'])->name('bookings.calendar');
+    Route::post('/booking/{id}/payment-proof', [BookingController::class, 'uploadPaymentProof'])->name('bookings.paymentProof');
 
     // Reviews
     Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');

@@ -58,6 +58,9 @@
               <div style="font-size:0.78rem;color:var(--ink-secondary);margin-top:2px;">
                 {{ $tx?->paymentMethod?->name ?? 'Cash' }} ·
                 <span style="font-weight:700;color:{{ $isPaid ? 'var(--success)' : 'var(--warning)' }};">{{ $isPaid ? 'Lunas' : 'Belum Bayar' }}</span>
+                @if($tx?->payment_proof_url)
+                  · <a href="{{ $tx->payment_proof_url }}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;text-decoration:underline;">Lihat Bukti Bayar</a>
+                @endif
               </div>
             </td>
             <td><span class="badge badge--{{ $b->status_color }}">{{ $b->status_label }}</span></td>
