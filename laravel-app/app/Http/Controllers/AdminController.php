@@ -9,6 +9,7 @@ use App\Models\Favorite;
 use App\Models\Promo;
 use App\Models\Review;
 use App\Models\ServiceCategory;
+use App\Models\Transaction;
 use App\Models\Vehicle;
 use App\Models\WebsiteVisit;
 use App\Models\Workshop;
@@ -28,6 +29,7 @@ class AdminController extends Controller
             'total_bookings' => Booking::count(),
             'total_vehicles' => Vehicle::count(),
             'total_favorites' => Favorite::count(),
+            'paid_revenue' => (int) Transaction::where('status', 'paid')->sum('amount'),
         ];
 
         // Website visits last 7 days
@@ -150,6 +152,52 @@ class AdminController extends Controller
     {
         $bookings = Booking::with('user', 'workshop')->orderByDesc('created_at')->paginate(20);
         return view('dashboard.admin-bookings', compact('bookings'));
+    }
+
+    public function exportBookings()
+    {
+        $rows = Booking::with(['user', 'workshop', 'transaction.paymentMethod'])
+            ->orderByDesc('created_at')
+            ->get();
+
+        $filename = 'laporan-booking-otogap-' . now()->format('Y-m-d') . '.csv';
+
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, [
+                'Kode Booking',
+                'Pelanggan',
+                'Bengkel',
+                'Tanggal',
+                'Jam',
+                'Metode Bayar',
+                'Status Bayar',
+                'Status Booking',
+                'Diskon (Rp)',
+                'Total (Rp)',
+            ]);
+
+            foreach ($rows as $b) {
+                $tx = $b->transaction;
+                fputcsv($out, [
+                    $b->booking_code ?: ('#' . $b->id),
+                    $b->user->name ?? '-',
+                    $b->workshop->name ?? '-',
+                    $b->booking_date?->format('Y-m-d') ?? '-',
+                    $b->booking_time ?? '-',
+                    $tx?->paymentMethod?->name ?? 'Cash',
+                    ($tx && $tx->status === 'paid') ? 'Lunas' : 'Belum Bayar',
+                    $b->status_label,
+                    (int) ($b->discount_amount ?? 0),
+                    (int) $b->total_price,
+                ]);
+            }
+
+            fclose($out);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
     }
 
     public function promos()

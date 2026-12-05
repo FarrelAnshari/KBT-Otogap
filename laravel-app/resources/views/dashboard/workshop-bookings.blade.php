@@ -10,6 +10,10 @@
         <h1>Kelola Booking Pelanggan</h1>
         <p class="subtitle">Konfirmasi jadwal masuk, perbarui progres pengerjaan, dan tandai pembayaran lunas.</p>
       </div>
+      <a href="{{ route('workshop.bookings.export') }}" class="btn btn--outline btn--sm">
+        <i data-lucide="download" class="icon-sm"></i>
+        <span>Export CSV</span>
+      </a>
     </div>
 
     @if($bookings->count())

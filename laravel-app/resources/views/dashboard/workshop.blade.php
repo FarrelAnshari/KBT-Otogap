@@ -52,6 +52,13 @@
         </div>
         <div class="stat-card__value">{{ $stats['total_services'] }}</div>
       </div>
+      <div class="stat-card">
+        <div class="stat-card__top">
+          <span class="stat-card__label">Pendapatan Lunas</span>
+          <span class="stat-card__icon stat-card__icon--success"><i data-lucide="wallet" class="icon-sm"></i></span>
+        </div>
+        <div class="stat-card__value stat-card__value--success tabular-nums" style="font-size:1.35rem;">Rp{{ number_format($stats['paid_revenue'] ?? 0, 0, ',', '.') }}</div>
+      </div>
     </div>
 
     @php

@@ -93,6 +93,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/services/{id}', [WorkshopDashboardController::class, 'updateService'])->name('services.update');
         Route::delete('/services/{id}', [WorkshopDashboardController::class, 'destroyService'])->name('services.destroy');
         Route::get('/bookings', [WorkshopDashboardController::class, 'bookings'])->name('bookings');
+        Route::get('/bookings/export', [WorkshopDashboardController::class, 'exportBookings'])->name('bookings.export');
         Route::put('/bookings/{id}/status', [WorkshopDashboardController::class, 'updateBookingStatus'])->name('bookings.status');
         Route::put('/bookings/{id}/payment', [WorkshopDashboardController::class, 'markPaid'])->name('bookings.payment');
         Route::get('/reviews', [WorkshopDashboardController::class, 'reviews'])->name('reviews');
@@ -117,5 +118,6 @@ Route::middleware('auth')->group(function () {
         Route::put('/promos/{id}/toggle', [AdminController::class, 'togglePromo'])->name('promos.toggle');
         Route::delete('/promos/{id}', [AdminController::class, 'destroyPromo'])->name('promos.destroy');
         Route::get('/bookings', [AdminController::class, 'bookings'])->name('bookings');
+        Route::get('/bookings/export', [AdminController::class, 'exportBookings'])->name('bookings.export');
     });
 });

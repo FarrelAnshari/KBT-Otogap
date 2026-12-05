@@ -37,6 +37,9 @@ class WorkshopDashboardController extends Controller
             'pending' => Booking::where('workshop_id', $workshop->id)->where('status', 'pending')->count(),
             'completed' => Booking::where('workshop_id', $workshop->id)->where('status', 'completed')->count(),
             'total_services' => Service::where('workshop_id', $workshop->id)->count(),
+            'paid_revenue' => (int) Transaction::where('status', 'paid')
+                ->whereHas('booking', fn ($q) => $q->where('workshop_id', $workshop->id))
+                ->sum('amount'),
         ];
 
         return view('dashboard.workshop', compact('workshop', 'bookings', 'stats'));
@@ -251,6 +254,54 @@ class WorkshopDashboardController extends Controller
             ->paginate(15);
 
         return view('dashboard.workshop-bookings', compact('workshop', 'bookings'));
+    }
+
+    public function exportBookings()
+    {
+        $workshop = auth()->user()->workshops()->firstOrFail();
+        $rows = Booking::where('workshop_id', $workshop->id)
+            ->with('user', 'bookingDetails.service', 'transaction.paymentMethod')
+            ->orderByDesc('created_at')
+            ->get();
+
+        $filename = 'booking-bengkel-' . now()->format('Y-m-d') . '.csv';
+
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, [
+                'Kode Booking',
+                'Pelanggan',
+                'Telepon',
+                'Tanggal',
+                'Jam',
+                'Layanan',
+                'Metode Bayar',
+                'Status Bayar',
+                'Status Booking',
+                'Total (Rp)',
+            ]);
+
+            foreach ($rows as $b) {
+                $tx = $b->transaction;
+                fputcsv($out, [
+                    $b->booking_code ?: ('#' . $b->id),
+                    $b->user->name ?? '-',
+                    $b->user->phone ?? '-',
+                    $b->booking_date?->format('Y-m-d') ?? '-',
+                    $b->booking_time ?? '-',
+                    $b->bookingDetails->pluck('service.name')->filter()->implode('; ') ?: '-',
+                    $tx?->paymentMethod?->name ?? 'Cash',
+                    ($tx && $tx->status === 'paid') ? 'Lunas' : 'Belum Bayar',
+                    $b->status_label,
+                    (int) $b->total_price,
+                ]);
+            }
+
+            fclose($out);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
     }
 
     public function markPaid($id)

@@ -10,6 +10,10 @@
         <h1>Semua Booking</h1>
         <p class="subtitle">Riwayat transaksi booking seluruh pelanggan dan mitra bengkel.</p>
       </div>
+      <a href="{{ route('admin.bookings.export') }}" class="btn btn--outline btn--sm">
+        <i data-lucide="download" class="icon-sm"></i>
+        <span>Export CSV</span>
+      </a>
     </div>
 
     @if($bookings->count())
