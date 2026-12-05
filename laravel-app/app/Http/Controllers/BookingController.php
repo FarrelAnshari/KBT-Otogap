@@ -13,6 +13,7 @@ use App\Support\CalendarIcs;
 use App\Support\PromoCode;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class BookingController extends Controller
@@ -113,38 +114,53 @@ class BookingController extends Controller
             $appliedPromoCode = $promoResult['valid'] ? $promoResult['code'] : null;
             $finalTotal = max(0, $subtotal - $discountAmount);
 
-            $booking = Booking::create([
-                'user_id' => auth()->id(),
-                'workshop_id' => $request->workshop_id,
-                'vehicle_id' => $request->vehicle_id,
-                'booking_date' => $request->booking_date,
-                'booking_time' => $request->booking_time,
-                'notes' => $request->notes,
-                'promo_code' => $appliedPromoCode,
-                'discount_amount' => $discountAmount,
-                'status' => 'pending',
-                'total_price' => $finalTotal,
-            ]);
+            $booking = DB::transaction(function () use ($request, $workshop, $appliedPromoCode, $discountAmount, $finalTotal, $serviceData) {
+                $currentSlotCount = Booking::where('workshop_id', $workshop->id)
+                    ->whereDate('booking_date', $request->booking_date)
+                    ->where('booking_time', $request->booking_time)
+                    ->where('status', '!=', 'cancelled')
+                    ->lockForUpdate()
+                    ->count();
 
-            if ($appliedPromoCode) {
-                try {
-                    if (\Illuminate\Support\Facades\Schema::hasTable('promos')) {
-                        \App\Models\Promo::where('code', $appliedPromoCode)->increment('used_count');
-                    }
-                } catch (\Throwable $e) {
+                if ($currentSlotCount >= 2) {
+                    throw new \RuntimeException('SLOT_FULL');
                 }
-            }
 
-            foreach ($serviceData as $detail) {
-                BookingDetail::create(array_merge($detail, ['booking_id' => $booking->id]));
-            }
+                $created = Booking::create([
+                    'user_id' => auth()->id(),
+                    'workshop_id' => $request->workshop_id,
+                    'vehicle_id' => $request->vehicle_id,
+                    'booking_date' => $request->booking_date,
+                    'booking_time' => $request->booking_time,
+                    'notes' => $request->notes,
+                    'promo_code' => $appliedPromoCode,
+                    'discount_amount' => $discountAmount,
+                    'status' => 'pending',
+                    'total_price' => $finalTotal,
+                ]);
 
-            Transaction::create([
-                'booking_id' => $booking->id,
-                'payment_method_id' => $request->payment_method_id,
-                'amount' => $finalTotal,
-                'status' => 'pending',
-            ]);
+                if ($appliedPromoCode) {
+                    try {
+                        if (\Illuminate\Support\Facades\Schema::hasTable('promos')) {
+                            \App\Models\Promo::where('code', $appliedPromoCode)->increment('used_count');
+                        }
+                    } catch (\Throwable $e) {
+                    }
+                }
+
+                foreach ($serviceData as $detail) {
+                    BookingDetail::create(array_merge($detail, ['booking_id' => $created->id]));
+                }
+
+                Transaction::create([
+                    'booking_id' => $created->id,
+                    'payment_method_id' => $request->payment_method_id,
+                    'amount' => $finalTotal,
+                    'status' => 'pending',
+                ]);
+
+                return $created;
+            });
 
             if ($workshop->user_id) {
                 AppNotification::notify(
@@ -158,6 +174,11 @@ class BookingController extends Controller
 
             return redirect()->route('customer.bookings')
                 ->with('success', 'Booking ' . $booking->booking_code . ' berhasil dibuat! Menunggu konfirmasi dari bengkel.');
+        } catch (\RuntimeException $e) {
+            if ($e->getMessage() === 'SLOT_FULL') {
+                return back()->withInput()->with('error', 'Slot jam ' . $request->booking_time . ' baru saja penuh. Silakan pilih jam lain.');
+            }
+            return back()->withInput()->with('error', 'Gagal membuat booking. Silakan coba lagi.');
         } catch (\Exception $e) {
             return back()->withInput()->with('error', 'Gagal membuat booking. Silakan coba lagi.');
         }

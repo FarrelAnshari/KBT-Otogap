@@ -12,6 +12,7 @@ use App\Models\Transaction;
 use App\Models\Workshop;
 use App\Support\PromoCode;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 
@@ -89,43 +90,67 @@ class ApiBookingController extends Controller
         $appliedPromoCode = $promoResult['valid'] ? $promoResult['code'] : null;
         $finalTotal = max(0, $subtotal - $discountAmount);
 
-        $booking = Booking::create([
-            'user_id' => $user->id,
-            'workshop_id' => $workshop->id,
-            'vehicle_id' => $validated['vehicle_id'] ?? null,
-            'booking_date' => $validated['booking_date'],
-            'booking_time' => $validated['booking_time'],
-            'notes' => $validated['notes'] ?? null,
-            'promo_code' => $appliedPromoCode,
-            'discount_amount' => $discountAmount,
-            'status' => 'pending',
-            'total_price' => $finalTotal,
-        ]);
+        try {
+            $booking = DB::transaction(function () use ($user, $workshop, $validated, $appliedPromoCode, $discountAmount, $finalTotal, $serviceData) {
+                $slotCount = Booking::where('workshop_id', $workshop->id)
+                    ->whereDate('booking_date', $validated['booking_date'])
+                    ->where('booking_time', $validated['booking_time'])
+                    ->where('status', '!=', 'cancelled')
+                    ->lockForUpdate()
+                    ->count();
 
-        if ($appliedPromoCode) {
-            try {
-                if (Schema::hasTable('promos')) {
-                    Promo::where('code', $appliedPromoCode)->increment('used_count');
+                if ($slotCount >= 2) {
+                    throw new \RuntimeException('SLOT_FULL');
                 }
-            } catch (\Throwable $e) {
+
+                $created = Booking::create([
+                    'user_id' => $user->id,
+                    'workshop_id' => $workshop->id,
+                    'vehicle_id' => $validated['vehicle_id'] ?? null,
+                    'booking_date' => $validated['booking_date'],
+                    'booking_time' => $validated['booking_time'],
+                    'notes' => $validated['notes'] ?? null,
+                    'promo_code' => $appliedPromoCode,
+                    'discount_amount' => $discountAmount,
+                    'status' => 'pending',
+                    'total_price' => $finalTotal,
+                ]);
+
+                if ($appliedPromoCode) {
+                    try {
+                        if (Schema::hasTable('promos')) {
+                            Promo::where('code', $appliedPromoCode)->increment('used_count');
+                        }
+                    } catch (\Throwable $e) {
+                    }
+                }
+
+                foreach ($serviceData as $detail) {
+                    BookingDetail::create(array_merge($detail, ['booking_id' => $created->id]));
+                }
+
+                $paymentMethodId = $validated['payment_method_id']
+                    ?? PaymentMethod::where('is_active', true)->first()?->id
+                    ?? PaymentMethod::first()?->id;
+
+                if ($paymentMethodId) {
+                    Transaction::create([
+                        'booking_id' => $created->id,
+                        'payment_method_id' => $paymentMethodId,
+                        'amount' => $finalTotal,
+                        'status' => 'pending',
+                    ]);
+                }
+
+                return $created;
+            });
+        } catch (\RuntimeException $e) {
+            if ($e->getMessage() === 'SLOT_FULL') {
+                return response()->json([
+                    'message' => 'Slot jam tersebut baru saja penuh. Silakan pilih jam lain.',
+                ], 422);
             }
-        }
-
-        foreach ($serviceData as $detail) {
-            BookingDetail::create(array_merge($detail, ['booking_id' => $booking->id]));
-        }
-
-        $paymentMethodId = $validated['payment_method_id']
-            ?? PaymentMethod::where('is_active', true)->first()?->id
-            ?? PaymentMethod::first()?->id;
-
-        if ($paymentMethodId) {
-            Transaction::create([
-                'booking_id' => $booking->id,
-                'payment_method_id' => $paymentMethodId,
-                'amount' => $finalTotal,
-                'status' => 'pending',
-            ]);
+            throw $e;
         }
 
         if ($workshop->user_id) {

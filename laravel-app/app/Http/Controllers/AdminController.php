@@ -16,6 +16,7 @@ use App\Models\Transaction;
 use App\Models\Vehicle;
 use App\Models\WebsiteVisit;
 use App\Models\Workshop;
+use App\Support\CsvSanitizer;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Carbon\Carbon;
@@ -277,14 +278,14 @@ class AdminController extends Controller
             foreach ($rows as $b) {
                 $tx = $b->transaction;
                 fputcsv($out, [
-                    $b->booking_code ?: ('#' . $b->id),
-                    $b->user->name ?? '-',
-                    $b->workshop->name ?? '-',
-                    $b->booking_date?->format('Y-m-d') ?? '-',
-                    $b->booking_time ?? '-',
-                    $tx?->paymentMethod?->name ?? 'Cash',
+                    CsvSanitizer::cell($b->booking_code ?: ('#' . $b->id)),
+                    CsvSanitizer::cell($b->user->name ?? '-'),
+                    CsvSanitizer::cell($b->workshop->name ?? '-'),
+                    CsvSanitizer::cell($b->booking_date?->format('Y-m-d') ?? '-'),
+                    CsvSanitizer::cell($b->booking_time ?? '-'),
+                    CsvSanitizer::cell($tx?->paymentMethod?->name ?? 'Cash'),
                     ($tx && $tx->status === 'paid') ? 'Lunas' : 'Belum Bayar',
-                    $b->status_label,
+                    CsvSanitizer::cell($b->status_label),
                     (int) ($b->discount_amount ?? 0),
                     (int) $b->total_price,
                 ]);
@@ -379,7 +380,7 @@ class AdminController extends Controller
             fputcsv($out, ['Email', 'Tanggal Berlangganan']);
             foreach ($rows as $sub) {
                 fputcsv($out, [
-                    $sub->email,
+                    CsvSanitizer::cell($sub->email),
                     ($sub->subscribed_at ?? $sub->created_at)?->format('Y-m-d H:i:s') ?? '-',
                 ]);
             }

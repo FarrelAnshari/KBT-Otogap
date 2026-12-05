@@ -11,6 +11,7 @@ use App\Models\ServiceCategory;
 use App\Models\ServiceHistory;
 use App\Models\Transaction;
 use App\Models\Workshop;
+use App\Support\CsvSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -310,15 +311,15 @@ class WorkshopDashboardController extends Controller
             foreach ($rows as $b) {
                 $tx = $b->transaction;
                 fputcsv($out, [
-                    $b->booking_code ?: ('#' . $b->id),
-                    $b->user->name ?? '-',
-                    $b->user->phone ?? '-',
-                    $b->booking_date?->format('Y-m-d') ?? '-',
-                    $b->booking_time ?? '-',
-                    $b->bookingDetails->pluck('service.name')->filter()->implode('; ') ?: '-',
-                    $tx?->paymentMethod?->name ?? 'Cash',
+                    CsvSanitizer::cell($b->booking_code ?: ('#' . $b->id)),
+                    CsvSanitizer::cell($b->user->name ?? '-'),
+                    CsvSanitizer::cell($b->user->phone ?? '-'),
+                    CsvSanitizer::cell($b->booking_date?->format('Y-m-d') ?? '-'),
+                    CsvSanitizer::cell($b->booking_time ?? '-'),
+                    CsvSanitizer::cell($b->bookingDetails->pluck('service.name')->filter()->implode('; ') ?: '-'),
+                    CsvSanitizer::cell($tx?->paymentMethod?->name ?? 'Cash'),
                     ($tx && $tx->status === 'paid') ? 'Lunas' : 'Belum Bayar',
-                    $b->status_label,
+                    CsvSanitizer::cell($b->status_label),
                     (int) $b->total_price,
                 ]);
             }
