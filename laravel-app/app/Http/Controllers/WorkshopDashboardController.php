@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AppNotification;
 use App\Models\Booking;
+use App\Models\BookingDetail;
 use App\Models\PaymentMethod;
 use App\Models\Review;
 use App\Models\Service;
@@ -55,7 +56,53 @@ class WorkshopDashboardController extends Controller
                 ->sum('amount');
         }
 
-        return view('dashboard.workshop', compact('workshop', 'bookings', 'stats', 'revenueLabels', 'revenueData'));
+        $bookingData = [];
+        $bookingLabels = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $date = now()->subDays($i);
+            $bookingLabels[] = $date->format('d M');
+            $bookingData[] = Booking::where('workshop_id', $workshop->id)->whereDate('booking_date', $date)->count();
+        }
+
+        $rawStatus = Booking::where('workshop_id', $workshop->id)
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $statusData = [
+            'pending' => (int) ($rawStatus['pending'] ?? 0),
+            'confirmed' => (int) ($rawStatus['confirmed'] ?? 0),
+            'on_process' => (int) ($rawStatus['on_process'] ?? 0),
+            'completed' => (int) ($rawStatus['completed'] ?? 0),
+            'cancelled' => (int) ($rawStatus['cancelled'] ?? 0),
+        ];
+
+        $todayBookings = Booking::where('workshop_id', $workshop->id)->whereDate('booking_date', today())->count();
+        $newCustomers = Booking::where('workshop_id', $workshop->id)->whereDate('created_at', today())->distinct('user_id')->count('user_id');
+        $latestReview = Review::where('workshop_id', $workshop->id)->latest()->first();
+
+        $topServices = BookingDetail::whereHas('booking', fn ($q) => $q->where('workshop_id', $workshop->id))
+            ->with('service')
+            ->selectRaw('service_id, count(*) as total')
+            ->groupBy('service_id')
+            ->orderByDesc('total')
+            ->take(5)
+            ->get();
+
+        return view('dashboard.workshop', compact(
+            'workshop',
+            'bookings',
+            'stats',
+            'revenueLabels',
+            'revenueData',
+            'bookingLabels',
+            'bookingData',
+            'statusData',
+            'todayBookings',
+            'newCustomers',
+            'latestReview',
+            'topServices'
+        ));
     }
 
     public function storeWorkshop(Request $request)

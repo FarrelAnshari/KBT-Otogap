@@ -143,10 +143,7 @@
     @endif
 
     {{-- Workshop Favorit --}}
-    @php
-    $favWorkshops = \App\Models\Favorite::where('user_id', $user->id)->with('workshop.city')->take(3)->get();
-    @endphp
-    @if($favWorkshops->count())
+    @if(isset($favWorkshops) && $favWorkshops->count())
     <div style="margin-bottom:28px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <h2 class="section-heading" style="margin-bottom:0;"><i data-lucide="heart" class="icon" style="color:var(--accent);"></i> Bengkel Favorit</h2>

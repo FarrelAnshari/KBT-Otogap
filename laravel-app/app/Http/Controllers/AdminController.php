@@ -80,6 +80,18 @@ class AdminController extends Controller
                 ->sum('amount');
         }
 
+        $rawStatus = Booking::selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $bookingStatusCounts = [
+            'pending' => (int) ($rawStatus['pending'] ?? 0),
+            'confirmed' => (int) ($rawStatus['confirmed'] ?? 0),
+            'on_process' => (int) ($rawStatus['on_process'] ?? 0),
+            'completed' => (int) ($rawStatus['completed'] ?? 0),
+            'cancelled' => (int) ($rawStatus['cancelled'] ?? 0),
+        ];
+
         return view('dashboard.admin', compact(
             'stats',
             'visitData',
@@ -88,7 +100,8 @@ class AdminController extends Controller
             'userTypes',
             'recentActivity',
             'revenueLabels',
-            'revenueData'
+            'revenueData',
+            'bookingStatusCounts'
         ));
     }
 

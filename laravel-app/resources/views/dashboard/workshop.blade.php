@@ -2,37 +2,6 @@
 @section('title', 'Dashboard Bengkel')
 
 @section('content')
-@php
-$bookingData = [];
-$bookingLabels = [];
-$statusData = ['pending' => 0, 'confirmed' => 0, 'on_process' => 0, 'completed' => 0, 'cancelled' => 0];
-
-for ($i = 6; $i >= 0; $i--) {
-    $date = now()->subDays($i);
-    $bookingLabels[] = $date->format('d M');
-    $bookingData[] = \App\Models\Booking::where('workshop_id', $workshop->id)->whereDate('booking_date', $date)->count();
-}
-
-$allBookings = \App\Models\Booking::where('workshop_id', $workshop->id)->get();
-foreach ($allBookings as $booking) {
-    if (isset($statusData[$booking->status])) {
-        $statusData[$booking->status]++;
-    }
-}
-
-$todayBookings = \App\Models\Booking::where('workshop_id', $workshop->id)->whereDate('booking_date', today())->count();
-$newCustomers = \App\Models\Booking::where('workshop_id', $workshop->id)->whereDate('created_at', today())->distinct('user_id')->count('user_id');
-$latestReview = \App\Models\Review::where('workshop_id', $workshop->id)->latest()->first();
-
-$topServices = \App\Models\BookingDetail::whereHas('booking', fn($q) => $q->where('workshop_id', $workshop->id))
-    ->with('service')
-    ->selectRaw('service_id, count(*) as total')
-    ->groupBy('service_id')
-    ->orderByDesc('total')
-    ->take(5)
-    ->get();
-@endphp
-
 <div class="dashboard">
   @include('layouts.sidebar-workshop')
   <div class="main-content">

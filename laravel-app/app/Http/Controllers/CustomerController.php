@@ -43,7 +43,13 @@ class CustomerController extends Controller
             ->take(3)
             ->values();
 
-        return view('dashboard.customer', compact('user', 'activeBookings', 'recentBookings', 'totalBookings', 'favoriteCount', 'dueReminders'));
+        $favWorkshops = Favorite::where('user_id', $user->id)
+            ->with(['workshop.city', 'workshop.district'])
+            ->with(['workshop' => fn ($q) => $q->withAvg('reviews', 'rating')])
+            ->take(3)
+            ->get();
+
+        return view('dashboard.customer', compact('user', 'activeBookings', 'recentBookings', 'totalBookings', 'favoriteCount', 'dueReminders', 'favWorkshops'));
     }
 
     public function bookings()

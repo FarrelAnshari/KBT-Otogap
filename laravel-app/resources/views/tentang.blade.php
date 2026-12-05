@@ -1,14 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Tentang Kami')
 
-@php
-$verifiedCount = \App\Models\Workshop::where('is_verified', true)->count();
-$customerCount = \App\Models\User::where('role', 'customer')->count();
-$avgRating = \App\Models\Review::avg('rating');
-$ratingDisplay = $avgRating ? number_format($avgRating, 1) . '/5' : 'Belum ada';
-$cityCount = \App\Models\City::count();
-@endphp
-
 @section('content')
 <section class="page-header">
   <div class="container">

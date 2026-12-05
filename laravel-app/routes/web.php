@@ -104,7 +104,17 @@ Route::get('/promo', function () {
     return view('promos', compact('promos'));
 })->name('promos.index');
 Route::get('/tentang', function () {
-    return view('tentang');
+    $aboutStats = \Illuminate\Support\Facades\Cache::remember('otogap.about_stats', 300, function () {
+        $avgRating = \App\Models\Review::avg('rating');
+        return [
+            'verifiedCount' => \App\Models\Workshop::where('is_verified', true)->count(),
+            'customerCount' => \App\Models\User::where('role', 'customer')->count(),
+            'ratingDisplay' => $avgRating ? number_format($avgRating, 1) . '/5' : 'Belum ada',
+            'cityCount' => \App\Models\City::count(),
+        ];
+    });
+
+    return view('tentang', $aboutStats);
 })->name('tentang');
 Route::view('/privasi', 'legal.privacy')->name('legal.privacy');
 Route::view('/syarat-ketentuan', 'legal.terms')->name('legal.terms');

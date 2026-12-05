@@ -367,11 +367,11 @@ $getBrowserName = function ($userAgent) {
           labels: ['Menunggu', 'Dikonfirmasi', 'Dikerjakan', 'Selesai', 'Dibatalkan'],
           datasets: [{
             data: [
-              {{ \App\Models\Booking::where('status', 'pending')->count() }},
-              {{ \App\Models\Booking::where('status', 'confirmed')->count() }},
-              {{ \App\Models\Booking::where('status', 'on_process')->count() }},
-              {{ \App\Models\Booking::where('status', 'completed')->count() }},
-              {{ \App\Models\Booking::where('status', 'cancelled')->count() }}
+              {{ $bookingStatusCounts['pending'] ?? 0 }},
+              {{ $bookingStatusCounts['confirmed'] ?? 0 }},
+              {{ $bookingStatusCounts['on_process'] ?? 0 }},
+              {{ $bookingStatusCounts['completed'] ?? 0 }},
+              {{ $bookingStatusCounts['cancelled'] ?? 0 }}
             ],
             backgroundColor: ['#F59E0B', '#3B82F6', pal.accent, '#10B981', '#EF4444'],
             borderColor: pal.doughnutSurface,
