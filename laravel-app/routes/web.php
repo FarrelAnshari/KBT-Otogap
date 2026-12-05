@@ -11,6 +11,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\WorkshopCalendarController;
 use App\Http\Controllers\WorkshopController;
 use App\Http\Controllers\WorkshopDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -211,6 +212,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/bookings/{id}/inspection', [WorkshopDashboardController::class, 'saveInspection'])->name('bookings.inspection');
         Route::get('/reviews', [WorkshopDashboardController::class, 'reviews'])->name('reviews');
         Route::post('/reviews/{id}/reply', [WorkshopDashboardController::class, 'replyReview'])->name('reviews.reply');
+        Route::get('/calendar', [WorkshopCalendarController::class, 'index'])->name('calendar');
     });
 
     // Admin Routes
