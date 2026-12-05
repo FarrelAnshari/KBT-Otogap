@@ -453,6 +453,12 @@ body:has(.dashboard) .navbar__inner {
   flex-shrink: 0;
 }
 
+.nav-user-avatar--img {
+  object-fit: cover;
+  background: var(--surface-subtle);
+  display: block;
+}
+
 .nav-logout-btn {
   display: inline-flex;
   align-items: center;
@@ -3203,4 +3209,74 @@ dialog.app-dialog::backdrop {
 }
 [data-theme="dark"] .main-content {
   background: var(--surface-page);
+}
+
+/* Profile Avatar Upload */
+.profile-avatar-box {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-page);
+  border: 1px solid var(--border-crisp);
+}
+
+.profile-avatar-preview {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border-crisp);
+  background: var(--surface-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.profile-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.profile-avatar-fallback {
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+}
+
+.profile-avatar-controls {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.profile-avatar-controls label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.profile-avatar-controls input[type="file"] {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.profile-avatar-hint {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin: 0;
 }

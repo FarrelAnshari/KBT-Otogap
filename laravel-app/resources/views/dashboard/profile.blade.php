@@ -25,14 +25,47 @@
     <div class="cards-grid-2" style="max-width:920px;">
       <div class="card">
         <h2 style="font-size:1.1rem;margin-bottom:16px;">Informasi Akun</h2>
-        <form method="POST" action="{{ route('profile.update') }}" class="auth-form">
+        <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="auth-form">
           @csrf @method('PUT')
-          <div class="form-group"><label>Nama Lengkap</label><input type="text" name="name" value="{{ $user->name }}" required></div>
-          <div class="form-group"><label>Email</label><input type="email" name="email" value="{{ $user->email }}" required></div>
-          <div class="form-group"><label>Nomor Telepon</label><input type="text" name="phone" value="{{ $user->phone }}"></div>
-          <div class="form-group"><label>Alamat</label><textarea name="address">{{ $user->address }}</textarea></div>
+          <div class="profile-avatar-box">
+            <div class="profile-avatar-preview">
+              <img
+                id="profileAvatarImg"
+                src="{{ $user->hasCustomAvatar() ? $user->avatar_url : '' }}"
+                alt="{{ $user->name }}"
+                class="profile-avatar-img"
+                @if(!$user->hasCustomAvatar()) hidden @endif
+              >
+              <span
+                id="profileAvatarInitial"
+                class="profile-avatar-fallback"
+                @if($user->hasCustomAvatar()) hidden @endif
+              >{{ strtoupper(substr($user->name, 0, 1)) }}</span>
+            </div>
+            <div class="profile-avatar-controls">
+              <label for="avatarInput">Foto Profil</label>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <input id="avatarInput" type="file" name="avatar" accept="image/jpeg,image/png,image/webp">
+                @if($user->hasCustomAvatar())
+                  <button type="submit" form="deleteAvatarForm" class="btn btn--outline btn--sm" onclick="return confirm('Hapus foto profil saat ini?')">Hapus Foto</button>
+                @endif
+              </div>
+              <p class="profile-avatar-hint">JPG, PNG, atau WebP · Maks. 2 MB</p>
+            </div>
+          </div>
+
+          <div class="form-group"><label for="profileName">Nama Lengkap</label><input id="profileName" type="text" name="name" value="{{ old('name', $user->name) }}" required></div>
+          <div class="form-group"><label for="profileEmail">Email</label><input id="profileEmail" type="email" name="email" value="{{ old('email', $user->email) }}" required></div>
+          <div class="form-group"><label for="profilePhone">Nomor Telepon</label><input id="profilePhone" type="text" name="phone" value="{{ old('phone', $user->phone) }}"></div>
+          <div class="form-group"><label for="profileAddress">Alamat</label><textarea id="profileAddress" name="address">{{ old('address', $user->address) }}</textarea></div>
           <button type="submit" class="btn btn--primary btn--full">Simpan Perubahan</button>
         </form>
+        @if($user->hasCustomAvatar())
+          <form id="deleteAvatarForm" method="POST" action="{{ route('profile.avatar.destroy') }}" style="display:none;">
+            @csrf
+            @method('DELETE')
+          </form>
+        @endif
       </div>
 
       <div class="card">
@@ -48,4 +81,33 @@
     </div>
   </div>
 </div>
+@endsection
+
+@section('scripts')
+<script>
+(function() {
+  var input = document.getElementById('avatarInput');
+  var img = document.getElementById('profileAvatarImg');
+  var fallback = document.getElementById('profileAvatarInitial');
+  if (!input || !img || !fallback) return;
+
+  input.addEventListener('change', function() {
+    var file = input.files && input.files[0];
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      if (window.showOtogapToast) {
+        window.showOtogapToast('Ukuran foto profil maksimal 2 MB.', 'error');
+      }
+      input.value = '';
+      return;
+    }
+
+    var objectUrl = URL.createObjectURL(file);
+    img.src = objectUrl;
+    img.hidden = false;
+    fallback.hidden = true;
+  });
+})();
+</script>
 @endsection

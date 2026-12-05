@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
 
 class ProfileController extends Controller
@@ -22,18 +23,52 @@ class ProfileController extends Controller
             'email' => 'required|email|unique:users,email,' . $user->id,
             'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string|max:500',
+            'avatar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
             'name.required' => 'Nama wajib diisi.',
             'email.required' => 'Email wajib diisi.',
             'email.unique' => 'Email sudah digunakan.',
+            'avatar.image' => 'File foto profil harus berupa gambar.',
+            'avatar.mimes' => 'Format foto profil harus JPG, PNG, atau WebP.',
+            'avatar.max' => 'Ukuran foto profil maksimal 2 MB.',
         ]);
 
+        $data = $request->only(['name', 'email', 'phone', 'address']);
+        $newAvatarPath = null;
+        $oldAvatar = $user->avatar;
+
         try {
-            $user->update($request->only(['name', 'email', 'phone', 'address']));
+            if ($request->hasFile('avatar')) {
+                $newAvatarPath = $request->file('avatar')->store('avatars', 'public');
+                $data['avatar'] = $newAvatarPath;
+            }
+
+            $user->update($data);
+
+            if ($newAvatarPath && $oldAvatar && !str_starts_with($oldAvatar, 'http') && Storage::disk('public')->exists($oldAvatar)) {
+                Storage::disk('public')->delete($oldAvatar);
+            }
+
             return back()->with('success', 'Profil berhasil diperbarui.');
         } catch (\Exception $e) {
+            if ($newAvatarPath && Storage::disk('public')->exists($newAvatarPath)) {
+                Storage::disk('public')->delete($newAvatarPath);
+            }
             return back()->with('error', 'Gagal memperbarui profil.');
         }
+    }
+
+    public function destroyAvatar()
+    {
+        $user = auth()->user();
+
+        if ($user->avatar && !str_starts_with($user->avatar, 'http') && Storage::disk('public')->exists($user->avatar)) {
+            Storage::disk('public')->delete($user->avatar);
+        }
+
+        $user->update(['avatar' => null]);
+
+        return back()->with('success', 'Foto profil berhasil dihapus.');
     }
 
     public function updatePassword(Request $request)

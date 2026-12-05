@@ -89,10 +89,18 @@ class User extends Authenticatable
         return $this->role === 'customer';
     }
 
+    public function hasCustomAvatar(): bool
+    {
+        return !empty($this->avatar);
+    }
+
     public function getAvatarUrlAttribute(): string
     {
         if ($this->avatar) {
-            return asset('storage/' . $this->avatar);
+            if (str_starts_with($this->avatar, 'http://') || str_starts_with($this->avatar, 'https://')) {
+                return $this->avatar;
+            }
+            return asset('storage/' . ltrim($this->avatar, '/'));
         }
         return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=1E2128&color=fff';
     }
