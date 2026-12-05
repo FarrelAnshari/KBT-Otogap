@@ -9,6 +9,7 @@ use App\Models\PaymentMethod;
 use App\Models\Transaction;
 use App\Models\Workshop;
 use App\Models\Vehicle;
+use App\Support\CalendarIcs;
 use App\Support\PromoCode;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -183,6 +184,46 @@ class BookingController extends Controller
         }
 
         return view('bookings.invoice', compact('booking'));
+    }
+
+    public function downloadCalendar($id)
+    {
+        $booking = Booking::with(['workshop.city', 'vehicle', 'bookingDetails.service'])->findOrFail($id);
+
+        $user = auth()->user();
+        $isOwner = $booking->user_id === $user->id;
+        $isWorkshopOwner = $booking->workshop && $booking->workshop->user_id === $user->id;
+        $isAdmin = $user->role === 'admin';
+
+        if (!$isOwner && !$isWorkshopOwner && !$isAdmin) {
+            abort(403, 'Anda tidak memiliki akses ke jadwal booking ini.');
+        }
+
+        $timeParts = explode(':', (string) ($booking->booking_time ?: '09:00'));
+        $hour = (int) ($timeParts[0] ?? 9);
+        $minute = (int) ($timeParts[1] ?? 0);
+        $start = Carbon::parse($booking->booking_date->format('Y-m-d'), 'Asia/Jakarta')->setTime($hour, $minute);
+
+        $code = $booking->booking_code ?: ('OTG-' . str_pad((string) $booking->id, 5, '0', STR_PAD_LEFT));
+        $services = $booking->bookingDetails->pluck('service.name')->filter()->implode(', ') ?: 'Servis Kendaraan';
+        $vehicleText = $booking->vehicle
+            ? ($booking->vehicle->brand . ' ' . $booking->vehicle->type . ' (' . $booking->vehicle->license_plate . ')')
+            : 'Kendaraan';
+        $location = trim(($booking->workshop->name ?? 'Bengkel OtoGap') . ' - ' . ($booking->workshop->address ?? ''));
+
+        $ics = CalendarIcs::buildEvent(
+            $code . '@otogap.com',
+            'Servis OtoGap: ' . ($booking->workshop->name ?? 'Bengkel') . ' (' . $code . ')',
+            "Kode: {$code}\nKendaraan: {$vehicleText}\nLayanan: {$services}\nEstimasi: Rp" . number_format($booking->total_price, 0, ',', '.'),
+            $location,
+            $start,
+            60
+        );
+
+        return response($ics, 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="otogap-booking-' . $code . '.ics"',
+        ]);
     }
 
     private function buildSlotsForDate(Workshop $workshop, string $date): array

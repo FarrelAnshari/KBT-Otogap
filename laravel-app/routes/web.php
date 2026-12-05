@@ -164,6 +164,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/booking/slots', [BookingController::class, 'availableSlots'])->name('bookings.slots');
     Route::get('/booking/check-promo', [BookingController::class, 'checkPromo'])->name('bookings.checkPromo');
     Route::get('/booking/{id}/invoice', [BookingController::class, 'invoice'])->name('bookings.invoice');
+    Route::get('/booking/{id}/calendar', [BookingController::class, 'downloadCalendar'])->name('bookings.calendar');
     Route::post('/booking', [BookingController::class, 'store'])->name('bookings.store');
 
     // Reviews

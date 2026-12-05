@@ -25,6 +25,24 @@ $backUrl = match(auth()->user()->role) {
         <span>Rute Google Maps</span>
       </a>
       @endif
+      @if($booking->workshop && $booking->workshop->phone)
+      @php
+        $waDigits = preg_replace('/[^0-9]/', '', (string) $booking->workshop->phone);
+        if (str_starts_with($waDigits, '0')) {
+            $waDigits = '62' . substr($waDigits, 1);
+        }
+        $invCode = $booking->booking_code ?? ('OTG-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT));
+        $waText = rawurlencode("Halo {$booking->workshop->name}, saya ingin konfirmasi booking OtoGap kode {$invCode} untuk tanggal {$booking->booking_date->format('d M Y')} pukul {$booking->booking_time}.");
+      @endphp
+      <a href="https://wa.me/{{ $waDigits }}?text={{ $waText }}" target="_blank" rel="noopener" class="btn btn--outline btn--sm">
+        <i data-lucide="message-circle" class="icon-sm"></i>
+        <span>Konfirmasi WA</span>
+      </a>
+      @endif
+      <a href="{{ route('bookings.calendar', $booking->id) }}" class="btn btn--outline btn--sm">
+        <i data-lucide="calendar-plus" class="icon-sm"></i>
+        <span>Simpan ke Kalender (.ics)</span>
+      </a>
       <button type="button" class="btn btn--primary btn--sm" onclick="window.print()">
         <i data-lucide="printer" class="icon-sm"></i>
         <span>Cetak / Simpan PDF</span>
