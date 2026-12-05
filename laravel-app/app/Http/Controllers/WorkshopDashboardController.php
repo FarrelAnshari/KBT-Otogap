@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AppNotification;
 use App\Models\Booking;
 use App\Models\PaymentMethod;
 use App\Models\Service;
@@ -235,6 +236,14 @@ class WorkshopDashboardController extends Controller
             ]);
         }
 
+        AppNotification::notify(
+            (int) $booking->user_id,
+            'Pembayaran Lunas ' . $booking->booking_code,
+            'Pembayaran booking ' . $booking->booking_code . ' di ' . $workshop->name . ' telah dikonfirmasi Lunas.',
+            route('bookings.invoice', $booking->id),
+            'payment'
+        );
+
         return back()->with('success', 'Pembayaran booking berhasil ditandai Lunas.');
     }
 
@@ -268,6 +277,22 @@ class WorkshopDashboardController extends Controller
                     ]
                 );
             }
+
+            $statusLabels = [
+                'confirmed' => 'Dikonfirmasi',
+                'on_process' => 'Sedang Dikerjakan',
+                'completed' => 'Selesai',
+                'cancelled' => 'Dibatalkan',
+            ];
+            $statusLabel = $statusLabels[$request->status] ?? $request->status;
+
+            AppNotification::notify(
+                (int) $booking->user_id,
+                'Status Booking ' . $booking->booking_code . ': ' . $statusLabel,
+                $workshop->name . ' memperbarui status booking Anda menjadi ' . $statusLabel . '.',
+                route('customer.bookings'),
+                'status'
+            );
 
             return redirect()->route('workshop.bookings')->with('success', 'Status booking berhasil diperbarui.');
         } catch (\Exception $e) {

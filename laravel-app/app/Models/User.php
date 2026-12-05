@@ -68,6 +68,11 @@ class User extends Authenticatable
         return $this->hasMany(ServiceHistory::class);
     }
 
+    public function appNotifications()
+    {
+        return $this->hasMany(AppNotification::class);
+    }
+
     // Helpers
     public function isAdmin(): bool
     {
@@ -89,6 +94,6 @@ class User extends Authenticatable
         if ($this->avatar) {
             return asset('storage/' . $this->avatar);
         }
-        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=2f4ed9&color=fff';
+        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=1E2128&color=fff';
     }
 }

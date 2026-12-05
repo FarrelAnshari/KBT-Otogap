@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AppNotification;
 use App\Models\Booking;
 use App\Models\Favorite;
 use App\Models\ServiceHistory;
@@ -43,7 +44,7 @@ class CustomerController extends Controller
     {
         $booking = Booking::where('id', $id)
             ->where('user_id', auth()->id())
-            ->with('transaction')
+            ->with(['transaction', 'workshop'])
             ->firstOrFail();
 
         if ($booking->status !== 'pending') {
@@ -54,6 +55,16 @@ class CustomerController extends Controller
 
         if ($booking->transaction && $booking->transaction->status === 'pending') {
             $booking->transaction->update(['status' => 'failed']);
+        }
+
+        if ($booking->workshop?->user_id) {
+            AppNotification::notify(
+                (int) $booking->workshop->user_id,
+                'Booking Dibatalkan ' . $booking->booking_code,
+                auth()->user()->name . ' membatalkan booking ' . $booking->booking_code . '.',
+                route('workshop.bookings'),
+                'warning'
+            );
         }
 
         return back()->with('success', 'Booking berhasil dibatalkan.');

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AppNotification;
 use App\Models\Booking;
 use App\Models\BookingDetail;
 use App\Models\PaymentMethod;
@@ -134,6 +135,16 @@ class BookingController extends Controller
                 'amount' => $finalTotal,
                 'status' => 'pending',
             ]);
+
+            if ($workshop->user_id) {
+                AppNotification::notify(
+                    (int) $workshop->user_id,
+                    'Booking Baru ' . $booking->booking_code,
+                    auth()->user()->name . ' menjadwalkan servis pada ' . $booking->booking_date->format('d M Y') . ' pukul ' . $booking->booking_time . '.',
+                    route('workshop.bookings'),
+                    'booking'
+                );
+            }
 
             return redirect()->route('customer.bookings')
                 ->with('success', 'Booking ' . $booking->booking_code . ' berhasil dibuat! Menunggu konfirmasi dari bengkel.');
