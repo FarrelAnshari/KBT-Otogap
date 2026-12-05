@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Booking;
 use App\Models\Review;
 use Illuminate\Http\Request;
 
@@ -19,6 +20,15 @@ class ReviewController extends Controller
         ]);
 
         try {
+            $booking = Booking::where('id', $request->booking_id)
+                ->where('user_id', auth()->id())
+                ->where('workshop_id', $request->workshop_id)
+                ->first();
+
+            if (!$booking || $booking->status !== 'completed') {
+                return back()->with('error', 'Ulasan hanya dapat diberikan untuk booking Anda sendiri yang telah selesai.');
+            }
+
             // Check if already reviewed
             $existing = Review::where('user_id', auth()->id())
                 ->where('booking_id', $request->booking_id)

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AppNotification;
 use App\Models\Booking;
 use App\Models\PaymentMethod;
+use App\Models\Review;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\ServiceHistory;
@@ -338,5 +339,41 @@ class WorkshopDashboardController extends Controller
         } catch (\Exception $e) {
             return back()->with('error', 'Gagal memperbarui status booking.');
         }
+    }
+
+    public function reviews()
+    {
+        $workshop = auth()->user()->workshops()->firstOrFail();
+        $reviews = Review::where('workshop_id', $workshop->id)
+            ->with(['user', 'booking'])
+            ->orderByDesc('created_at')
+            ->paginate(12);
+
+        return view('dashboard.workshop-reviews', compact('workshop', 'reviews'));
+    }
+
+    public function replyReview(Request $request, $id)
+    {
+        $workshop = auth()->user()->workshops()->firstOrFail();
+        $review = Review::where('id', $id)->where('workshop_id', $workshop->id)->firstOrFail();
+
+        $request->validate([
+            'workshop_reply' => 'required|string|max:800',
+        ]);
+
+        $review->update([
+            'workshop_reply' => trim($request->workshop_reply),
+            'replied_at' => now(),
+        ]);
+
+        AppNotification::notify(
+            (int) $review->user_id,
+            'Balasan Ulasan dari ' . $workshop->name,
+            $workshop->name . ' membalas ulasan Anda: "' . \Illuminate\Support\Str::limit($review->workshop_reply, 80) . '"',
+            route('workshops.show', $workshop->slug),
+            'info'
+        );
+
+        return back()->with('success', 'Balasan ulasan berhasil disimpan.');
     }
 }

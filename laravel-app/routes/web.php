@@ -95,6 +95,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/bookings', [WorkshopDashboardController::class, 'bookings'])->name('bookings');
         Route::put('/bookings/{id}/status', [WorkshopDashboardController::class, 'updateBookingStatus'])->name('bookings.status');
         Route::put('/bookings/{id}/payment', [WorkshopDashboardController::class, 'markPaid'])->name('bookings.payment');
+        Route::get('/reviews', [WorkshopDashboardController::class, 'reviews'])->name('reviews');
+        Route::post('/reviews/{id}/reply', [WorkshopDashboardController::class, 'replyReview'])->name('reviews.reply');
     });
 
     // Admin Routes

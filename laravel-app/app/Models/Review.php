@@ -9,10 +9,11 @@ class Review extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'workshop_id', 'booking_id', 'rating', 'comment'];
+    protected $fillable = ['user_id', 'workshop_id', 'booking_id', 'rating', 'comment', 'workshop_reply', 'replied_at'];
 
     protected $casts = [
         'rating' => 'integer',
+        'replied_at' => 'datetime',
     ];
 
     public function user()

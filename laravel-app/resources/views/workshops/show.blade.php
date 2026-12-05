@@ -273,6 +273,17 @@ $todayKeys = [
             @if($review->comment)
             <p style="color:var(--ink-secondary);font-size:0.9rem;line-height:1.55;">{{ $review->comment }}</p>
             @endif
+            @if($review->workshop_reply)
+            <div style="margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--surface-muted);border-left:3px solid var(--accent);">
+              <div style="font-size:0.78rem;font-weight:700;color:var(--ink-primary);margin-bottom:3px;">
+                Balasan {{ $workshop->name }}
+                @if($review->replied_at)
+                  <span style="font-weight:400;color:var(--ink-muted);margin-left:6px;">· {{ $review->replied_at->diffForHumans() }}</span>
+                @endif
+              </div>
+              <p style="margin:0;color:var(--ink-secondary);font-size:0.86rem;line-height:1.5;">{{ $review->workshop_reply }}</p>
+            </div>
+            @endif
           </div>
           @endforeach
         </div>

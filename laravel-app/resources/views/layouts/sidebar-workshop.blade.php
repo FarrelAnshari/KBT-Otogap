@@ -20,6 +20,9 @@
   <a href="{{ route('workshop.bookings') }}" class="sidebar__link {{ request()->routeIs('workshop.bookings*') ? 'is-active' : '' }}">
     <i data-lucide="clipboard-list" class="icon"></i> <span>Booking</span>
   </a>
+  <a href="{{ route('workshop.reviews') }}" class="sidebar__link {{ request()->routeIs('workshop.reviews*') ? 'is-active' : '' }}">
+    <i data-lucide="message-square" class="icon"></i> <span>Ulasan</span>
+  </a>
   <a href="{{ route('profile.edit') }}" class="sidebar__link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
     <i data-lucide="user" class="icon"></i> <span>Profil</span>
   </a>
@@ -48,6 +51,9 @@
       </a>
       <a href="{{ route('workshop.bookings') }}" class="sidebar__link {{ request()->routeIs('workshop.bookings*') ? 'is-active' : '' }}">
         <i data-lucide="clipboard-list" class="icon"></i> <span>Booking</span>
+      </a>
+      <a href="{{ route('workshop.reviews') }}" class="sidebar__link {{ request()->routeIs('workshop.reviews*') ? 'is-active' : '' }}">
+        <i data-lucide="message-square" class="icon"></i> <span>Ulasan</span>
       </a>
       <a href="{{ route('profile.edit') }}" class="sidebar__link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
         <i data-lucide="user" class="icon"></i> <span>Profil</span>
