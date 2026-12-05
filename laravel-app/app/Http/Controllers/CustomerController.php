@@ -108,6 +108,10 @@ class CustomerController extends Controller
             return back()->with('error', 'Hanya booking berstatus Menunggu yang dapat dijadwalkan ulang.');
         }
 
+        if ($booking->workshop && $booking->workshop->isClosedOnDate((string) $request->booking_date)) {
+            return back()->with('error', 'Bengkel libur pada tanggal yang dipilih. Silakan pilih tanggal lain.');
+        }
+
         $slotCount = Booking::where('workshop_id', $booking->workshop_id)
             ->whereDate('booking_date', $request->booking_date)
             ->where('booking_time', $request->booking_time)
@@ -115,7 +119,8 @@ class CustomerController extends Controller
             ->where('id', '!=', $booking->id)
             ->count();
 
-        if ($slotCount >= 2) {
+        $capacity = $booking->workshop ? $booking->workshop->slotCapacity() : 2;
+        if ($slotCount >= $capacity) {
             return back()->with('error', 'Slot jam ' . $request->booking_time . ' pada tanggal tersebut sudah penuh. Silakan pilih jam lain.');
         }
 

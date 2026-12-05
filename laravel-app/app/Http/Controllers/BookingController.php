@@ -123,7 +123,7 @@ class BookingController extends Controller
                     ->lockForUpdate()
                     ->count();
 
-                if ($currentSlotCount >= 2) {
+                if ($currentSlotCount >= $workshop->slotCapacity()) {
                     throw new \RuntimeException('SLOT_FULL');
                 }
 
@@ -276,6 +276,11 @@ class BookingController extends Controller
     private function buildSlotsForDate(Workshop $workshop, string $date): array
     {
         $parsedDate = Carbon::parse($date);
+
+        if ($workshop->isClosedOnDate($parsedDate->toDateString())) {
+            return ['closed' => true, 'hours' => 'Libur Khusus', 'slots' => []];
+        }
+
         $hoursStr = '08:00 - 17:00';
 
         if (is_array($workshop->opening_hours) && !empty($workshop->opening_hours)) {
@@ -321,7 +326,7 @@ class BookingController extends Controller
             return ['closed' => true, 'hours' => $hoursStr, 'slots' => []];
         }
 
-        $capacity = 2;
+        $capacity = $workshop->slotCapacity();
         $bookedCounts = Booking::where('workshop_id', $workshop->id)
             ->whereDate('booking_date', $parsedDate->toDateString())
             ->where('status', '!=', 'cancelled')

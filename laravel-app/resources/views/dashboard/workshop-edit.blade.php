@@ -119,6 +119,19 @@
             </div>
             @endforeach
           </div>
+
+          <div class="form-grid-2" style="margin-top:16px;">
+            <div class="form-group">
+              <label for="wMaxSlot">Kapasitas Antrean per Jam</label>
+              <input id="wMaxSlot" type="number" name="max_bookings_per_slot" min="1" max="10" value="{{ old('max_bookings_per_slot', $workshop->max_bookings_per_slot ?? 2) }}">
+              <span style="font-size:0.78rem;color:var(--ink-muted);">Jumlah maksimal kendaraan diterima per jam (1–10).</span>
+            </div>
+            <div class="form-group">
+              <label for="wClosedDates">Tanggal Libur Khusus (Opsional)</label>
+              <input id="wClosedDates" type="text" name="closed_dates_text" value="{{ old('closed_dates_text', implode(', ', $workshop->closed_dates ?? [])) }}" placeholder="2026-12-25, 2027-01-01" style="font-family:var(--font-mono);">
+              <span style="font-size:0.78rem;color:var(--ink-muted);">Format YYYY-MM-DD, pisahkan dengan koma.</span>
+            </div>
+          </div>
         </div>
 
         <button type="submit" class="btn btn--primary btn--full btn--lg" style="margin-top:8px;">Simpan Perubahan</button>

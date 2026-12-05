@@ -50,6 +50,12 @@ class ApiBookingController extends Controller
 
         $workshop = Workshop::with('services')->findOrFail($validated['workshop_id']);
 
+        if ($workshop->isClosedOnDate((string) $validated['booking_date'])) {
+            return response()->json([
+                'message' => 'Bengkel tutup pada tanggal yang dipilih.',
+            ], 422);
+        }
+
         $serviceIds = $validated['services'] ?? ($validated['service_id'] ? [$validated['service_id']] : []);
         if (empty($serviceIds)) {
             return response()->json([
@@ -99,7 +105,7 @@ class ApiBookingController extends Controller
                     ->lockForUpdate()
                     ->count();
 
-                if ($slotCount >= 2) {
+                if ($slotCount >= $workshop->slotCapacity()) {
                     throw new \RuntimeException('SLOT_FULL');
                 }
 

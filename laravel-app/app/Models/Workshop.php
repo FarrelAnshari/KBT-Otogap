@@ -15,11 +15,14 @@ class Workshop extends Model
         'city_id', 'district_id', 'phone', 'email',
         'latitude', 'longitude', 'image', 'gallery',
         'is_verified', 'is_active', 'opening_hours',
+        'max_bookings_per_slot', 'closed_dates',
     ];
 
     protected $casts = [
         'gallery' => 'array',
         'opening_hours' => 'array',
+        'closed_dates' => 'array',
+        'max_bookings_per_slot' => 'integer',
         'is_verified' => 'boolean',
         'is_active' => 'boolean',
         'latitude' => 'float',
@@ -124,6 +127,17 @@ class Workshop extends Model
     {
         $query = trim($this->name . ' ' . ($this->city?->name ?? '') . ' ' . $this->address);
         return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($query);
+    }
+
+    public function slotCapacity(): int
+    {
+        return max(1, min(10, (int) ($this->max_bookings_per_slot ?? 2)));
+    }
+
+    public function isClosedOnDate(string $ymd): bool
+    {
+        $dates = is_array($this->closed_dates) ? $this->closed_dates : [];
+        return in_array($ymd, $dates, true);
     }
 
     public function getGalleryUrlsAttribute(): array

@@ -172,6 +172,8 @@ class WorkshopDashboardController extends Controller
             'longitude' => 'nullable|numeric|between:-180,180',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
             'image_url' => 'nullable|url|max:500',
+            'max_bookings_per_slot' => 'nullable|integer|min:1|max:10',
+            'closed_dates_text' => 'nullable|string|max:1000',
             'gallery' => 'nullable|array|max:3',
             'gallery.*' => 'image|mimes:jpg,jpeg,png,webp|max:3072',
         ]);
@@ -212,6 +214,21 @@ class WorkshopDashboardController extends Controller
                 $data['opening_hours'] = array_filter($openingHours, function($value) {
                     return !empty(trim($value));
                 });
+            }
+
+            if ($request->filled('max_bookings_per_slot')) {
+                $data['max_bookings_per_slot'] = max(1, min(10, (int) $request->input('max_bookings_per_slot')));
+            }
+
+            if ($request->has('closed_dates_text')) {
+                $rawDates = preg_split('/[\s,]+/', (string) $request->input('closed_dates_text'), -1, PREG_SPLIT_NO_EMPTY);
+                $validDates = collect($rawDates)
+                    ->map(fn ($d) => trim((string) $d))
+                    ->filter(fn ($d) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $d))
+                    ->unique()
+                    ->values()
+                    ->all();
+                $data['closed_dates'] = $validDates;
             }
             
             $workshop->update($data);
