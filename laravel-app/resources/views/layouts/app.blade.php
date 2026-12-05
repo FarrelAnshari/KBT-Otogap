@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('style.css?v=6') }}">
+  <link rel="stylesheet" href="{{ asset('style.css?v=7') }}">
   <link rel="stylesheet" href="{{ asset('css/dashboard.css?v=2') }}">
   @yield('head')
 </head>
@@ -29,6 +29,60 @@
 
     <div class="navbar__actions">
       @auth
+        @php
+          $navNotifications = collect();
+          $unreadNotifCount = 0;
+          try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('app_notifications')) {
+              $navNotifications = \App\Models\AppNotification::where('user_id', Auth::id())
+                ->orderByDesc('created_at')
+                ->take(5)
+                ->get();
+              $unreadNotifCount = \App\Models\AppNotification::where('user_id', Auth::id())
+                ->whereNull('read_at')
+                ->count();
+            }
+          } catch (\Throwable $e) {
+            $navNotifications = collect();
+            $unreadNotifCount = 0;
+          }
+        @endphp
+
+        <div class="notif-wrap" id="notifWrap">
+          <button type="button" class="notif-btn" id="notifToggleBtn" aria-label="Notifikasi" aria-expanded="false" aria-controls="notifMenu">
+            <i data-lucide="bell" class="icon-sm"></i>
+            @if($unreadNotifCount > 0)
+              <span class="notif-badge">{{ $unreadNotifCount > 9 ? '9+' : $unreadNotifCount }}</span>
+            @endif
+          </button>
+          <div class="notif-menu" id="notifMenu" role="region" aria-label="Daftar Notifikasi">
+            <div class="notif-menu__head">
+              <strong>Notifikasi</strong>
+              @if($unreadNotifCount > 0)
+                <form action="{{ route('notifications.readAll') }}" method="POST" style="margin:0;">
+                  @csrf
+                  <button type="submit" class="notif-mark-all">Tandai dibaca</button>
+                </form>
+              @endif
+            </div>
+            <div class="notif-menu__list">
+              @forelse($navNotifications as $notif)
+                <form action="{{ route('notifications.read', $notif->id) }}" method="POST" style="margin:0;">
+                  @csrf
+                  <button type="submit" class="notif-item {{ $notif->read_at ? '' : 'is-unread' }}">
+                    <div class="notif-item__title">{{ $notif->title }}</div>
+                    <div class="notif-item__msg">{{ \Illuminate\Support\Str::limit($notif->message, 84) }}</div>
+                    <div class="notif-item__time">{{ $notif->created_at->diffForHumans() }}</div>
+                  </button>
+                </form>
+              @empty
+                <div class="notif-empty">Belum ada notifikasi baru.</div>
+              @endforelse
+            </div>
+            <a href="{{ route('notifications.index') }}" class="notif-menu__foot">Lihat Semua Notifikasi</a>
+          </div>
+        </div>
+
         <a href="{{ route('dashboard') }}" class="nav-user-pill">
           <span class="nav-user-avatar">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</span>
           <span>{{ Auth::user()->name }}</span>
@@ -80,6 +134,10 @@
 
     <div class="app-drawer__footer">
       @auth
+        <a href="{{ route('notifications.index') }}" class="btn btn--outline btn--full">
+          <i data-lucide="bell" class="icon-sm"></i>
+          <span>Notifikasi</span>
+        </a>
         <a href="{{ route('dashboard') }}" class="btn btn--charcoal btn--full">
           <i data-lucide="layout-dashboard" class="icon-sm"></i>
           <span>Dashboard ({{ Auth::user()->name }})</span>
@@ -237,6 +295,28 @@ document.addEventListener('DOMContentLoaded', function() {
 
   window.setupDialogDrawer('mobileNavDrawer', 'mobileNavOpen', 'mobileNavClose');
   window.setupDialogDrawer('dashNavDrawer', 'dashDrawerOpen', 'dashDrawerClose');
+
+  var notifToggleBtn = document.getElementById('notifToggleBtn');
+  var notifMenu = document.getElementById('notifMenu');
+  if (notifToggleBtn && notifMenu) {
+    notifToggleBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var open = notifMenu.classList.toggle('is-open');
+      notifToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', function(e) {
+      if (!notifMenu.contains(e.target) && e.target !== notifToggleBtn) {
+        notifMenu.classList.remove('is-open');
+        notifToggleBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && notifMenu.classList.contains('is-open')) {
+        notifMenu.classList.remove('is-open');
+        notifToggleBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
 
   var flashToast = document.getElementById('flashToast');
   if (flashToast) {
