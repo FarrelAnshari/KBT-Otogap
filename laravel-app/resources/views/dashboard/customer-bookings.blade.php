@@ -54,6 +54,10 @@
               <span>Invoice</span>
             </a>
             @if($b->status === 'pending')
+            <button type="button" class="btn btn--outline btn--sm" onclick="openRescheduleDialog({{ $b->id }}, {{ \Illuminate\Support\Js::from($b->booking_code ?? ('#' . $b->id)) }}, {{ \Illuminate\Support\Js::from($b->booking_date->format('Y-m-d')) }}, {{ \Illuminate\Support\Js::from(substr($b->booking_time, 0, 5)) }})">
+              <i data-lucide="calendar-clock" class="icon-sm"></i>
+              <span>Ubah Jadwal</span>
+            </button>
             <form action="{{ route('customer.bookings.cancel', $b->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Yakin ingin membatalkan booking ini?')">
               @csrf @method('PUT')
               <button type="submit" class="btn btn--danger-soft btn--sm">Batalkan</button>
@@ -95,4 +99,69 @@
     @endif
   </div>
 </div>
+
+<dialog id="rescheduleDialog" class="app-dialog" aria-labelledby="rescheduleDialogTitle">
+  <div class="app-dialog__panel" style="max-width:440px;">
+    <div class="app-dialog__head">
+      <h3 id="rescheduleDialogTitle" style="margin:0;font-size:1.1rem;">Ubah Jadwal Booking <span id="rescheduleCode"></span></h3>
+      <button type="button" class="app-drawer__close" onclick="closeRescheduleDialog()" aria-label="Tutup dialog">
+        <i data-lucide="x" class="icon"></i>
+      </button>
+    </div>
+    <form id="rescheduleForm" method="POST" class="auth-form" style="padding:18px 20px;">
+      @csrf
+      @method('PUT')
+      <div class="form-group">
+        <label for="rescheduleDate">Tanggal Baru *</label>
+        <input type="date" id="rescheduleDate" name="booking_date" min="{{ date('Y-m-d') }}" required>
+      </div>
+      <div class="form-group">
+        <label for="rescheduleTime">Jam Kedatangan *</label>
+        <select id="rescheduleTime" name="booking_time" required>
+          @foreach(['08:00','09:00','10:00','11:00','13:00','14:00','15:00','16:00'] as $slot)
+            <option value="{{ $slot }}">{{ $slot }}</option>
+          @endforeach
+        </select>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
+        <button type="button" class="btn btn--outline btn--sm" onclick="closeRescheduleDialog()">Batal</button>
+        <button type="submit" class="btn btn--primary btn--sm">Simpan Jadwal Baru</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+@endsection
+
+@section('scripts')
+<script>
+function openRescheduleDialog(id, code, dateVal, timeVal) {
+  var dlg = document.getElementById('rescheduleDialog');
+  var form = document.getElementById('rescheduleForm');
+  var codeSpan = document.getElementById('rescheduleCode');
+  var dateInput = document.getElementById('rescheduleDate');
+  var timeSelect = document.getElementById('rescheduleTime');
+  if (!dlg || !form) return;
+
+  form.action = "{{ url('/customer/bookings') }}/" + id + "/reschedule";
+  if (codeSpan) codeSpan.textContent = code || '';
+  if (dateInput && dateVal) dateInput.value = dateVal;
+  if (timeSelect && timeVal) timeSelect.value = timeVal;
+
+  if (typeof dlg.showModal === 'function') {
+    dlg.showModal();
+  } else {
+    dlg.setAttribute('open', 'open');
+  }
+}
+
+function closeRescheduleDialog() {
+  var dlg = document.getElementById('rescheduleDialog');
+  if (!dlg) return;
+  if (typeof dlg.close === 'function' && dlg.open) {
+    dlg.close();
+  } else {
+    dlg.removeAttribute('open');
+  }
+}
+</script>
 @endsection

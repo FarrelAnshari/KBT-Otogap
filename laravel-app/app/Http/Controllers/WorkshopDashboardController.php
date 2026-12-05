@@ -192,6 +192,46 @@ class WorkshopDashboardController extends Controller
         }
     }
 
+    public function editService($id)
+    {
+        $workshop = auth()->user()->workshops()->firstOrFail();
+        $editingService = Service::where('id', $id)->where('workshop_id', $workshop->id)->firstOrFail();
+        $services = Service::where('workshop_id', $workshop->id)
+            ->with('serviceCategory')
+            ->get();
+        $categories = ServiceCategory::all();
+
+        return view('dashboard.workshop-services', compact('workshop', 'services', 'categories', 'editingService'));
+    }
+
+    public function updateService(Request $request, $id)
+    {
+        $workshop = auth()->user()->workshops()->firstOrFail();
+        $service = Service::where('id', $id)->where('workshop_id', $workshop->id)->firstOrFail();
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'service_category_id' => 'required|exists:service_categories,id',
+            'description' => 'nullable|string',
+            'price' => 'required|integer|min:0',
+            'vehicle_type' => 'required|in:mobil,motor,semua',
+        ]);
+
+        try {
+            $service->update([
+                'service_category_id' => $request->service_category_id,
+                'name' => $request->name,
+                'description' => $request->description,
+                'price' => $request->price,
+                'vehicle_type' => $request->vehicle_type,
+            ]);
+
+            return redirect()->route('workshop.services')->with('success', 'Layanan berhasil diperbarui.');
+        } catch (\Exception $e) {
+            return back()->withInput()->with('error', 'Gagal memperbarui layanan.');
+        }
+    }
+
     public function destroyService($id)
     {
         $workshop = auth()->user()->workshops()->firstOrFail();

@@ -70,6 +70,51 @@ class CustomerController extends Controller
         return back()->with('success', 'Booking berhasil dibatalkan.');
     }
 
+    public function rescheduleBooking(Request $request, $id)
+    {
+        $request->validate([
+            'booking_date' => 'required|date|after_or_equal:today',
+            'booking_time' => 'required|string|max:10',
+        ]);
+
+        $booking = Booking::where('id', $id)
+            ->where('user_id', auth()->id())
+            ->with('workshop')
+            ->firstOrFail();
+
+        if ($booking->status !== 'pending') {
+            return back()->with('error', 'Hanya booking berstatus Menunggu yang dapat dijadwalkan ulang.');
+        }
+
+        $slotCount = Booking::where('workshop_id', $booking->workshop_id)
+            ->whereDate('booking_date', $request->booking_date)
+            ->where('booking_time', $request->booking_time)
+            ->where('status', '!=', 'cancelled')
+            ->where('id', '!=', $booking->id)
+            ->count();
+
+        if ($slotCount >= 2) {
+            return back()->with('error', 'Slot jam ' . $request->booking_time . ' pada tanggal tersebut sudah penuh. Silakan pilih jam lain.');
+        }
+
+        $booking->update([
+            'booking_date' => $request->booking_date,
+            'booking_time' => $request->booking_time,
+        ]);
+
+        if ($booking->workshop?->user_id) {
+            AppNotification::notify(
+                (int) $booking->workshop->user_id,
+                'Jadwal Diubah ' . $booking->booking_code,
+                auth()->user()->name . ' mengubah jadwal ' . $booking->booking_code . ' ke ' . $booking->booking_date->format('d M Y') . ' pukul ' . $booking->booking_time . '.',
+                route('workshop.bookings'),
+                'booking'
+            );
+        }
+
+        return back()->with('success', 'Jadwal booking ' . $booking->booking_code . ' berhasil diperbarui.');
+    }
+
     public function favorites()
     {
         $favorites = Favorite::where('user_id', auth()->id())

@@ -57,6 +57,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:customer')->prefix('customer')->name('customer.')->group(function () {
         Route::get('/', [CustomerController::class, 'dashboard'])->name('dashboard');
         Route::get('/bookings', [CustomerController::class, 'bookings'])->name('bookings');
+        Route::put('/bookings/{id}/reschedule', [CustomerController::class, 'rescheduleBooking'])->name('bookings.reschedule');
         Route::put('/bookings/{id}/cancel', [CustomerController::class, 'cancelBooking'])->name('bookings.cancel');
         Route::get('/favorites', [CustomerController::class, 'favorites'])->name('favorites');
         Route::post('/favorites', [CustomerController::class, 'toggleFavorite'])->name('favorites.toggle');
@@ -88,6 +89,8 @@ Route::middleware('auth')->group(function () {
         Route::put('/edit', [WorkshopDashboardController::class, 'updateWorkshop'])->name('update');
         Route::get('/services', [WorkshopDashboardController::class, 'services'])->name('services');
         Route::post('/services', [WorkshopDashboardController::class, 'storeService'])->name('services.store');
+        Route::get('/services/{id}/edit', [WorkshopDashboardController::class, 'editService'])->name('services.edit');
+        Route::put('/services/{id}', [WorkshopDashboardController::class, 'updateService'])->name('services.update');
         Route::delete('/services/{id}', [WorkshopDashboardController::class, 'destroyService'])->name('services.destroy');
         Route::get('/bookings', [WorkshopDashboardController::class, 'bookings'])->name('bookings');
         Route::put('/bookings/{id}/status', [WorkshopDashboardController::class, 'updateBookingStatus'])->name('bookings.status');
