@@ -199,9 +199,10 @@
     <div class="footer__col">
       <h4>Info Promo</h4>
       <p style="font-size:0.86rem;">Dapatkan kabar bengkel mitra baru dan promo servis berkala.</p>
-      <form class="newsletter" onsubmit="event.preventDefault(); window.showOtogapToast('Terima kasih! Email Anda tercatat untuk info promo.', 'success'); this.reset();">
+      <form action="{{ route('newsletter.subscribe') }}" method="POST" class="newsletter" onsubmit="event.preventDefault(); var form = this; fetch(form.action, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content }, body: new FormData(form) }).then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); }).then(function(res) { if (res.ok) { window.showOtogapToast(res.data.message || 'Berhasil berlangganan info promo.', 'success'); form.reset(); } else { window.showOtogapToast((res.data && res.data.message) || 'Periksa kembali email Anda.', 'error'); } }).catch(function() { form.submit(); });">
+        @csrf
         <label for="newsletterEmail" class="sr-only">Alamat email</label>
-        <input id="newsletterEmail" type="email" placeholder="Alamat email" required>
+        <input id="newsletterEmail" name="email" type="email" placeholder="Alamat email" required>
         <button type="submit" aria-label="Kirim email">
           <i data-lucide="send" class="icon-sm"></i>
         </button>
@@ -212,8 +213,8 @@
   <div class="container footer__bottom">
     <span>&copy; {{ date('Y') }} OtoGap. Seluruh hak cipta dilindungi.</span>
     <span style="display:flex;gap:16px;">
-      <a href="{{ route('tentang') }}">Kebijakan Privasi</a>
-      <a href="{{ route('tentang') }}">Syarat &amp; Ketentuan</a>
+      <a href="{{ route('legal.privacy') }}">Kebijakan Privasi</a>
+      <a href="{{ route('legal.terms') }}">Syarat &amp; Ketentuan</a>
     </span>
   </div>
 </footer>

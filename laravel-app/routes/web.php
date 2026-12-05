@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
@@ -24,6 +25,9 @@ Route::get('/layanan', function () {
 Route::get('/tentang', function () {
     return view('tentang');
 })->name('tentang');
+Route::view('/privasi', 'legal.privacy')->name('legal.privacy');
+Route::view('/syarat-ketentuan', 'legal.terms')->name('legal.terms');
+Route::post('/newsletter', [NewsletterController::class, 'store'])->name('newsletter.subscribe');
 
 // Auth Routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
