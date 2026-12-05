@@ -208,6 +208,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/cities', [AdminController::class, 'cities'])->name('cities');
         Route::post('/cities', [AdminController::class, 'storeCity'])->name('cities.store');
         Route::delete('/cities/{id}', [AdminController::class, 'destroyCity'])->name('cities.destroy');
+        Route::post('/districts', [AdminController::class, 'storeDistrict'])->name('districts.store');
+        Route::delete('/districts/{id}', [AdminController::class, 'destroyDistrict'])->name('districts.destroy');
         Route::get('/promos', [AdminController::class, 'promos'])->name('promos');
         Route::post('/promos', [AdminController::class, 'storePromo'])->name('promos.store');
         Route::put('/promos/{id}/toggle', [AdminController::class, 'togglePromo'])->name('promos.toggle');

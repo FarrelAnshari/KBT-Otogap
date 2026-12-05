@@ -6,6 +6,7 @@ use App\Models\Activity;
 use App\Models\Booking;
 use App\Models\City;
 use App\Models\ContactMessage;
+use App\Models\District;
 use App\Models\Favorite;
 use App\Models\NewsletterSubscriber;
 use App\Models\Promo;
@@ -175,7 +176,10 @@ class AdminController extends Controller
 
     public function cities()
     {
-        $cities = City::withCount('workshops')->orderBy('name')->get();
+        $cities = City::with(['districts' => fn ($q) => $q->orderBy('name')])
+            ->withCount('workshops')
+            ->orderBy('name')
+            ->get();
         return view('dashboard.admin-cities', compact('cities'));
     }
 
@@ -190,6 +194,27 @@ class AdminController extends Controller
     {
         City::findOrFail($id)->delete();
         return redirect()->route('admin.cities')->with('success', 'Kota berhasil dihapus.');
+    }
+
+    public function storeDistrict(Request $request)
+    {
+        $request->validate([
+            'city_id' => 'required|exists:cities,id',
+            'name' => 'required|string|max:120',
+        ]);
+
+        District::create([
+            'city_id' => (int) $request->city_id,
+            'name' => trim($request->name),
+        ]);
+
+        return redirect()->route('admin.cities')->with('success', 'Kecamatan berhasil ditambahkan.');
+    }
+
+    public function destroyDistrict($id)
+    {
+        District::findOrFail($id)->delete();
+        return redirect()->route('admin.cities')->with('success', 'Kecamatan berhasil dihapus.');
     }
 
     public function bookings(Request $request)
