@@ -32,6 +32,7 @@
       <a href="{{ route('home') }}" class="navlink {{ request()->routeIs('home') ? 'is-active' : '' }}">Beranda</a>
       <a href="{{ route('workshops.index') }}" class="navlink {{ request()->routeIs('workshops.*') ? 'is-active' : '' }}">Cari Bengkel</a>
       <a href="{{ route('layanan') }}" class="navlink {{ request()->routeIs('layanan') ? 'is-active' : '' }}">Layanan</a>
+      <a href="{{ route('promos.index') }}" class="navlink {{ request()->routeIs('promos.index') ? 'is-active' : '' }}">Promo</a>
       <a href="{{ route('tentang') }}" class="navlink {{ request()->routeIs('tentang') ? 'is-active' : '' }}">Tentang Kami</a>
     </nav>
 
@@ -134,6 +135,9 @@
       </a>
       <a href="{{ route('layanan') }}" class="app-drawer__link {{ request()->routeIs('layanan') ? 'is-active' : '' }}">
         <i data-lucide="wrench" class="icon"></i> Layanan
+      </a>
+      <a href="{{ route('promos.index') }}" class="app-drawer__link {{ request()->routeIs('promos.index') ? 'is-active' : '' }}">
+        <i data-lucide="tag" class="icon"></i> Promo
       </a>
       <a href="{{ route('tentang') }}" class="app-drawer__link {{ request()->routeIs('tentang') ? 'is-active' : '' }}">
         <i data-lucide="info" class="icon"></i> Tentang Kami

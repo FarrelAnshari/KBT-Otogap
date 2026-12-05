@@ -23,6 +23,60 @@ Route::get('/layanan', function () {
     $categories = \App\Models\ServiceCategory::withCount('services')->get();
     return view('layanan', compact('categories'));
 })->name('layanan');
+Route::get('/promo', function () {
+    $promos = collect();
+    try {
+        if (\Illuminate\Support\Facades\Schema::hasTable('promos')) {
+            $promos = \App\Models\Promo::where('is_active', true)
+                ->where(function ($q) {
+                    $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+                })
+                ->orderByDesc('created_at')
+                ->get()
+                ->filter(fn ($p) => $p->isUsableNow())
+                ->values();
+        }
+    } catch (\Throwable $e) {
+        $promos = collect();
+    }
+
+    if ($promos->isEmpty()) {
+        $promos = collect([
+            new \App\Models\Promo([
+                'code' => 'HEMAT20',
+                'title' => 'Diskon 20% Servis Berkala (maks. Rp100.000)',
+                'discount_type' => 'percent',
+                'discount_value' => 20,
+                'max_discount' => 100000,
+                'min_subtotal' => 0,
+                'first_booking_only' => false,
+                'is_active' => true,
+            ]),
+            new \App\Models\Promo([
+                'code' => 'SERVIS10',
+                'title' => 'Diskon 10% Semua Layanan (maks. Rp50.000)',
+                'discount_type' => 'percent',
+                'discount_value' => 10,
+                'max_discount' => 50000,
+                'min_subtotal' => 0,
+                'first_booking_only' => false,
+                'is_active' => true,
+            ]),
+            new \App\Models\Promo([
+                'code' => 'OTOGAP50',
+                'title' => 'Potongan Rp50.000 Pengguna Baru (min. Rp100.000)',
+                'discount_type' => 'fixed',
+                'discount_value' => 50000,
+                'max_discount' => null,
+                'min_subtotal' => 100000,
+                'first_booking_only' => true,
+                'is_active' => true,
+            ]),
+        ]);
+    }
+
+    return view('promos', compact('promos'));
+})->name('promos.index');
 Route::get('/tentang', function () {
     return view('tentang');
 })->name('tentang');

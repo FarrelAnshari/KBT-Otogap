@@ -14,6 +14,7 @@ class SitemapController extends Controller
             ['loc' => route('workshops.index'), 'priority' => '0.9', 'changefreq' => 'daily'],
             ['loc' => route('workshops.compare'), 'priority' => '0.6', 'changefreq' => 'weekly'],
             ['loc' => route('layanan'), 'priority' => '0.8', 'changefreq' => 'weekly'],
+            ['loc' => route('promos.index'), 'priority' => '0.8', 'changefreq' => 'daily'],
             ['loc' => route('tentang'), 'priority' => '0.7', 'changefreq' => 'monthly'],
             ['loc' => route('legal.privacy'), 'priority' => '0.4', 'changefreq' => 'yearly'],
             ['loc' => route('legal.terms'), 'priority' => '0.4', 'changefreq' => 'yearly'],
