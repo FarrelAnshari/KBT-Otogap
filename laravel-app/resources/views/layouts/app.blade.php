@@ -16,8 +16,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('style.css?v=7') }}">
+  <link rel="stylesheet" href="{{ asset('style.css?v=8') }}">
   <link rel="stylesheet" href="{{ asset('css/dashboard.css?v=2') }}">
+  <script>
+    (function() {
+      try {
+        var saved = localStorage.getItem('otogap_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
   @yield('head')
 </head>
 <body class="@yield('body_class')">
@@ -37,6 +46,9 @@
     </nav>
 
     <div class="navbar__actions">
+      <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Ganti tema tampilan" title="Ganti tema Light / Dark">
+        <i data-lucide="moon" class="icon-sm" id="themeToggleIcon"></i>
+      </button>
       @auth
         @php
           $navNotifications = collect();
@@ -350,6 +362,24 @@ document.addEventListener('DOMContentLoaded', function() {
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register("{{ asset('sw.js') }}").catch(function() {});
+  }
+
+  var themeBtn = document.getElementById('themeToggleBtn');
+  function syncThemeIcon() {
+    if (!themeBtn) return;
+    var isDark = document.documentElement.dataset.theme === 'dark';
+    themeBtn.innerHTML = '<i data-lucide="' + (isDark ? 'sun' : 'moon') + '" class="icon-sm"></i>';
+    themeBtn.setAttribute('aria-label', isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap');
+    if (window.lucide) lucide.createIcons();
+  }
+  syncThemeIcon();
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function() {
+      var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('otogap_theme', next); } catch (e) {}
+      syncThemeIcon();
+    });
   }
 });
 </script>

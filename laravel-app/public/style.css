@@ -2942,3 +2942,88 @@ dialog.app-dialog::backdrop {
   padding: 16px 20px;
   border-bottom: 1px solid var(--border);
 }
+
+/* ============================================================
+   Theme Toggle & Charcoal Dark Mode Overrides
+   ============================================================ */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border-crisp);
+  background: var(--surface-card);
+  color: var(--ink-primary);
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+}
+.theme-toggle-btn:hover {
+  border-color: var(--ink-primary);
+  background: var(--surface-hover);
+}
+
+:root[data-theme="dark"] {
+  --surface-page: #121418;
+  --surface-card: #1A1D24;
+  --surface-elevated: #1A1D24;
+  --surface-subtle: #232732;
+  --surface-muted: #232732;
+  --surface-hover: #282D3A;
+
+  --ink-primary: #F3F4F6;
+  --text: #F3F4F6;
+  --ink-secondary: #B4BAC6;
+  --text-secondary: #B4BAC6;
+  --ink-muted: #8B93A3;
+  --text-muted: #8B93A3;
+
+  --border-crisp: #2D3240;
+  --border: #2D3240;
+  --border-subtle: #252935;
+  --border-strong: #3C4355;
+
+  --accent-soft: rgba(217, 78, 31, 0.16);
+  --accent-border: rgba(217, 78, 31, 0.35);
+  --success-bg: rgba(21, 128, 61, 0.18);
+  --warning-bg: rgba(180, 83, 9, 0.18);
+  --danger-bg: rgba(185, 28, 28, 0.18);
+  --info-bg: rgba(30, 64, 175, 0.22);
+}
+
+[data-theme="dark"] body {
+  background: var(--surface-page);
+  color: var(--ink-primary);
+}
+[data-theme="dark"] .navbar {
+  background: rgba(18, 20, 24, 0.92);
+  border-bottom-color: var(--border-crisp);
+}
+[data-theme="dark"] .navbar .brand img,
+[data-theme="dark"] .app-drawer__head .brand img {
+  filter: brightness(0) invert(1);
+}
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background: #14171D;
+  color: var(--ink-primary);
+  border-color: var(--border-crisp);
+}
+[data-theme="dark"] .btn--outline {
+  background: var(--surface-card);
+  color: var(--ink-primary);
+  border-color: var(--border-crisp);
+}
+[data-theme="dark"] .btn--outline:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+[data-theme="dark"] .table-wrapper th {
+  background: #20242E;
+  color: var(--ink-secondary);
+}
+[data-theme="dark"] .main-content {
+  background: var(--surface-page);
+}
