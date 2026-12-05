@@ -1,0 +1,44 @@
+name: OtoGap CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-unit-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: laravel-app
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, ctype, json, pdo, pdo_mysql, fileinfo
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare environment file
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Lint PHP files
+        run: find app routes database tests -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Compile Blade templates
+        run: |
+          php artisan view:cache
+          php artisan view:clear
+
+      - name: Run Unit test suite
+        run: php artisan test --testsuite=Unit
