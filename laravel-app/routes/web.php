@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminAuditLogController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
@@ -244,5 +245,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/messages', [AdminController::class, 'messages'])->name('messages');
         Route::put('/messages/{id}/resolve', [AdminController::class, 'resolveMessage'])->name('messages.resolve');
         Route::get('/subscribers/export', [AdminController::class, 'exportSubscribers'])->name('subscribers.export');
+        Route::get('/audit-logs', [AdminAuditLogController::class, 'index'])->name('auditLogs');
+        Route::get('/audit-logs/export', [AdminAuditLogController::class, 'export'])->name('auditLogs.export');
     });
 });
