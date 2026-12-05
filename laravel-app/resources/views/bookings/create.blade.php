@@ -51,11 +51,11 @@ $paymentIcon = function ($name) {
           <div class="form-group">
             @if($vehicles->count())
             <label for="vehicleSelect">Kendaraan dari Garasi Anda *</label>
-            <select name="vehicle_id" id="vehicleSelect" required onchange="updateBookingSummary()">
+            <select name="vehicle_id" id="vehicleSelect" required onchange="onVehicleChanged()">
               <option value="">-- Pilih Kendaraan --</option>
               @foreach($vehicles as $v)
-              <option value="{{ $v->id }}" {{ (string) old('vehicle_id', request('vehicle_id')) === (string) $v->id ? 'selected' : '' }}>
-                {{ $v->brand }} {{ $v->type }} ({{ $v->year }}) — {{ $v->license_plate }}
+              <option value="{{ $v->id }}" data-vehicle-category="{{ $v->vehicle_category ?? 'mobil' }}" {{ (string) old('vehicle_id', request('vehicle_id')) === (string) $v->id ? 'selected' : '' }}>
+                [{{ $v->category_label }}] {{ $v->brand }} {{ $v->type }} ({{ $v->year }}) — {{ $v->license_plate }}
               </option>
               @endforeach
             </select>
@@ -102,9 +102,13 @@ $paymentIcon = function ($name) {
           </div>
 
           @if($workshop->services->count())
+          <div id="serviceFilterNotice" style="display:none;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;margin-bottom:10px;border-radius:8px;background:var(--surface-page);border:1px solid var(--border-crisp);font-size:0.82rem;">
+            <span id="serviceFilterText" style="color:var(--ink-secondary);"></span>
+            <button type="button" id="toggleAllServicesBtn" class="btn btn--outline btn--sm" onclick="toggleShowAllServices()">Tampilkan semua</button>
+          </div>
           <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;" id="servicesList">
             @foreach($workshop->services as $service)
-            <label class="service-option">
+            <label class="service-option" data-vehicle-type="{{ strtolower($service->vehicle_type ?? 'semua') }}">
               <input type="checkbox" name="services[]" value="{{ $service->id }}" class="service-checkbox" data-name="{{ $service->name }}" data-price="{{ $service->price }}" {{ in_array($service->id, old('services', [])) ? 'checked' : '' }} onchange="onServicesChanged()">
               <span style="flex:1;min-width:0;">
                 <strong style="display:block;font-size:0.94rem;">{{ $service->name }}</strong>
@@ -193,18 +197,32 @@ $paymentIcon = function ($name) {
 
           <div class="form-grid-2">
             <div class="form-group">
+              <label for="vCat">Jenis Kendaraan *</label>
+              <select id="vCat" name="vehicle_category" required>
+                <option value="mobil">Mobil</option>
+                <option value="motor">Motor</option>
+              </select>
+            </div>
+            <div class="form-group">
               <label for="vYear">Tahun *</label>
               <input id="vYear" type="number" name="year" min="1990" max="{{ date('Y') + 1 }}" value="{{ date('Y') }}" required>
             </div>
+          </div>
+
+          <div class="form-grid-2">
             <div class="form-group">
               <label for="vPlate">Nomor Polisi *</label>
               <input id="vPlate" type="text" name="license_plate" placeholder="B 1234 ABC" required>
             </div>
+            <div class="form-group">
+              <label for="vColor">Warna (Opsional)</label>
+              <input id="vColor" type="text" name="color" placeholder="Putih, Hitam, Silver...">
+            </div>
           </div>
 
           <div class="form-group">
-            <label for="vColor">Warna (Opsional)</label>
-            <input id="vColor" type="text" name="color" placeholder="Putih, Hitam, Silver...">
+            <label for="vTax">Jatuh Tempo Pajak STNK (Opsional)</label>
+            <input id="vTax" type="date" name="tax_due_date">
           </div>
 
           <button type="submit" class="btn btn--charcoal btn--full">Simpan Kendaraan</button>
@@ -275,6 +293,65 @@ $paymentIcon = function ($name) {
 <script>
 var currentSubtotal = 0;
 var appliedDiscount = 0;
+var showAllServicesOverride = false;
+
+function filterServicesByVehicle() {
+  var vehicleSelect = document.getElementById('vehicleSelect');
+  var options = document.querySelectorAll('#servicesList .service-option');
+  var notice = document.getElementById('serviceFilterNotice');
+  var textEl = document.getElementById('serviceFilterText');
+  var toggleBtn = document.getElementById('toggleAllServicesBtn');
+  if (!vehicleSelect || !options.length) return;
+
+  var selected = vehicleSelect.options[vehicleSelect.selectedIndex];
+  var category = selected && selected.value ? (selected.getAttribute('data-vehicle-category') || 'mobil').toLowerCase() : '';
+
+  if (!category) {
+    options.forEach(function(row) { row.style.display = ''; });
+    if (notice) notice.style.display = 'none';
+    return;
+  }
+
+  var hiddenCount = 0;
+  options.forEach(function(row) {
+    var svcType = (row.getAttribute('data-vehicle-type') || 'semua').toLowerCase();
+    var compatible = svcType === 'semua' || svcType === '' || svcType === category;
+    if (!compatible) hiddenCount++;
+
+    if (!showAllServicesOverride && !compatible) {
+      row.style.display = 'none';
+      var cb = row.querySelector('.service-checkbox');
+      if (cb && cb.checked) cb.checked = false;
+    } else {
+      row.style.display = '';
+    }
+  });
+
+  if (notice && textEl && toggleBtn) {
+    if (hiddenCount > 0) {
+      var labelCat = category === 'motor' ? 'Motor' : 'Mobil';
+      notice.style.display = 'flex';
+      textEl.textContent = showAllServicesOverride
+        ? 'Menampilkan seluruh layanan (termasuk yang bukan ' + labelCat + ').'
+        : 'Menampilkan layanan cocok untuk ' + labelCat + ' (' + hiddenCount + ' layanan lain disembunyikan).';
+      toggleBtn.textContent = showAllServicesOverride ? 'Filter sesuai kendaraan' : 'Tampilkan semua';
+    } else {
+      notice.style.display = 'none';
+    }
+  }
+}
+
+function toggleShowAllServices() {
+  showAllServicesOverride = !showAllServicesOverride;
+  filterServicesByVehicle();
+  onServicesChanged();
+}
+
+function onVehicleChanged() {
+  showAllServicesOverride = false;
+  filterServicesByVehicle();
+  onServicesChanged();
+}
 
 function toggleAddVehicle(show) {
   var section = document.getElementById('addVehicleSection');
@@ -462,6 +539,7 @@ function validateBookingSubmit() {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
+  filterServicesByVehicle();
   updateBookingSummary();
   loadAvailableSlots();
 });

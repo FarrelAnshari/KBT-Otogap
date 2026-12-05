@@ -189,14 +189,18 @@ class CustomerController extends Controller
         $request->validate([
             'brand' => 'required|string|max:255',
             'type' => 'required|string|max:255',
+            'vehicle_category' => 'nullable|in:mobil,motor',
             'year' => 'required|integer|min:1990|max:' . (date('Y') + 1),
             'license_plate' => 'required|string|max:20',
             'color' => 'nullable|string|max:50',
+            'tax_due_date' => 'nullable|date',
         ], [
             'brand.required' => 'Merk kendaraan wajib diisi.',
             'type.required' => 'Model kendaraan wajib diisi.',
+            'vehicle_category.in' => 'Jenis kendaraan harus Mobil atau Motor.',
             'year.required' => 'Tahun kendaraan wajib diisi.',
             'license_plate.required' => 'Nomor polisi wajib diisi.',
+            'tax_due_date.date' => 'Tanggal jatuh tempo pajak STNK tidak valid.',
         ]);
 
         try {
@@ -205,9 +209,11 @@ class CustomerController extends Controller
                 'name' => $request->brand . ' ' . $request->type,
                 'brand' => $request->brand,
                 'type' => $request->type,
+                'vehicle_category' => $request->input('vehicle_category', 'mobil'),
                 'year' => $request->year,
                 'license_plate' => $request->license_plate,
                 'color' => $request->color,
+                'tax_due_date' => $request->filled('tax_due_date') ? $request->input('tax_due_date') : null,
             ]);
 
             // Redirect back to booking page if coming from there
@@ -236,9 +242,11 @@ class CustomerController extends Controller
         $request->validate([
             'brand' => 'required|string|max:255',
             'type' => 'required|string|max:255',
+            'vehicle_category' => 'nullable|in:mobil,motor',
             'year' => 'required|integer|min:1990|max:' . (date('Y') + 1),
             'license_plate' => 'required|string|max:20',
             'color' => 'nullable|string|max:50',
+            'tax_due_date' => 'nullable|date',
         ]);
 
         try {
@@ -246,9 +254,11 @@ class CustomerController extends Controller
                 'name' => $request->brand . ' ' . $request->type,
                 'brand' => $request->brand,
                 'type' => $request->type,
+                'vehicle_category' => $request->input('vehicle_category', $vehicle->vehicle_category ?? 'mobil'),
                 'year' => $request->year,
                 'license_plate' => $request->license_plate,
                 'color' => $request->color,
+                'tax_due_date' => $request->filled('tax_due_date') ? $request->input('tax_due_date') : null,
             ]);
 
             return redirect()->route('customer.vehicles')->with('success', 'Kendaraan berhasil diperbarui.');
