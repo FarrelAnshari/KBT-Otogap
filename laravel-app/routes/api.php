@@ -24,8 +24,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [ApiAuthController::class, 'user']);
     
     // Bookings
-    Route::post('/bookings', [ApiBookingController::class, 'store']);
-    Route::get('/bookings', [ApiBookingController::class, 'index']);
+    Route::middleware('role:customer')->post('/bookings', [ApiBookingController::class, 'store']);
+    Route::middleware('role:customer')->get('/bookings', [ApiBookingController::class, 'index']);
 
     // Activity (Admin only)
     Route::middleware('role:admin')->get('/activities', [ApiActivityController::class, 'index']);

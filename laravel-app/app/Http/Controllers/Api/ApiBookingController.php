@@ -69,7 +69,7 @@ class ApiBookingController extends Controller
             ->where('status', '!=', 'cancelled')
             ->count();
 
-        if ($slotCount >= 2) {
+        if ($slotCount >= $workshop->slotCapacity()) {
             return response()->json([
                 'message' => 'Slot jam tersebut sudah penuh. Silakan pilih jam lain.',
             ], 422);
