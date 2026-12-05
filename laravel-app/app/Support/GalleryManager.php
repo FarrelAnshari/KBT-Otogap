@@ -31,7 +31,7 @@ class GalleryManager
     /**
      * Append newly uploaded gallery paths up to the maximum limit.
      *
-     * @param array<int, string> $added
+     * @param  array<int, string>  $added
      * @return array<int, string>
      */
     public static function merge(?array $existing, array $added, int $limit = self::MAX_PHOTOS): array

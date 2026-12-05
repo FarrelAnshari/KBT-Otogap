@@ -42,8 +42,9 @@ class CalendarIcs
 
     private static function escape(string $text): string
     {
-        $normalized = str_replace(["\r\n", "\r", "\n"], "\\n", $text);
+        $normalized = str_replace(["\r\n", "\r", "\n"], '\\n', $text);
         $normalized = str_replace(['\\', ',', ';'], ['\\\\', '\\,', '\\;'], $normalized);
+
         // Restore literal \n escape sequence after backslash escaping
         return str_replace('\\\\n', '\\n', $normalized);
     }

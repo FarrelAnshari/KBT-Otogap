@@ -89,6 +89,7 @@ class PromoCode
 
         if ($code === 'HEMAT20') {
             $discount = min(100000, (int) round($subtotal * 0.20));
+
             return [
                 'valid' => true,
                 'code' => 'HEMAT20',
@@ -99,6 +100,7 @@ class PromoCode
 
         if ($code === 'SERVIS10') {
             $discount = min(50000, (int) round($subtotal * 0.10));
+
             return [
                 'valid' => true,
                 'code' => 'SERVIS10',
