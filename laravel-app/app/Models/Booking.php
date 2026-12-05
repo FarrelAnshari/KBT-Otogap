@@ -65,6 +65,11 @@ class Booking extends Model
         return $this->hasOne(Review::class);
     }
 
+    public function serviceHistory()
+    {
+        return $this->hasOne(ServiceHistory::class);
+    }
+
     public function getStatusLabelAttribute(): string
     {
         return match($this->status) {

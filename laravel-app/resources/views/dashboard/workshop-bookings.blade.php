@@ -88,6 +88,41 @@
                 @endif
 
                 <a href="{{ route('bookings.invoice', $b->id) }}" class="btn btn--outline btn--sm">Invoice</a>
+
+                @if(in_array($b->status, ['on_process', 'completed']))
+                  @php
+                    $hist = $b->serviceHistory;
+                    $curReport = $hist?->inspection_report ?? [];
+                  @endphp
+                  <details style="width:100%;margin-top:4px;">
+                    <summary class="btn btn--outline btn--sm" style="list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+                      <i data-lucide="clipboard-check" class="icon-sm"></i>
+                      <span>{{ $hist?->inspection_report ? 'Edit Inspeksi' : 'Isi Inspeksi' }}</span>
+                    </summary>
+                    <form action="{{ route('workshop.bookings.inspection', $b->id) }}" method="POST" class="auth-form" style="margin-top:8px;padding:12px;border:1px solid var(--border-crisp);border-radius:var(--radius-sm);background:var(--surface-page);min-width:260px;">
+                      @csrf @method('PUT')
+                      <div class="form-group" style="margin-bottom:8px;">
+                        <label style="font-size:0.78rem;">Odometer (km)</label>
+                        <input type="number" name="odometer_km" min="0" value="{{ $hist?->odometer_km }}" placeholder="Contoh: 24500">
+                      </div>
+                      @foreach(\App\Support\InspectionReport::labels() as $key => $label)
+                        <div class="form-group" style="margin-bottom:6px;">
+                          <label style="font-size:0.76rem;">{{ $label }}</label>
+                          <select name="inspection[{{ $key }}]" style="padding:6px 8px;font-size:0.8rem;">
+                            @foreach(\App\Support\InspectionReport::STATUSES as $stKey => $stLabel)
+                              <option value="{{ $stKey }}" {{ ($curReport[$key] ?? 'baik') === $stKey ? 'selected' : '' }}>{{ $stLabel }}</option>
+                            @endforeach
+                          </select>
+                        </div>
+                      @endforeach
+                      <div class="form-group" style="margin-bottom:8px;">
+                        <label style="font-size:0.78rem;">Catatan Mekanik</label>
+                        <textarea name="mechanic_notes" rows="2" placeholder="Saran penggantian komponen berikutnya...">{{ $hist?->mechanic_notes }}</textarea>
+                      </div>
+                      <button type="submit" class="btn btn--primary btn--sm btn--full">Simpan Inspeksi</button>
+                    </form>
+                  </details>
+                @endif
               </div>
             </td>
           </tr>

@@ -13,6 +13,7 @@ use App\Models\ServiceHistory;
 use App\Models\Transaction;
 use App\Models\Workshop;
 use App\Support\CsvSanitizer;
+use App\Support\InspectionReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -312,7 +313,7 @@ class WorkshopDashboardController extends Controller
     {
         $workshop = auth()->user()->workshops()->firstOrFail();
         $query = Booking::where('workshop_id', $workshop->id)
-            ->with('user', 'vehicle', 'bookingDetails.service', 'transaction.paymentMethod');
+            ->with('user', 'vehicle', 'bookingDetails.service', 'transaction.paymentMethod', 'serviceHistory');
 
         if ($search = trim((string) $request->input('q'))) {
             $query->where(function ($q) use ($search) {
@@ -502,5 +503,54 @@ class WorkshopDashboardController extends Controller
         );
 
         return back()->with('success', 'Balasan ulasan berhasil disimpan.');
+    }
+
+    public function saveInspection(Request $request, $id)
+    {
+        $workshop = auth()->user()->workshops()->firstOrFail();
+        $booking = Booking::where('id', $id)
+            ->where('workshop_id', $workshop->id)
+            ->with('bookingDetails.service')
+            ->firstOrFail();
+
+        if (!in_array($booking->status, ['on_process', 'completed'], true)) {
+            return back()->with('error', 'Inspeksi hanya dapat diisi saat kendaraan sedang dikerjakan atau selesai.');
+        }
+
+        $validated = $request->validate([
+            'odometer_km' => 'nullable|integer|min:0|max:2000000',
+            'inspection' => 'nullable|array',
+            'mechanic_notes' => 'nullable|string|max:1000',
+        ]);
+
+        $report = InspectionReport::normalize($validated['inspection'] ?? []);
+        $serviceName = $booking->bookingDetails->pluck('service.name')->filter()->implode(', ') ?: 'Servis Berkala';
+
+        ServiceHistory::updateOrCreate(
+            ['booking_id' => $booking->id],
+            [
+                'user_id' => $booking->user_id,
+                'workshop_id' => $booking->workshop_id,
+                'vehicle_id' => $booking->vehicle_id,
+                'service_name' => $serviceName,
+                'description' => $booking->notes,
+                'cost' => $booking->total_price,
+                'odometer_km' => $validated['odometer_km'] !== null ? (int) $validated['odometer_km'] : null,
+                'inspection_report' => $report,
+                'mechanic_notes' => $validated['mechanic_notes'] ?? null,
+                'service_date' => $booking->booking_date,
+                'next_service_date' => $booking->booking_date->copy()->addMonths(3),
+            ]
+        );
+
+        AppNotification::notify(
+            (int) $booking->user_id,
+            'Laporan Inspeksi Servis ' . $booking->booking_code,
+            $workshop->name . ' telah mencatat hasil pemeriksaan 5 titik dan odometer kendaraan Anda.',
+            route('customer.service-history'),
+            'status'
+        );
+
+        return back()->with('success', 'Laporan inspeksi dan odometer berhasil disimpan ke Buku Servis pelanggan.');
     }
 }

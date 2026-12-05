@@ -204,6 +204,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/bookings/export', [WorkshopDashboardController::class, 'exportBookings'])->name('bookings.export');
         Route::put('/bookings/{id}/status', [WorkshopDashboardController::class, 'updateBookingStatus'])->name('bookings.status');
         Route::put('/bookings/{id}/payment', [WorkshopDashboardController::class, 'markPaid'])->name('bookings.payment');
+        Route::put('/bookings/{id}/inspection', [WorkshopDashboardController::class, 'saveInspection'])->name('bookings.inspection');
         Route::get('/reviews', [WorkshopDashboardController::class, 'reviews'])->name('reviews');
         Route::post('/reviews/{id}/reply', [WorkshopDashboardController::class, 'replyReview'])->name('reviews.reply');
     });

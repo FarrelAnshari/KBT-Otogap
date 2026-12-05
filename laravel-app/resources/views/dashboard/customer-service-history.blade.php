@@ -77,6 +77,33 @@
             @if($item->description)
             <p style="font-size:0.85rem;color:var(--ink-muted);margin-top:6px;">{{ $item->description }}</p>
             @endif
+            @if($item->odometer_km || !empty($item->inspection_report) || $item->mechanic_notes)
+              <div style="margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--surface-page);border:1px solid var(--border-crisp);">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+                  <strong style="font-size:0.8rem;color:var(--ink-primary);">Catatan Inspeksi Mekanik</strong>
+                  @if($item->odometer_km)
+                    <span class="badge badge--gray tabular-nums">Odometer: {{ number_format($item->odometer_km, 0, ',', '.') }} km</span>
+                  @endif
+                </div>
+                @if(!empty($item->inspection_report))
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+                    @foreach(\App\Support\InspectionReport::labels() as $key => $label)
+                      @php
+                        $st = $item->inspection_report[$key] ?? null;
+                        $badgeColor = $st === 'ganti' ? 'red' : ($st === 'pantau' ? 'yellow' : 'green');
+                        $stText = \App\Support\InspectionReport::STATUSES[$st] ?? null;
+                      @endphp
+                      @if($stText)
+                        <span class="badge badge--{{ $badgeColor }}">{{ $label }}: {{ $stText }}</span>
+                      @endif
+                    @endforeach
+                  </div>
+                @endif
+                @if($item->mechanic_notes)
+                  <p style="margin:0;font-size:0.82rem;color:var(--ink-secondary);">{{ $item->mechanic_notes }}</p>
+                @endif
+              </div>
+            @endif
           </div>
 
           <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
