@@ -53,7 +53,9 @@ $backUrl = match(auth()->user()->role) {
   <article class="invoice-sheet">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid var(--border-crisp);margin-bottom:22px;">
       <div>
-        <img src="{{ asset('logo.png') }}" alt="OtoGap" style="height:34px;width:auto;margin-bottom:10px;">
+        <div style="margin-bottom:10px;">
+          @include('components.brand-logo', ['size' => 'md'])
+        </div>
         <div style="font-size:0.84rem;color:var(--ink-secondary);">Bukti Pemesanan &amp; Tagihan Digital</div>
       </div>
       <div style="text-align:right;">

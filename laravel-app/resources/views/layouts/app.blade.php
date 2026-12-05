@@ -10,7 +10,8 @@
   <meta property="og:site_name" content="OtoGap">
   <meta property="og:title" content="@yield('title', 'OtoGap') — OtoGap">
   <meta property="og:description" content="@yield('meta_description', 'Temukan bengkel terverifikasi terdekat di peta interaktif, bandingkan estimasi tarif, dan booking servis tanpa antre.')">
-  <meta property="og:image" content="{{ asset('logo.png') }}">
+  <meta property="og:image" content="{{ asset('logo.svg') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
   <link rel="manifest" href="{{ asset('manifest.json') }}">
   <title>@yield('title', 'OtoGap') — OtoGap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,7 +35,7 @@
 <header class="navbar" id="siteNavbar">
   <div class="container navbar__inner">
     <a href="{{ route('home') }}" class="brand" aria-label="OtoGap Beranda">
-      <img src="{{ asset('logo.png') }}" alt="OtoGap">
+      @include('components.brand-logo', ['size' => 'md'])
     </a>
 
     <nav class="navlinks" aria-label="Navigasi utama">
@@ -130,8 +131,8 @@
 <dialog class="app-drawer" id="mobileNavDrawer" aria-label="Menu navigasi">
   <div class="app-drawer__panel">
     <div class="app-drawer__head">
-      <a href="{{ route('home') }}" class="brand">
-        <img src="{{ asset('logo.png') }}" alt="OtoGap" style="height:30px;">
+      <a href="{{ route('home') }}" class="brand" aria-label="OtoGap Beranda">
+        @include('components.brand-logo', ['size' => 'sm'])
       </a>
       <button type="button" class="app-drawer__close" id="mobileNavClose" aria-label="Tutup menu" autofocus>
         <i data-lucide="x" class="icon"></i>
@@ -188,7 +189,7 @@
 <footer class="footer">
   <div class="container footer__grid">
     <div class="footer__brand">
-      <img src="{{ asset('logo-white.png') }}" alt="OtoGap" style="height:36px;width:auto;">
+      @include('components.brand-logo', ['size' => 'md', 'light' => true])
       <p>Platform pencarian, estimasi harga transparan, dan booking bengkel otomotif terverifikasi di Indonesia.</p>
       <div class="footer__social">
         <a href="#" aria-label="Instagram"><i data-lucide="instagram" class="icon-sm"></i></a>

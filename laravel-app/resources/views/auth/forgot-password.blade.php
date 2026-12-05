@@ -6,7 +6,7 @@
   <div class="auth-card">
     <div class="auth-header">
       <a href="{{ route('home') }}" style="display:inline-flex;align-items:center;justify-content:center;">
-        <img src="{{ asset('logo.png') }}" alt="OtoGap" style="height:44px;width:auto;">
+        @include('components.brand-logo', ['size' => 'lg'])
       </a>
       <h1>Reset Password</h1>
       <p>Masukkan email akun Anda untuk menerima tautan pengaturan ulang kata sandi.</p>

@@ -6,7 +6,7 @@
   <div class="auth-card">
     <div class="auth-header">
       <a href="{{ route('home') }}" style="display:inline-flex;align-items:center;justify-content:center;">
-        <img src="{{ asset('logo.png') }}" alt="OtoGap" style="height:44px;width:auto;">
+        @include('components.brand-logo', ['size' => 'lg'])
       </a>
       <h1>Buat Password Baru</h1>
       <p>Masukkan password baru yang kuat minimal 8 karakter untuk akun OtoGap Anda.</p>

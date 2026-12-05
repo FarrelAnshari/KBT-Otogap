@@ -3007,9 +3007,52 @@ dialog.app-dialog::backdrop {
   background: rgba(18, 20, 24, 0.92);
   border-bottom-color: var(--border-crisp);
 }
-[data-theme="dark"] .navbar .brand img,
-[data-theme="dark"] .app-drawer__head .brand img {
-  filter: brightness(0) invert(1);
+
+/* ============================================================
+   Vector Brand Logo (.brand-logo)
+   ============================================================ */
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1;
+  user-select: none;
+}
+.brand-logo__mark {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: block;
+}
+.brand-logo__text {
+  font-family: var(--font-display);
+  font-size: 1.24rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink-primary);
+}
+.brand-logo__text span {
+  color: var(--accent);
+}
+.brand-logo--sm .brand-logo__mark {
+  width: 28px;
+  height: 28px;
+}
+.brand-logo--sm .brand-logo__text {
+  font-size: 1.08rem;
+}
+.brand-logo--lg .brand-logo__mark {
+  width: 42px;
+  height: 42px;
+}
+.brand-logo--lg .brand-logo__text {
+  font-size: 1.5rem;
+}
+.brand-logo--light .brand-logo__text {
+  color: #FFFFFF;
+}
+.brand-logo--light .brand-logo__text span {
+  color: #F06233;
 }
 [data-theme="dark"] .nav-user-pill,
 [data-theme="dark"] .notif-btn,

@@ -6,7 +6,7 @@
   <div class="auth-card">
     <div class="auth-header">
       <a href="{{ route('home') }}" style="display:inline-flex;align-items:center;justify-content:center;">
-        <img src="{{ asset('logo.png') }}" alt="OtoGap" style="height:44px;width:auto;">
+        @include('components.brand-logo', ['size' => 'lg'])
       </a>
       <h1>Masuk ke Akun Anda</h1>
       <p>Kelola booking servis dan pantau perawatan kendaraan Anda.</p>
