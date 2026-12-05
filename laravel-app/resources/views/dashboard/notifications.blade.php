@@ -40,20 +40,20 @@
             ];
             $iconName = $iconMap[$notif->type] ?? 'bell';
           @endphp
-          <div class="notif-row {{ $notif->read_at ? '' : 'is-unread' }}" style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 20px;border-bottom:1px solid var(--border);background:{{ $notif->read_at ? 'var(--surface-elevated)' : 'var(--accent-soft)' }};">
+          <div class="notif-row {{ $notif->read_at ? '' : 'is-unread' }}" style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 20px;border-bottom:1px solid var(--border-crisp);background:{{ $notif->read_at ? 'var(--surface-card)' : 'var(--accent-soft)' }};">
             <div style="display:flex;align-items:flex-start;gap:14px;min-width:0;">
-              <div class="stat-card__icon {{ $notif->type === 'payment' ? 'is-green' : ($notif->type === 'warning' ? 'is-amber' : 'is-blue') }}" style="flex-shrink:0;">
+              <div class="stat-card__icon {{ $notif->type === 'payment' ? 'stat-card__icon--success' : ($notif->type === 'warning' ? 'stat-card__icon--warning' : 'stat-card__icon--accent') }}" style="flex-shrink:0;">
                 <i data-lucide="{{ $iconName }}" class="icon-sm"></i>
               </div>
               <div style="min-width:0;">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <strong style="font-size:0.95rem;color:var(--text);">{{ $notif->title }}</strong>
+                  <strong style="font-size:0.95rem;color:var(--ink-primary);">{{ $notif->title }}</strong>
                   @if(!$notif->read_at)
-                    <span class="badge badge--accent">Baru</span>
+                    <span class="badge badge--orange">Baru</span>
                   @endif
                 </div>
-                <p style="margin:4px 0 6px;color:var(--text-secondary);font-size:0.88rem;line-height:1.5;">{{ $notif->message }}</p>
-                <span class="text-xs text-muted">{{ $notif->created_at->diffForHumans() }}</span>
+                <p style="margin:4px 0 6px;color:var(--ink-secondary);font-size:0.88rem;line-height:1.5;">{{ $notif->message }}</p>
+                <span style="font-size:0.78rem;color:var(--ink-muted);">{{ $notif->created_at->diffForHumans() }}</span>
               </div>
             </div>
             <div style="flex-shrink:0;">

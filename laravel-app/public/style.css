@@ -2720,15 +2720,15 @@ body.page-map-finder .floating-actions {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface-elevated);
-  color: var(--text);
+  border: 1px solid var(--border-crisp);
+  background: var(--surface-card);
+  color: var(--ink-primary);
   cursor: pointer;
   transition: border-color var(--transition), background var(--transition);
 }
 .notif-btn:hover {
-  border-color: var(--charcoal-900);
-  background: var(--surface-muted);
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
 }
 .notif-badge {
   position: absolute;
@@ -2742,22 +2742,25 @@ body.page-map-finder .floating-actions {
   color: #FFFFFF;
   font-size: 0.68rem;
   font-weight: 700;
-  line-height: 18px;
+  line-height: 14px;
   text-align: center;
   font-variant-numeric: tabular-nums;
-  border: 2px solid var(--surface-elevated);
+  border: 2px solid var(--surface-card);
+}
+.notif-badge[hidden] {
+  display: none;
 }
 .notif-menu {
   display: none;
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
-  width: 340px;
+  width: 356px;
   max-width: calc(100vw - 24px);
-  background: var(--surface-elevated);
-  border: 1px solid var(--border);
+  background: var(--surface-card);
+  border: 1px solid var(--border-crisp);
   border-radius: 14px;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-md);
   overflow: hidden;
   z-index: 1200;
 }
@@ -2769,8 +2772,9 @@ body.page-map-finder .floating-actions {
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-crisp);
   font-size: 0.9rem;
+  color: var(--ink-primary);
 }
 .notif-mark-all {
   border: 0;
@@ -2784,8 +2788,54 @@ body.page-map-finder .floating-actions {
 .notif-mark-all:hover {
   text-decoration: underline;
 }
+.notif-bot-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 16px;
+  background: var(--surface-page);
+  border-bottom: 1px solid var(--border-crisp);
+  font-size: 0.76rem;
+}
+.notif-bot-bar__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-secondary);
+  font-weight: 600;
+}
+.notif-bot-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  flex-shrink: 0;
+}
+.notif-bot-dot.is-paused {
+  background: var(--ink-muted);
+}
+.notif-bot-bar__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.notif-bot-btn {
+  border: 1px solid var(--border-crisp);
+  background: var(--surface-card);
+  color: var(--ink-primary);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.notif-bot-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .notif-menu__list {
-  max-height: 320px;
+  max-height: 310px;
   overflow-y: auto;
 }
 .notif-item {
@@ -2793,8 +2843,8 @@ body.page-map-finder .floating-actions {
   width: 100%;
   text-align: left;
   border: 0;
-  border-bottom: 1px solid var(--border-subtle);
-  background: var(--surface-elevated);
+  border-bottom: 1px solid var(--border-crisp);
+  background: var(--surface-card);
   padding: 12px 16px;
   cursor: pointer;
   transition: background var(--transition);
@@ -2803,29 +2853,29 @@ body.page-map-finder .floating-actions {
   background: var(--accent-soft);
 }
 .notif-item:hover {
-  background: var(--surface-muted);
+  background: var(--surface-hover);
 }
 .notif-item__title {
   font-size: 0.84rem;
   font-weight: 700;
-  color: var(--text);
+  color: var(--ink-primary);
   margin-bottom: 2px;
 }
 .notif-item__msg {
   font-size: 0.8rem;
-  color: var(--text-secondary);
+  color: var(--ink-secondary);
   line-height: 1.4;
 }
 .notif-item__time {
   margin-top: 4px;
   font-size: 0.72rem;
-  color: var(--text-muted);
+  color: var(--ink-muted);
 }
 .notif-empty {
   padding: 24px 16px;
   text-align: center;
   font-size: 0.85rem;
-  color: var(--text-muted);
+  color: var(--ink-muted);
 }
 .notif-menu__foot {
   display: block;
@@ -2833,9 +2883,9 @@ body.page-map-finder .floating-actions {
   padding: 11px 16px;
   font-size: 0.82rem;
   font-weight: 600;
-  color: var(--text);
-  background: var(--surface-muted);
-  border-top: 1px solid var(--border);
+  color: var(--ink-primary);
+  background: var(--surface-subtle);
+  border-top: 1px solid var(--border-crisp);
 }
 .notif-menu__foot:hover {
   color: var(--accent);

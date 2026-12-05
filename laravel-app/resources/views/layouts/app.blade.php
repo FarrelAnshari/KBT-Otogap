@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('style.css?v=10') }}">
+  <link rel="stylesheet" href="{{ asset('style.css?v=11') }}">
   <link rel="stylesheet" href="{{ asset('css/dashboard.css?v=3') }}">
   <script>
     (function() {
@@ -73,21 +73,17 @@
         <div class="notif-wrap" id="notifWrap">
           <button type="button" class="notif-btn" id="notifToggleBtn" aria-label="Notifikasi" aria-expanded="false" aria-controls="notifMenu">
             <i data-lucide="bell" class="icon-sm"></i>
-            @if($unreadNotifCount > 0)
-              <span class="notif-badge">{{ $unreadNotifCount > 9 ? '9+' : $unreadNotifCount }}</span>
-            @endif
+            <span class="notif-badge" id="notifBadge" {{ $unreadNotifCount > 0 ? '' : 'hidden' }}>{{ $unreadNotifCount > 9 ? '9+' : $unreadNotifCount }}</span>
           </button>
           <div class="notif-menu" id="notifMenu" role="region" aria-label="Daftar Notifikasi">
             <div class="notif-menu__head">
               <strong>Notifikasi</strong>
-              @if($unreadNotifCount > 0)
-                <form action="{{ route('notifications.readAll') }}" method="POST" style="margin:0;">
-                  @csrf
-                  <button type="submit" class="notif-mark-all">Tandai dibaca</button>
-                </form>
-              @endif
+              <form action="{{ route('notifications.readAll') }}" method="POST" id="notifReadAllForm" style="margin:0;{{ $unreadNotifCount > 0 ? '' : 'display:none;' }}">
+                @csrf
+                <button type="submit" class="notif-mark-all">Tandai dibaca</button>
+              </form>
             </div>
-            <div class="notif-menu__list">
+            <div class="notif-menu__list" id="notifMenuList">
               @forelse($navNotifications as $notif)
                 <form action="{{ route('notifications.read', $notif->id) }}" method="POST" style="margin:0;">
                   @csrf
