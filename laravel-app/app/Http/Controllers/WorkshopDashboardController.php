@@ -245,13 +245,26 @@ class WorkshopDashboardController extends Controller
         return redirect()->route('workshop.services')->with('success', 'Layanan berhasil dihapus.');
     }
 
-    public function bookings()
+    public function bookings(Request $request)
     {
         $workshop = auth()->user()->workshops()->firstOrFail();
-        $bookings = Booking::where('workshop_id', $workshop->id)
-            ->with('user', 'vehicle', 'bookingDetails.service', 'transaction.paymentMethod')
-            ->orderByDesc('created_at')
-            ->paginate(15);
+        $query = Booking::where('workshop_id', $workshop->id)
+            ->with('user', 'vehicle', 'bookingDetails.service', 'transaction.paymentMethod');
+
+        if ($search = trim((string) $request->input('q'))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('booking_code', 'like', "%{$search}%")
+                    ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        if ($status = $request->input('status')) {
+            if (in_array($status, ['pending', 'confirmed', 'on_process', 'completed', 'cancelled'], true)) {
+                $query->where('status', $status);
+            }
+        }
+
+        $bookings = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
 
         return view('dashboard.workshop-bookings', compact('workshop', 'bookings'));
     }

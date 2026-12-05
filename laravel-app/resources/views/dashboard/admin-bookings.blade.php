@@ -16,6 +16,22 @@
       </a>
     </div>
 
+    <form method="GET" action="{{ route('admin.bookings') }}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;">
+      <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari kode, pelanggan, atau bengkel..." class="finder-input" style="max-width:300px;height:38px;">
+      <select name="status" class="finder-select" style="height:38px;" aria-label="Filter status booking">
+        <option value="">Semua Status</option>
+        <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu</option>
+        <option value="confirmed" {{ request('status') === 'confirmed' ? 'selected' : '' }}>Dikonfirmasi</option>
+        <option value="on_process" {{ request('status') === 'on_process' ? 'selected' : '' }}>Dikerjakan</option>
+        <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Selesai</option>
+        <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Dibatalkan</option>
+      </select>
+      <button type="submit" class="btn btn--charcoal btn--sm">Filter</button>
+      @if(request()->filled('q') || request()->filled('status'))
+        <a href="{{ route('admin.bookings') }}" class="btn btn--outline btn--sm">Reset</a>
+      @endif
+    </form>
+
     @if($bookings->count())
     <div tabindex="0" role="region" aria-label="Daftar semua booking" class="table-wrapper">
       <table>

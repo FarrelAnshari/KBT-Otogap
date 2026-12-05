@@ -12,6 +12,20 @@
       </div>
     </div>
 
+    <form method="GET" action="{{ route('admin.users') }}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;">
+      <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari nama atau email..." class="finder-input" style="max-width:260px;height:38px;">
+      <select name="role" class="finder-select" style="height:38px;" aria-label="Filter peran">
+        <option value="">Semua Peran</option>
+        <option value="customer" {{ request('role') === 'customer' ? 'selected' : '' }}>Customer</option>
+        <option value="bengkel" {{ request('role') === 'bengkel' ? 'selected' : '' }}>Bengkel</option>
+        <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Admin</option>
+      </select>
+      <button type="submit" class="btn btn--charcoal btn--sm">Filter</button>
+      @if(request()->filled('q') || request()->filled('role'))
+        <a href="{{ route('admin.users') }}" class="btn btn--outline btn--sm">Reset</a>
+      @endif
+    </form>
+
     <div tabindex="0" role="region" aria-label="Daftar pengguna terdaftar" class="table-wrapper">
       <table>
         <thead>

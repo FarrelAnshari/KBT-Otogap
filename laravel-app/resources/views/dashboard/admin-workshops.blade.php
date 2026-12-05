@@ -12,6 +12,19 @@
       </div>
     </div>
 
+    <form method="GET" action="{{ route('admin.workshops') }}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;">
+      <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari nama bengkel atau kota..." class="finder-input" style="max-width:280px;height:38px;">
+      <select name="verified" class="finder-select" style="height:38px;" aria-label="Filter verifikasi">
+        <option value="">Semua Status</option>
+        <option value="1" {{ request('verified') === '1' ? 'selected' : '' }}>Terverifikasi</option>
+        <option value="0" {{ request('verified') === '0' ? 'selected' : '' }}>Belum Terverifikasi</option>
+      </select>
+      <button type="submit" class="btn btn--charcoal btn--sm">Filter</button>
+      @if(request()->filled('q') || request()->filled('verified'))
+        <a href="{{ route('admin.workshops') }}" class="btn btn--outline btn--sm">Reset</a>
+      @endif
+    </form>
+
     <div tabindex="0" role="region" aria-label="Daftar bengkel terdaftar" class="table-wrapper">
       <table>
         <thead>

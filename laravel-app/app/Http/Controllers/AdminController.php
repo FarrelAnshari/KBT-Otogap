@@ -75,9 +75,24 @@ class AdminController extends Controller
         ));
     }
 
-    public function users()
+    public function users(Request $request)
     {
-        $users = User::orderByDesc('created_at')->paginate(15);
+        $query = User::query();
+
+        if ($search = trim((string) $request->input('q'))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        if ($role = $request->input('role')) {
+            if (in_array($role, ['admin', 'bengkel', 'customer'], true)) {
+                $query->where('role', $role);
+            }
+        }
+
+        $users = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
         return view('dashboard.admin-users', compact('users'));
     }
 
@@ -93,9 +108,23 @@ class AdminController extends Controller
         return redirect()->route('admin.users')->with('success', 'User berhasil diperbarui.');
     }
 
-    public function workshops()
+    public function workshops(Request $request)
     {
-        $workshops = Workshop::with('user', 'city')->orderByDesc('created_at')->paginate(15);
+        $query = Workshop::with('user', 'city');
+
+        if ($search = trim((string) $request->input('q'))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('address', 'like', "%{$search}%")
+                    ->orWhereHas('city', fn ($cq) => $cq->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        if ($request->filled('verified') && in_array($request->input('verified'), ['0', '1'], true)) {
+            $query->where('is_verified', $request->input('verified') === '1');
+        }
+
+        $workshops = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
         return view('dashboard.admin-workshops', compact('workshops'));
     }
 
@@ -148,9 +177,25 @@ class AdminController extends Controller
         return redirect()->route('admin.cities')->with('success', 'Kota berhasil dihapus.');
     }
 
-    public function bookings()
+    public function bookings(Request $request)
     {
-        $bookings = Booking::with('user', 'workshop')->orderByDesc('created_at')->paginate(20);
+        $query = Booking::with('user', 'workshop');
+
+        if ($search = trim((string) $request->input('q'))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('booking_code', 'like', "%{$search}%")
+                    ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$search}%"))
+                    ->orWhereHas('workshop', fn ($wq) => $wq->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        if ($status = $request->input('status')) {
+            if (in_array($status, ['pending', 'confirmed', 'on_process', 'completed', 'cancelled'], true)) {
+                $query->where('status', $status);
+            }
+        }
+
+        $bookings = $query->orderByDesc('created_at')->paginate(20)->withQueryString();
         return view('dashboard.admin-bookings', compact('bookings'));
     }
 
