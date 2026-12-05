@@ -70,6 +70,11 @@ class Booking extends Model
         return $this->hasOne(ServiceHistory::class);
     }
 
+    public function messages()
+    {
+        return $this->hasMany(BookingMessage::class)->orderBy('created_at');
+    }
+
     public function getStatusLabelAttribute(): string
     {
         return match($this->status) {

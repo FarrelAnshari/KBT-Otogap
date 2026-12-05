@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\BookingMessageController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\HomeController;
@@ -188,6 +189,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/booking/{id}/invoice', [BookingController::class, 'invoice'])->name('bookings.invoice');
     Route::get('/booking/{id}/calendar', [BookingController::class, 'downloadCalendar'])->name('bookings.calendar');
     Route::post('/booking/{id}/payment-proof', [BookingController::class, 'uploadPaymentProof'])->name('bookings.paymentProof');
+    Route::post('/booking/{id}/messages', [BookingMessageController::class, 'store'])->name('bookings.messages.store');
 
     // Reviews
     Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
