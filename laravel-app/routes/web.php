@@ -232,6 +232,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('/promos/{id}', [AdminController::class, 'destroyPromo'])->name('promos.destroy');
         Route::get('/bookings', [AdminController::class, 'bookings'])->name('bookings');
         Route::get('/bookings/export', [AdminController::class, 'exportBookings'])->name('bookings.export');
+        Route::get('/broadcast', [AdminController::class, 'broadcast'])->name('broadcast');
+        Route::post('/broadcast', [AdminController::class, 'sendBroadcast'])->name('broadcast.send');
         Route::get('/messages', [AdminController::class, 'messages'])->name('messages');
         Route::put('/messages/{id}/resolve', [AdminController::class, 'resolveMessage'])->name('messages.resolve');
         Route::get('/subscribers/export', [AdminController::class, 'exportSubscribers'])->name('subscribers.export');

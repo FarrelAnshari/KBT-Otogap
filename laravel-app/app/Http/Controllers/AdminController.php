@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Activity;
+use App\Models\AdminAuditLog;
+use App\Models\AppNotification;
 use App\Models\Booking;
 use App\Models\City;
 use App\Models\ContactMessage;
@@ -141,6 +143,12 @@ class AdminController extends Controller
         }
 
         $user->update($request->only(['role', 'is_active']));
+        AdminAuditLog::record(
+            'user.update',
+            "Mengubah akun {$user->email} (role={$user->role}, active=" . ($user->is_active ? '1' : '0') . ')',
+            'User',
+            $user->id
+        );
         return redirect()->route('admin.users')->with('success', 'User berhasil diperbarui.');
     }
 
@@ -168,6 +176,12 @@ class AdminController extends Controller
     {
         $workshop = Workshop::findOrFail($id);
         $workshop->update(['is_verified' => !$workshop->is_verified]);
+        AdminAuditLog::record(
+            'workshop.verify',
+            ($workshop->is_verified ? 'Memverifikasi' : 'Mencabut verifikasi') . " bengkel {$workshop->name}",
+            'Workshop',
+            $workshop->id
+        );
         return back()->with('success', $workshop->is_verified ? 'Bengkel diverifikasi.' : 'Verifikasi dicabut.');
     }
 
@@ -225,7 +239,10 @@ class AdminController extends Controller
             return redirect()->route('admin.cities')->with('error', 'Kota tidak dapat dihapus karena masih memiliki bengkel terdaftar.');
         }
 
+        $cityName = $city->name;
+        $cityId = $city->id;
         $city->delete();
+        AdminAuditLog::record('city.delete', "Menghapus kota {$cityName}", 'City', $cityId);
         return redirect()->route('admin.cities')->with('success', 'Kota berhasil dihapus.');
     }
 
@@ -344,7 +361,7 @@ class AdminController extends Controller
             'expires_at' => 'nullable|date',
         ]);
 
-        Promo::create([
+        $createdPromo = Promo::create([
             'code' => strtoupper(trim($request->code)),
             'title' => trim($request->title),
             'discount_type' => $request->discount_type,
@@ -356,6 +373,8 @@ class AdminController extends Controller
             'is_active' => true,
             'expires_at' => $request->expires_at ?: null,
         ]);
+
+        AdminAuditLog::record('promo.create', "Membuat kode promo {$createdPromo->code}", 'Promo', $createdPromo->id);
 
         return redirect()->route('admin.promos')->with('success', 'Kode promo berhasil dibuat.');
     }
@@ -370,7 +389,11 @@ class AdminController extends Controller
 
     public function destroyPromo($id)
     {
-        Promo::findOrFail($id)->delete();
+        $promo = Promo::findOrFail($id);
+        $promoCode = $promo->code;
+        $promoId = $promo->id;
+        $promo->delete();
+        AdminAuditLog::record('promo.delete', "Menghapus kode promo {$promoCode}", 'Promo', $promoId);
         return redirect()->route('admin.promos')->with('success', 'Kode promo berhasil dihapus.');
     }
 
@@ -409,5 +432,45 @@ class AdminController extends Controller
         }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    public function broadcast()
+    {
+        $logs = AdminAuditLog::with('admin')->orderByDesc('created_at')->paginate(15);
+        return view('dashboard.admin-broadcast', compact('logs'));
+    }
+
+    public function sendBroadcast(Request $request)
+    {
+        $validated = $request->validate([
+            'audience' => 'required|in:all,customer,bengkel',
+            'title' => 'required|string|max:160',
+            'message' => 'required|string|max:600',
+            'link' => 'nullable|string|max:255',
+        ]);
+
+        $query = User::where('is_active', true);
+        if ($validated['audience'] === 'all') {
+            $query->whereIn('role', ['customer', 'bengkel']);
+        } else {
+            $query->where('role', $validated['audience']);
+        }
+
+        $link = $validated['link'] ? trim($validated['link']) : null;
+        $sentCount = 0;
+
+        foreach ($query->pluck('id') as $userId) {
+            if (AppNotification::notify((int) $userId, trim($validated['title']), trim($validated['message']), $link, 'info')) {
+                $sentCount++;
+            }
+        }
+
+        AdminAuditLog::record(
+            'broadcast.send',
+            "Mengirim pengumuman '{$validated['title']}' ke {$sentCount} akun ({$validated['audience']})"
+        );
+
+        return redirect()->route('admin.broadcast')
+            ->with('success', "Pengumuman berhasil dikirim ke {$sentCount} pengguna.");
     }
 }

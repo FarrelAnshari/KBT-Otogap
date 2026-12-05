@@ -35,6 +35,9 @@
   <a href="{{ route('admin.messages') }}" class="sidebar__link {{ request()->routeIs('admin.messages*') ? 'is-active' : '' }}">
     <i data-lucide="inbox" class="icon"></i> <span>Pesan &amp; Buletin</span>
   </a>
+  <a href="{{ route('admin.broadcast') }}" class="sidebar__link {{ request()->routeIs('admin.broadcast*') ? 'is-active' : '' }}">
+    <i data-lucide="megaphone" class="icon"></i> <span>Pengumuman &amp; Audit</span>
+  </a>
 
   <div class="sidebar__divider"></div>
   <p class="sidebar__title">Akun</p>
@@ -78,6 +81,9 @@
       </a>
       <a href="{{ route('admin.messages') }}" class="sidebar__link {{ request()->routeIs('admin.messages*') ? 'is-active' : '' }}">
         <i data-lucide="inbox" class="icon"></i> <span>Pesan &amp; Buletin</span>
+      </a>
+      <a href="{{ route('admin.broadcast') }}" class="sidebar__link {{ request()->routeIs('admin.broadcast*') ? 'is-active' : '' }}">
+        <i data-lucide="megaphone" class="icon"></i> <span>Pengumuman &amp; Audit</span>
       </a>
       <a href="{{ route('profile.edit') }}" class="sidebar__link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
         <i data-lucide="user" class="icon"></i> <span>Profil Saya</span>
