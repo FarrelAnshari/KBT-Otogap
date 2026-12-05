@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 // Public Routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/bengkel', [WorkshopController::class, 'index'])->name('workshops.index');
+Route::get('/bengkel/bandingkan', [WorkshopController::class, 'compare'])->name('workshops.compare');
 Route::get('/bengkel/{slug}', [WorkshopController::class, 'show'])->name('workshops.show');
 Route::get('/layanan', function () {
     $categories = \App\Models\ServiceCategory::withCount('services')->get();

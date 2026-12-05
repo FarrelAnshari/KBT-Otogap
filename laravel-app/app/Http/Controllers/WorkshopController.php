@@ -195,4 +195,32 @@ class WorkshopController extends Controller
 
         return view('workshops.show', compact('workshop', 'isFavorited'));
     }
+
+    public function compare(Request $request)
+    {
+        $rawIds = $request->input('ids', '');
+        $ids = is_array($rawIds)
+            ? $rawIds
+            : explode(',', (string) $rawIds);
+
+        $ids = collect($ids)
+            ->map(fn ($id) => (int) trim((string) $id))
+            ->filter(fn ($id) => $id > 0)
+            ->unique()
+            ->take(3)
+            ->values();
+
+        $workshops = collect();
+        if ($ids->isNotEmpty()) {
+            $loaded = Workshop::whereIn('id', $ids)
+                ->with(['city', 'district', 'services.serviceCategory'])
+                ->withCount('reviews')
+                ->get()
+                ->keyBy('id');
+
+            $workshops = $ids->map(fn ($id) => $loaded->get($id))->filter()->values();
+        }
+
+        return view('workshops.compare', compact('workshops'));
+    }
 }

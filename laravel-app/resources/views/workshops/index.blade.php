@@ -193,6 +193,10 @@
               @endif
             </span>
             <div class="workshop-card__actions">
+              <button type="button" class="btn btn--outline btn--sm compare-toggle-btn" data-compare-id="{{ $bengkel->id }}" onclick="toggleCompareWorkshop({{ $bengkel->id }}, {{ \Illuminate\Support\Js::from($bengkel->name) }})" title="Tambahkan ke perbandingan">
+                <i data-lucide="git-compare" class="icon-sm"></i>
+                <span>Bandingkan</span>
+              </button>
               <a href="{{ route('workshops.show', $bengkel->slug) }}" class="btn btn--outline btn--sm">Detail</a>
               <a href="{{ auth()->check() ? route('bookings.create', ['workshop_id' => $bengkel->id]) : route('login') }}" class="btn btn--primary btn--sm">Booking</a>
             </div>
@@ -229,6 +233,17 @@
   <i data-lucide="map" class="icon-sm" id="mobileViewIcon"></i>
   <span id="mobileViewLabel">Lihat Peta</span>
 </button>
+
+<div class="compare-tray" id="compareTray" hidden role="region" aria-label="Baki Perbandingan Bengkel">
+  <div class="compare-tray__info">
+    <strong id="compareCountLabel">0/3 Bengkel dipilih</strong>
+    <span id="compareNamesLabel" class="compare-tray__names"></span>
+  </div>
+  <div class="compare-tray__actions">
+    <button type="button" class="btn btn--outline btn--sm" onclick="clearCompareSelection()" style="color:#FFFFFF;border-color:rgba(255,255,255,0.28);background:transparent;">Reset</button>
+    <a href="{{ route('workshops.compare') }}" class="btn btn--primary btn--sm" id="compareGoBtn">Bandingkan</a>
+  </div>
+</div>
 
 {{-- FILTER DIALOG MODAL --}}
 <dialog class="app-drawer app-drawer--right" id="filterDialog" aria-label="Filter lanjutan">
@@ -563,6 +578,77 @@ document.addEventListener('DOMContentLoaded', function() {
       setActivePin(id, false);
     });
   });
+
+  renderCompareTray();
 });
+
+var COMPARE_KEY = 'otogap_compare_items';
+
+function getCompareItems() {
+  try {
+    var raw = sessionStorage.getItem(COMPARE_KEY);
+    var parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveCompareItems(items) {
+  try {
+    sessionStorage.setItem(COMPARE_KEY, JSON.stringify(items));
+  } catch (e) {}
+}
+
+function toggleCompareWorkshop(id, name) {
+  var items = getCompareItems();
+  var idx = items.findIndex(function(item) { return Number(item.id) === Number(id); });
+  if (idx !== -1) {
+    items.splice(idx, 1);
+  } else {
+    if (items.length >= 3) {
+      if (window.showOtogapToast) {
+        window.showOtogapToast('Maksimal 3 bengkel dapat dibandingkan sekaligus.', 'error');
+      }
+      return;
+    }
+    items.push({ id: Number(id), name: name });
+  }
+  saveCompareItems(items);
+  renderCompareTray();
+}
+
+function clearCompareSelection() {
+  saveCompareItems([]);
+  renderCompareTray();
+}
+
+function renderCompareTray() {
+  var items = getCompareItems();
+  var tray = document.getElementById('compareTray');
+  var countLabel = document.getElementById('compareCountLabel');
+  var namesLabel = document.getElementById('compareNamesLabel');
+  var goBtn = document.getElementById('compareGoBtn');
+
+  document.querySelectorAll('.compare-toggle-btn[data-compare-id]').forEach(function(btn) {
+    var id = Number(btn.getAttribute('data-compare-id'));
+    var selected = items.some(function(item) { return Number(item.id) === id; });
+    btn.classList.toggle('is-selected', selected);
+    var label = btn.querySelector('span');
+    if (label) label.textContent = selected ? 'Dipilih' : 'Bandingkan';
+  });
+
+  if (!tray) return;
+  if (items.length === 0) {
+    tray.hidden = true;
+    return;
+  }
+  tray.hidden = false;
+  if (countLabel) countLabel.textContent = items.length + '/3 Bengkel dipilih';
+  if (namesLabel) namesLabel.textContent = items.map(function(i) { return i.name; }).join(' • ');
+  if (goBtn) {
+    goBtn.href = "{{ route('workshops.compare') }}?ids=" + encodeURIComponent(items.map(function(i) { return i.id; }).join(','));
+  }
+}
 </script>
 @endsection
