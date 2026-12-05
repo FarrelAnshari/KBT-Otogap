@@ -342,6 +342,10 @@ document.addEventListener('DOMContentLoaded', function() {
     if (navbar) navbar.classList.toggle('scrolled', window.scrollY > 8);
     if (topBtn) topBtn.classList.toggle('is-visible', window.scrollY > 360);
   }, { passive: true });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register("{{ asset('sw.js') }}").catch(function() {});
+  }
 });
 </script>
 @yield('scripts')
