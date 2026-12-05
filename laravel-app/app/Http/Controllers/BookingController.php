@@ -226,6 +226,23 @@ class BookingController extends Controller
         ]);
     }
 
+    public function track(Request $request)
+    {
+        $code = strtoupper(trim((string) $request->query('code', '')));
+        $email = strtolower(trim((string) $request->query('email', '')));
+        $searched = ($code !== '' || $email !== '');
+        $booking = null;
+
+        if ($code !== '' && $email !== '') {
+            $booking = Booking::whereRaw('UPPER(booking_code) = ?', [$code])
+                ->whereHas('user', fn ($q) => $q->whereRaw('LOWER(email) = ?', [$email]))
+                ->with(['workshop.city', 'vehicle', 'bookingDetails.service', 'transaction.paymentMethod'])
+                ->first();
+        }
+
+        return view('bookings.track', compact('booking', 'searched', 'code', 'email'));
+    }
+
     private function buildSlotsForDate(Workshop $workshop, string $date): array
     {
         $parsedDate = Carbon::parse($date);

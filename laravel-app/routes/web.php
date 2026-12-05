@@ -110,6 +110,7 @@ Route::view('/syarat-ketentuan', 'legal.terms')->name('legal.terms');
 Route::post('/newsletter', [NewsletterController::class, 'store'])->name('newsletter.subscribe');
 Route::view('/offline', 'offline')->name('offline');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/lacak-booking', [BookingController::class, 'track'])->name('bookings.track');
 
 // Auth Routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

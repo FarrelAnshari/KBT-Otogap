@@ -195,6 +195,7 @@
 
     <div class="footer__col">
       <h4>Dukungan</h4>
+      <a href="{{ route('bookings.track') }}">Lacak Booking</a>
       <a href="{{ route('home') }}#faq">Pertanyaan Umum</a>
       <a href="https://wa.me/6281234567890?text=Halo%20OtoGap%2C%20saya%20butuh%20bantuan" target="_blank" rel="noopener">Hubungi Support</a>
       <a href="{{ route('login') }}">Masuk Akun</a>
