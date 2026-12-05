@@ -52,6 +52,30 @@
       </div>
     </div>
 
+    {{-- Peringatan Pajak STNK --}}
+    @if(isset($taxAlerts) && $taxAlerts->isNotEmpty())
+      <div class="card" id="stnkTaxAlerts" style="margin-bottom:24px;border-color:var(--accent);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.05rem;">
+            <i data-lucide="file-warning" class="icon-sm" style="color:var(--accent);"></i>
+            <span>Pengingat Pajak STNK ({{ $taxAlerts->count() }})</span>
+          </div>
+          <a href="{{ route('customer.vehicles') }}" class="btn btn--outline btn--sm">Kelola Garasi</a>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          @foreach($taxAlerts as $alert)
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 12px;border-radius:8px;background:var(--surface-page);border:1px solid var(--border-crisp);">
+              <div>
+                <strong>{{ $alert['vehicle']->brand }} {{ $alert['vehicle']->type }}</strong>
+                <span class="tabular-nums" style="font-size:0.84rem;color:var(--ink-secondary);"> · {{ $alert['vehicle']->license_plate }} · jatuh tempo {{ $alert['vehicle']->tax_due_date->format('d M Y') }}</span>
+              </div>
+              <span class="badge badge--{{ $alert['tax']['badge'] }} tabular-nums">{{ $alert['tax']['label'] }}</span>
+            </div>
+          @endforeach
+        </div>
+      </div>
+    @endif
+
     {{-- Reminder Servis --}}
     @if(isset($dueReminders) && $dueReminders->isNotEmpty())
       <div class="card" style="background:var(--charcoal-900);border-color:var(--charcoal-700);color:#FFFFFF;margin-bottom:24px;">
