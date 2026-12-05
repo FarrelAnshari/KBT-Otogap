@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\BookingNotificationMail;
 use App\Models\AppNotification;
 use App\Models\Booking;
 use App\Models\BookingDetail;
@@ -9,6 +10,7 @@ use App\Models\PaymentMethod;
 use App\Models\Transaction;
 use App\Models\Workshop;
 use App\Models\Vehicle;
+use App\Support\BookingMailer;
 use App\Support\CalendarIcs;
 use App\Support\PromoCode;
 use Carbon\Carbon;
@@ -183,6 +185,8 @@ class BookingController extends Controller
                     'booking'
                 );
             }
+
+            BookingMailer::send($booking, BookingNotificationMail::KIND_CREATED);
 
             return redirect()->route('customer.bookings')
                 ->with('success', 'Booking ' . $booking->booking_code . ' berhasil dibuat! Menunggu konfirmasi dari bengkel.');

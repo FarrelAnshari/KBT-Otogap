@@ -12,6 +12,7 @@ use App\Models\ServiceCategory;
 use App\Models\ServiceHistory;
 use App\Models\Transaction;
 use App\Models\Workshop;
+use App\Support\BookingMailer;
 use App\Support\CsvSanitizer;
 use App\Support\GalleryManager;
 use App\Support\InspectionReport;
@@ -502,6 +503,8 @@ class WorkshopDashboardController extends Controller
                 route('customer.bookings'),
                 'status'
             );
+
+            BookingMailer::send($booking);
 
             return redirect()->route('workshop.bookings')->with('success', 'Status booking berhasil diperbarui.');
         } catch (\Exception $e) {

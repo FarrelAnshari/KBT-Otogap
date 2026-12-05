@@ -8,6 +8,7 @@ use App\Models\Favorite;
 use App\Models\ServiceHistory;
 use App\Models\Vehicle;
 use App\Support\ServiceReminder;
+use App\Support\VehicleTaxReminder;
 use Illuminate\Http\Request;
 
 class CustomerController extends Controller
@@ -49,7 +50,18 @@ class CustomerController extends Controller
             ->take(3)
             ->get();
 
-        return view('dashboard.customer', compact('user', 'activeBookings', 'recentBookings', 'totalBookings', 'favoriteCount', 'dueReminders', 'favWorkshops'));
+        $taxAlerts = Vehicle::where('user_id', $user->id)
+            ->whereNotNull('tax_due_date')
+            ->orderBy('tax_due_date')
+            ->get()
+            ->map(fn ($vehicle) => [
+                'vehicle' => $vehicle,
+                'tax' => VehicleTaxReminder::classify($vehicle->tax_due_date),
+            ])
+            ->filter(fn ($item) => in_array($item['tax']['status'], ['overdue', 'due_soon'], true))
+            ->values();
+
+        return view('dashboard.customer', compact('user', 'activeBookings', 'recentBookings', 'totalBookings', 'favoriteCount', 'dueReminders', 'favWorkshops', 'taxAlerts'));
     }
 
     public function bookings()
