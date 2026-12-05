@@ -174,6 +174,16 @@ class BookingController extends Controller
                 );
             }
 
+            foreach (\App\Models\User::where('role', 'admin')->where('is_active', true)->pluck('id') as $adminId) {
+                AppNotification::notify(
+                    (int) $adminId,
+                    'Transaksi Booking Baru ' . $booking->booking_code,
+                    auth()->user()->name . ' memesan servis di ' . $workshop->name . ' (Rp' . number_format($booking->total_price, 0, ',', '.') . ').',
+                    route('admin.bookings'),
+                    'booking'
+                );
+            }
+
             return redirect()->route('customer.bookings')
                 ->with('success', 'Booking ' . $booking->booking_code . ' berhasil dibuat! Menunggu konfirmasi dari bengkel.');
         } catch (\RuntimeException $e) {

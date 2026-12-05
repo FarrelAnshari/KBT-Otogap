@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AppNotification;
 use App\Models\ContactMessage;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -36,6 +38,16 @@ class ContactController extends Controller
 
         ContactMessage::create($validated);
         RateLimiter::hit($throttleKey, 60);
+
+        foreach (User::where('role', 'admin')->where('is_active', true)->pluck('id') as $adminId) {
+            AppNotification::notify(
+                (int) $adminId,
+                'Pesan Kontak Baru: ' . $validated['subject'],
+                $validated['name'] . ' (' . $validated['email'] . ') mengirim pesan melalui Hubungi Kami.',
+                route('admin.messages'),
+                'info'
+            );
+        }
 
         return redirect()->route('contact.show')->with('success', 'Pesan Anda telah kami terima! Tim OtoGap akan segera menindaklanjuti.');
     }

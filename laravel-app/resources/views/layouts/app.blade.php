@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('style.css?v=10') }}">
+  <link rel="stylesheet" href="{{ asset('style.css?v=11') }}">
   <link rel="stylesheet" href="{{ asset('css/dashboard.css?v=3') }}">
   <script>
     (function() {
@@ -73,21 +73,29 @@
         <div class="notif-wrap" id="notifWrap">
           <button type="button" class="notif-btn" id="notifToggleBtn" aria-label="Notifikasi" aria-expanded="false" aria-controls="notifMenu">
             <i data-lucide="bell" class="icon-sm"></i>
-            @if($unreadNotifCount > 0)
-              <span class="notif-badge">{{ $unreadNotifCount > 9 ? '9+' : $unreadNotifCount }}</span>
-            @endif
+            <span class="notif-badge" id="notifBadge" {{ $unreadNotifCount > 0 ? '' : 'hidden' }}>{{ $unreadNotifCount > 9 ? '9+' : $unreadNotifCount }}</span>
           </button>
           <div class="notif-menu" id="notifMenu" role="region" aria-label="Daftar Notifikasi">
             <div class="notif-menu__head">
               <strong>Notifikasi</strong>
-              @if($unreadNotifCount > 0)
-                <form action="{{ route('notifications.readAll') }}" method="POST" style="margin:0;">
-                  @csrf
-                  <button type="submit" class="notif-mark-all">Tandai dibaca</button>
-                </form>
-              @endif
+              <form action="{{ route('notifications.readAll') }}" method="POST" id="notifReadAllForm" style="margin:0;{{ $unreadNotifCount > 0 ? '' : 'display:none;' }}">
+                @csrf
+                <button type="submit" class="notif-mark-all">Tandai dibaca</button>
+              </form>
             </div>
-            <div class="notif-menu__list">
+            @if(app()->environment('local'))
+              <div class="notif-bot-bar">
+                <span class="notif-bot-bar__status">
+                  <span class="notif-bot-dot" id="liveBotDot"></span>
+                  <span id="liveBotStatusText">Bot Simulasi: Aktif</span>
+                </span>
+                <span class="notif-bot-bar__actions">
+                  <button type="button" class="notif-bot-btn" id="liveBotToggleBtn">Jeda</button>
+                  <button type="button" class="notif-bot-btn" id="liveBotPulseBtn">Picu</button>
+                </span>
+              </div>
+            @endif
+            <div class="notif-menu__list" id="notifMenuList">
               @forelse($navNotifications as $notif)
                 <form action="{{ route('notifications.read', $notif->id) }}" method="POST" style="margin:0;">
                   @csrf
@@ -347,6 +355,197 @@ document.addEventListener('DOMContentLoaded', function() {
         notifToggleBtn.setAttribute('aria-expanded', 'false');
       }
     });
+
+    var csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    var notifBadge = document.getElementById('notifBadge');
+    var notifMenuList = document.getElementById('notifMenuList');
+    var notifReadAllForm = document.getElementById('notifReadAllForm');
+    var lastTopNotifId = @json($navNotifications->first()?->id ?? 0);
+
+    function renderNotificationDropdown(data, notifyNew) {
+      if (!data) return;
+      var unread = Number(data.unread_count || 0);
+      if (notifBadge) {
+        if (unread > 0) {
+          notifBadge.textContent = unread > 9 ? '9+' : String(unread);
+          notifBadge.hidden = false;
+        } else {
+          notifBadge.hidden = true;
+        }
+      }
+      if (notifReadAllForm) {
+        notifReadAllForm.style.display = unread > 0 ? '' : 'none';
+      }
+      if (notifMenuList && Array.isArray(data.items)) {
+        notifMenuList.innerHTML = '';
+        if (data.items.length === 0) {
+          var empty = document.createElement('div');
+          empty.className = 'notif-empty';
+          empty.textContent = 'Belum ada notifikasi baru.';
+          notifMenuList.appendChild(empty);
+        } else {
+          data.items.forEach(function(item) {
+            var form = document.createElement('form');
+            form.action = item.read_url;
+            form.method = 'POST';
+            form.style.margin = '0';
+
+            var tokenInput = document.createElement('input');
+            tokenInput.type = 'hidden';
+            tokenInput.name = '_token';
+            tokenInput.value = csrfToken;
+            form.appendChild(tokenInput);
+
+            var btn = document.createElement('button');
+            btn.type = 'submit';
+            btn.className = 'notif-item' + (item.is_unread ? ' is-unread' : '');
+
+            var title = document.createElement('div');
+            title.className = 'notif-item__title';
+            title.textContent = item.title;
+
+            var msg = document.createElement('div');
+            msg.className = 'notif-item__msg';
+            msg.textContent = item.message;
+
+            var time = document.createElement('div');
+            time.className = 'notif-item__time';
+            time.textContent = item.time_ago;
+
+            btn.appendChild(title);
+            btn.appendChild(msg);
+            btn.appendChild(time);
+            form.appendChild(btn);
+            notifMenuList.appendChild(form);
+          });
+
+          var newest = data.items[0];
+          if (notifyNew && newest && Number(newest.id) > Number(lastTopNotifId || 0)) {
+            if (window.showOtogapToast) {
+              window.showOtogapToast(newest.title + ' — ' + newest.message, 'success');
+            }
+          }
+          if (newest) {
+            lastTopNotifId = Number(newest.id);
+          }
+        }
+      }
+    }
+
+    function pollNotifications(notifyNew) {
+      return fetch("{{ route('notifications.poll') }}", {
+        headers: { 'Accept': 'application/json' }
+      }).then(function(res) {
+        return res.ok ? res.json() : null;
+      }).then(function(data) {
+        if (data) renderNotificationDropdown(data, notifyNew);
+        return data;
+      }).catch(function() { return null; });
+    }
+
+    if (notifReadAllForm) {
+      notifReadAllForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        fetch(notifReadAllForm.action, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken }
+        }).then(function() {
+          pollNotifications(false);
+        }).catch(function() {
+          notifReadAllForm.submit();
+        });
+      });
+    }
+
+    setInterval(function() {
+      if (!document.hidden) pollNotifications(true);
+    }, 15000);
+
+    @if(app()->environment('local'))
+    var BOT_KEY = 'otogap_live_bot_enabled';
+    var botDot = document.getElementById('liveBotDot');
+    var botStatusText = document.getElementById('liveBotStatusText');
+    var botToggleBtn = document.getElementById('liveBotToggleBtn');
+    var botPulseBtn = document.getElementById('liveBotPulseBtn');
+    var botTimer = null;
+
+    function isBotEnabled() {
+      try {
+        var val = localStorage.getItem(BOT_KEY);
+        return val === null ? true : val === '1';
+      } catch (e) { return true; }
+    }
+
+    function syncBotUi() {
+      var on = isBotEnabled();
+      if (botDot) botDot.classList.toggle('is-paused', !on);
+      if (botStatusText) botStatusText.textContent = on ? 'Bot Simulasi: Aktif' : 'Bot Simulasi: Dijeda';
+      if (botToggleBtn) botToggleBtn.textContent = on ? 'Jeda' : 'Aktifkan';
+    }
+
+    function runBotWave(forcedCount) {
+      return fetch("{{ route('demo.bot.tick') }}", {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': csrfToken
+        },
+        body: JSON.stringify(forcedCount ? { count: forcedCount } : {})
+      }).then(function(res) {
+        return res.ok ? res.json() : null;
+      }).then(function(res) {
+        pollNotifications(true);
+        return res;
+      }).catch(function() { return null; });
+    }
+
+    function scheduleNextBotWave() {
+      if (botTimer) clearTimeout(botTimer);
+      if (!isBotEnabled()) return;
+      // Random delay between 12 and 26 seconds for organic multi-role bursts
+      var delayMs = Math.floor(12000 + Math.random() * 14000);
+      botTimer = setTimeout(function() {
+        if (!document.hidden && isBotEnabled()) {
+          runBotWave(null).finally(scheduleNextBotWave);
+        } else {
+          scheduleNextBotWave();
+        }
+      }, delayMs);
+    }
+
+    if (botToggleBtn) {
+      botToggleBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        var next = !isBotEnabled();
+        try { localStorage.setItem(BOT_KEY, next ? '1' : '0'); } catch (err) {}
+        syncBotUi();
+        if (next) scheduleNextBotWave();
+        else if (botTimer) clearTimeout(botTimer);
+      });
+    }
+
+    if (botPulseBtn) {
+      botPulseBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        botPulseBtn.disabled = true;
+        runBotWave(2).finally(function() {
+          botPulseBtn.disabled = false;
+        });
+      });
+    }
+
+    syncBotUi();
+    if (isBotEnabled()) {
+      setTimeout(function() {
+        if (!document.hidden && isBotEnabled()) {
+          runBotWave(null).finally(scheduleNextBotWave);
+        } else {
+          scheduleNextBotWave();
+        }
+      }, 4500);
+    }
+    @endif
   }
 
   var flashToast = document.getElementById('flashToast');

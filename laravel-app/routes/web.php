@@ -153,10 +153,12 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
-    // Notifications
+    // Notifications & Local Demo Activity Bot
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/poll', [NotificationController::class, 'poll'])->name('notifications.poll');
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.readAll');
+    Route::post('/demo-bot/tick', [NotificationController::class, 'triggerBot'])->name('demo.bot.tick');
 
     // Customer Routes
     Route::middleware('role:customer')->prefix('customer')->name('customer.')->group(function () {

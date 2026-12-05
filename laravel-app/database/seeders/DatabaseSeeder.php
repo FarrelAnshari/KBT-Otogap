@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\AppNotification;
 use App\Models\Booking;
 use App\Models\BookingDetail;
 use App\Models\City;
@@ -353,6 +354,33 @@ class DatabaseSeeder extends Seeder
         ];
         foreach ($defaultPromos as $promoData) {
             Promo::firstOrCreate(['code' => $promoData['code']], $promoData);
+        }
+
+        // 12. Starter In-App Notifications
+        AppNotification::notify(
+            (int) $admin->id,
+            'Sistem Monitoring & Notifikasi Aktif',
+            'Platform OtoGap siap memantau booking masuk, pesan kontak, dan bot aktivitas langsung.',
+            '/admin/bookings',
+            'info'
+        );
+        if ($bengkelUsers->isNotEmpty()) {
+            AppNotification::notify(
+                (int) $bengkelUsers->first()->id,
+                'Antrean Bengkel Siap Menerima Booking',
+                'Pelanggan kini dapat melihat jadwal slot dan mengunggah bukti pembayaran langsung dari invoice.',
+                '/workshop/bookings',
+                'booking'
+            );
+        }
+        if ($customerUsers->isNotEmpty()) {
+            AppNotification::notify(
+                (int) $customerUsers->first()->id,
+                'Selamat Datang di OtoGap!',
+                'Gunakan kode promo HEMAT20 saat booking servis pertama untuk diskon 20%.',
+                '/promo',
+                'info'
+            );
         }
     }
 }
