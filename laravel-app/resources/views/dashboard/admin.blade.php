@@ -98,6 +98,11 @@ $getBrowserName = function ($userAgent) {
       </div>
     </div>
 
+    <div class="card" style="margin-bottom:24px;">
+      <h3>Total Pendapatan Lunas Platform (6 Bulan Terakhir)</h3>
+      <canvas id="adminRevenueChart" height="105"></canvas>
+    </div>
+
     <h2 class="section-heading"><i data-lucide="activity" class="icon" style="color:var(--accent);"></i> Aktivitas Kunjungan Terbaru</h2>
     <div tabindex="0" role="region" aria-label="Aktivitas website terbaru" class="table-wrapper">
       <table>
@@ -193,6 +198,46 @@ document.addEventListener('DOMContentLoaded', function() {
     },
     options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } } }
   });
+
+  var adminRevEl = document.getElementById('adminRevenueChart');
+  if (adminRevEl) {
+    new Chart(adminRevEl, {
+      type: 'bar',
+      data: {
+        labels: @json($revenueLabels ?? []),
+        datasets: [{
+          label: 'Pendapatan Lunas (Rp)',
+          data: @json($revenueData ?? []),
+          backgroundColor: '#D94E1F',
+          hoverBackgroundColor: '#1E2128',
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(ctx) {
+                return 'Rp' + Number(ctx.parsed.y || 0).toLocaleString('id-ID');
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: function(value) {
+                return 'Rp' + Number(value).toLocaleString('id-ID');
+              }
+            }
+          }
+        }
+      }
+    });
+  }
 });
 </script>
 @endsection

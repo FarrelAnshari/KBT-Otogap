@@ -65,13 +65,26 @@ class AdminController extends Controller
             ->limit(10)
             ->get();
 
+        $revenueLabels = [];
+        $revenueData = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $month = Carbon::now()->startOfMonth()->subMonths($i);
+            $revenueLabels[] = $month->format('M Y');
+            $revenueData[] = (int) Transaction::where('status', 'paid')
+                ->whereYear('created_at', $month->year)
+                ->whereMonth('created_at', $month->month)
+                ->sum('amount');
+        }
+
         return view('dashboard.admin', compact(
             'stats',
             'visitData',
             'visitLabels',
             'topPages',
             'userTypes',
-            'recentActivity'
+            'recentActivity',
+            'revenueLabels',
+            'revenueData'
         ));
     }
 

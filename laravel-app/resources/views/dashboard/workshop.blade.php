@@ -103,6 +103,11 @@
       </div>
     </div>
 
+    <div class="card" style="margin-bottom:24px;">
+      <h3>Pendapatan Lunas (6 Bulan Terakhir)</h3>
+      <canvas id="workshopRevenueChart" height="110"></canvas>
+    </div>
+
     <div class="stat-cards" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
       <div class="stat-card">
         <div class="stat-card__top"><span class="stat-card__label">Booking Hari Ini</span></div>
@@ -198,6 +203,46 @@ document.addEventListener('DOMContentLoaded', function() {
       plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }
     }
   });
+
+  var revEl = document.getElementById('workshopRevenueChart');
+  if (revEl) {
+    new Chart(revEl, {
+      type: 'bar',
+      data: {
+        labels: @json($revenueLabels ?? []),
+        datasets: [{
+          label: 'Pendapatan Lunas (Rp)',
+          data: @json($revenueData ?? []),
+          backgroundColor: '#1E2128',
+          hoverBackgroundColor: '#D94E1F',
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(ctx) {
+                return 'Rp' + Number(ctx.parsed.y || 0).toLocaleString('id-ID');
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: function(value) {
+                return 'Rp' + Number(value).toLocaleString('id-ID');
+              }
+            }
+          }
+        }
+      }
+    });
+  }
 });
 </script>
 @endsection

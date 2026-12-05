@@ -42,7 +42,19 @@ class WorkshopDashboardController extends Controller
                 ->sum('amount'),
         ];
 
-        return view('dashboard.workshop', compact('workshop', 'bookings', 'stats'));
+        $revenueLabels = [];
+        $revenueData = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $month = now()->startOfMonth()->subMonths($i);
+            $revenueLabels[] = $month->format('M Y');
+            $revenueData[] = (int) Transaction::where('status', 'paid')
+                ->whereYear('created_at', $month->year)
+                ->whereMonth('created_at', $month->month)
+                ->whereHas('booking', fn ($q) => $q->where('workshop_id', $workshop->id))
+                ->sum('amount');
+        }
+
+        return view('dashboard.workshop', compact('workshop', 'bookings', 'stats', 'revenueLabels', 'revenueData'));
     }
 
     public function storeWorkshop(Request $request)
