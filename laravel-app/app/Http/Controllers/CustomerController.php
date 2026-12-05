@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\Favorite;
 use App\Models\ServiceHistory;
 use App\Models\Vehicle;
+use App\Support\ServiceReminder;
 use Illuminate\Http\Request;
 
 class CustomerController extends Controller
@@ -27,7 +28,22 @@ class CustomerController extends Controller
         $totalBookings = Booking::where('user_id', $user->id)->count();
         $favoriteCount = Favorite::where('user_id', $user->id)->count();
 
-        return view('dashboard.customer', compact('user', 'activeBookings', 'recentBookings', 'totalBookings', 'favoriteCount'));
+        $dueReminders = ServiceHistory::where('user_id', $user->id)
+            ->whereNotNull('next_service_date')
+            ->with(['vehicle', 'workshop'])
+            ->orderBy('next_service_date')
+            ->get()
+            ->map(function ($history) {
+                return [
+                    'history' => $history,
+                    'reminder' => ServiceReminder::classify($history->next_service_date),
+                ];
+            })
+            ->filter(fn ($item) => in_array($item['reminder']['status'], ['overdue', 'due_soon'], true))
+            ->take(3)
+            ->values();
+
+        return view('dashboard.customer', compact('user', 'activeBookings', 'recentBookings', 'totalBookings', 'favoriteCount', 'dueReminders'));
     }
 
     public function bookings()

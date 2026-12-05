@@ -42,16 +42,48 @@
     </div>
 
     {{-- Reminder Servis --}}
-    <div class="card" style="background:var(--charcoal-900);border-color:var(--charcoal-700);color:#FFFFFF;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
-      <div>
-        <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.05rem;margin-bottom:4px;">
-          <i data-lucide="wrench" class="icon-sm" style="color:#FDBA8C;"></i>
-          <span>Pengingat Servis Berkala</span>
+    @if(isset($dueReminders) && $dueReminders->isNotEmpty())
+      <div class="card" style="background:var(--charcoal-900);border-color:var(--charcoal-700);color:#FFFFFF;margin-bottom:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.05rem;">
+            <i data-lucide="bell-ring" class="icon-sm" style="color:#FDBA8C;"></i>
+            <span>Pengingat Servis Berkala Anda ({{ $dueReminders->count() }})</span>
+          </div>
+          <a href="{{ route('customer.service-history') }}" class="btn btn--outline btn--sm" style="color:#FFFFFF;border-color:rgba(255,255,255,0.28);background:transparent;">Buka Buku Servis</a>
         </div>
-        <p style="font-size:0.9rem;color:#B4B8C4;">Jadwalkan pemeriksaan oli, rem, dan kelistrikan secara rutin agar performa kendaraan tetap optimal.</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          @foreach($dueReminders as $item)
+            @php
+              $hist = $item['history'];
+              $rem = $item['reminder'];
+            @endphp
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <strong>{{ $hist->vehicle ? ($hist->vehicle->brand . ' ' . $hist->vehicle->type . ' (' . $hist->vehicle->license_plate . ')') : 'Kendaraan Anda' }}</strong>
+                  <span class="badge badge--{{ $rem['status'] === 'overdue' ? 'red' : 'yellow' }}">{{ $rem['label'] }}</span>
+                </div>
+                <p style="font-size:0.84rem;color:#B4B8C4;margin:4px 0 0;">
+                  Servis terakhir: {{ $hist->service_name }} · Jadwal berikutnya: <strong style="color:#FFFFFF;">{{ $hist->next_service_date->format('d M Y') }}</strong>
+                </p>
+              </div>
+              <a href="{{ $hist->workshop ? route('bookings.create', ['workshop_id' => $hist->workshop->id]) : route('workshops.index') }}" class="btn btn--primary btn--sm">Booking Lagi</a>
+            </div>
+          @endforeach
+        </div>
       </div>
-      <a href="{{ route('workshops.index') }}" class="btn btn--primary btn--sm">Jadwalkan Sekarang</a>
-    </div>
+    @else
+      <div class="card" style="background:var(--charcoal-900);border-color:var(--charcoal-700);color:#FFFFFF;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.05rem;margin-bottom:4px;">
+            <i data-lucide="wrench" class="icon-sm" style="color:#FDBA8C;"></i>
+            <span>Pengingat Servis Berkala</span>
+          </div>
+          <p style="font-size:0.9rem;color:#B4B8C4;">Jadwalkan pemeriksaan oli, rem, dan kelistrikan secara rutin agar performa kendaraan tetap optimal.</p>
+        </div>
+        <a href="{{ route('workshops.index') }}" class="btn btn--primary btn--sm">Jadwalkan Sekarang</a>
+      </div>
+    @endif
 
     {{-- Booking Aktif dengan Status Tracker --}}
     @if($activeBookings->count())
