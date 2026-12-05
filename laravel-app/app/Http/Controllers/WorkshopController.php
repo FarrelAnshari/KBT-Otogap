@@ -229,4 +229,31 @@ class WorkshopController extends Controller
 
         return view('workshops.compare', compact('workshops'));
     }
+
+    public function emergency(Request $request)
+    {
+        $issue = $request->query('issue', 'mogok');
+        $lat = $request->query('lat');
+        $lng = $request->query('lng');
+        $hasLocation = is_numeric($lat) && is_numeric($lng);
+
+        $query = Workshop::active()
+            ->with(['city', 'district'])
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews');
+
+        if ($hasLocation) {
+            $query->withDistance((float) $lat, (float) $lng, null)
+                ->orderBy('distance_km');
+        } else {
+            $query->orderByDesc('is_verified')->orderByDesc('created_at');
+        }
+
+        $workshops = $query->take(10)->get()
+            ->sortByDesc(fn ($w) => $w->isOpenNow() ? 1 : 0)
+            ->take(5)
+            ->values();
+
+        return view('emergency', compact('workshops', 'issue', 'lat', 'lng', 'hasLocation'));
+    }
 }

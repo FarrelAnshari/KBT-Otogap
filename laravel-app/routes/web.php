@@ -122,6 +122,7 @@ Route::post('/newsletter', [NewsletterController::class, 'store'])->name('newsle
 Route::view('/offline', 'offline')->name('offline');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/lacak-booking', [BookingController::class, 'track'])->name('bookings.track');
+Route::get('/darurat', [WorkshopController::class, 'emergency'])->name('emergency.index');
 Route::get('/kontak', [ContactController::class, 'show'])->name('contact.show');
 Route::post('/kontak', [ContactController::class, 'store'])->name('contact.store');
 

@@ -211,6 +211,7 @@
 
     <div class="footer__col">
       <h4>Dukungan</h4>
+      <a href="{{ route('emergency.index') }}">Darurat SOS</a>
       <a href="{{ route('bookings.track') }}">Lacak Booking</a>
       <a href="{{ route('contact.show') }}">Hubungi Kami</a>
       <a href="{{ route('home') }}#faq">Pertanyaan Umum</a>
