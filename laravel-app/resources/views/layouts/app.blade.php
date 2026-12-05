@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('style.css?v=11') }}">
+  <link rel="stylesheet" href="{{ asset('style.css?v=12') }}">
   <link rel="stylesheet" href="{{ asset('css/dashboard.css?v=3') }}">
   <script>
     (function() {
@@ -116,7 +116,11 @@
         <span class="nav-divider" aria-hidden="true"></span>
 
         <a href="{{ route('dashboard') }}" class="nav-user-pill" title="Buka Dashboard">
-          <span class="nav-user-avatar">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</span>
+          @if(Auth::user()->hasCustomAvatar())
+            <img src="{{ Auth::user()->avatar_url }}" alt="{{ Auth::user()->name }}" class="nav-user-avatar nav-user-avatar--img">
+          @else
+            <span class="nav-user-avatar">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</span>
+          @endif
           <span class="nav-user-name">{{ Auth::user()->name }}</span>
         </a>
         <form action="{{ route('logout') }}" method="POST" style="display:inline-flex;">
