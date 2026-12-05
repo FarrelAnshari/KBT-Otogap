@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\AppNotification;
+use App\Services\DemoActivityBotService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 class NotificationController extends Controller
@@ -80,5 +82,23 @@ class NotificationController extends Controller
             'unread_count' => $unreadCount,
             'items' => $items,
         ]);
+    }
+
+    public function triggerBot(Request $request, DemoActivityBotService $bot): JsonResponse
+    {
+        if (!app()->environment('local')) {
+            return response()->json(['message' => 'Demo bot hanya aktif pada lingkungan lokal.'], 403);
+        }
+
+        $key = 'demo-bot:' . auth()->id();
+        if (RateLimiter::tooManyAttempts($key, 20)) {
+            return response()->json(['message' => 'Batas gelombang simulasi tercapai sementara.', 'events' => []], 429);
+        }
+        RateLimiter::hit($key, 60);
+
+        $forcedCount = $request->filled('count') ? (int) $request->input('count') : null;
+        $result = $bot->tick(auth()->user(), $forcedCount);
+
+        return response()->json($result);
     }
 }
