@@ -1,20 +1,12 @@
 @extends('layouts.app')
 @section('title', 'Dashboard Admin')
 
-@section('content')
-@php
-$getBrowserName = function ($userAgent) {
-    $ua = (string) $userAgent;
-    if (strpos($ua, 'Chrome') !== false) return 'Chrome';
-    if (strpos($ua, 'Safari') !== false) return 'Safari';
-    if (strpos($ua, 'Firefox') !== false) return 'Firefox';
-    if (strpos($ua, 'Edge') !== false) return 'Edge';
-    if (strpos($ua, 'Opera') !== false || strpos($ua, 'OPR') !== false) return 'Opera';
-    return 'Other';
-};
-@endphp
+@section('head')
+<link rel="stylesheet" href="{{ asset('css/dashboard-live.css') }}">
+@endsection
 
-<div class="dashboard">
+@section('content')
+<div class="dashboard" data-live-metrics-url="{{ route('dashboard.liveMetrics') }}" data-live-role="admin">
   @include('layouts.sidebar-admin')
   <div class="main-content">
     <div class="dash-head">
@@ -23,6 +15,13 @@ $getBrowserName = function ($userAgent) {
         <p class="subtitle">Ringkasan pendapatan, transaksi booking, pertumbuhan bengkel, dan trafik OtoGap.</p>
       </div>
       <div class="dash-head__actions">
+        <span class="live-sync-pill" id="liveSyncPill" title="Pembaruan otomatis angka & aktivitas dashboard">
+          <span class="live-sync-pill__dot" aria-hidden="true"></span>
+          <span id="liveSyncTime" class="tabular-nums">Live · {{ now()->format('H:i:s') }}</span>
+          <button type="button" class="live-sync-btn" id="liveSyncRefreshBtn" aria-label="Perbarui metrik sekarang" title="Perbarui sekarang">
+            <i data-lucide="refresh-cw" style="width:13px;height:13px;"></i>
+          </button>
+        </span>
         <a href="{{ route('admin.workshops') }}" class="btn btn--outline btn--sm">
           <i data-lucide="store" class="icon-sm"></i>
           <span>Kelola Bengkel</span>
@@ -41,7 +40,7 @@ $getBrowserName = function ($userAgent) {
           <span class="stat-card__label">Pendapatan Lunas</span>
           <span class="stat-card__icon"><i data-lucide="wallet" class="icon-sm"></i></span>
         </div>
-        <div class="stat-card__value tabular-nums">Rp{{ number_format($stats['paid_revenue'] ?? 0, 0, ',', '.') }}</div>
+        <div class="stat-card__value tabular-nums" data-kpi="paid_revenue">Rp{{ number_format($stats['paid_revenue'] ?? 0, 0, ',', '.') }}</div>
         <div class="stat-card__meta">Total transaksi terverifikasi lunas</div>
       </div>
 
@@ -50,7 +49,7 @@ $getBrowserName = function ($userAgent) {
           <span class="stat-card__label">Total Booking</span>
           <span class="stat-card__icon stat-card__icon--accent"><i data-lucide="calendar-check" class="icon-sm"></i></span>
         </div>
-        <div class="stat-card__value stat-card__value--accent">{{ number_format($stats['total_bookings']) }}</div>
+        <div class="stat-card__value stat-card__value--accent" data-kpi="total_bookings">{{ number_format($stats['total_bookings']) }}</div>
         <div class="stat-card__meta">Pesanan servis seluruh bengkel</div>
       </div>
 
@@ -59,7 +58,7 @@ $getBrowserName = function ($userAgent) {
           <span class="stat-card__label">Pengguna Terdaftar</span>
           <span class="stat-card__icon"><i data-lucide="users" class="icon-sm"></i></span>
         </div>
-        <div class="stat-card__value">{{ number_format($stats['total_users']) }}</div>
+        <div class="stat-card__value" data-kpi="total_users">{{ number_format($stats['total_users']) }}</div>
         <div class="stat-card__meta">Customer, mitra &amp; admin aktif</div>
       </div>
 
@@ -68,7 +67,7 @@ $getBrowserName = function ($userAgent) {
           <span class="stat-card__label">Mitra Bengkel</span>
           <span class="stat-card__icon stat-card__icon--success"><i data-lucide="store" class="icon-sm"></i></span>
         </div>
-        <div class="stat-card__value stat-card__value--success">{{ number_format($stats['total_workshops']) }}</div>
+        <div class="stat-card__value stat-card__value--success" data-kpi="total_workshops">{{ number_format($stats['total_workshops']) }}</div>
         <div class="stat-card__meta">Bengkel terdaftar di peta</div>
       </div>
     </div>
@@ -80,7 +79,7 @@ $getBrowserName = function ($userAgent) {
           <span class="stat-card__label">Kunjungan Website</span>
           <span class="stat-card__icon stat-card__icon--warning"><i data-lucide="eye" class="icon-sm"></i></span>
         </div>
-        <div class="stat-card__value">{{ number_format($stats['total_visits']) }}</div>
+        <div class="stat-card__value" data-kpi="total_visits">{{ number_format($stats['total_visits']) }}</div>
         <div class="stat-card__meta">Sesi halaman terpantau sistem</div>
       </div>
 
@@ -89,7 +88,7 @@ $getBrowserName = function ($userAgent) {
           <span class="stat-card__label">Kendaraan Pelanggan</span>
           <span class="stat-card__icon stat-card__icon--success"><i data-lucide="car" class="icon-sm"></i></span>
         </div>
-        <div class="stat-card__value">{{ number_format($stats['total_vehicles']) }}</div>
+        <div class="stat-card__value" data-kpi="total_vehicles">{{ number_format($stats['total_vehicles']) }}</div>
         <div class="stat-card__meta">Unit terdaftar di garasi pengguna</div>
       </div>
 
@@ -98,7 +97,7 @@ $getBrowserName = function ($userAgent) {
           <span class="stat-card__label">Bengkel Difavoritkan</span>
           <span class="stat-card__icon stat-card__icon--accent"><i data-lucide="heart" class="icon-sm"></i></span>
         </div>
-        <div class="stat-card__value">{{ number_format($stats['total_favorites']) }}</div>
+        <div class="stat-card__value" data-kpi="total_favorites">{{ number_format($stats['total_favorites']) }}</div>
         <div class="stat-card__meta">Simpanan bookmark pelanggan</div>
       </div>
     </div>
@@ -168,7 +167,7 @@ $getBrowserName = function ($userAgent) {
         <thead>
           <tr><th>Waktu</th><th>Pengguna</th><th>Halaman</th><th>Alamat IP</th><th>Browser</th></tr>
         </thead>
-        <tbody>
+        <tbody id="adminRecentActivityBody">
           @forelse($recentActivity as $activity)
           <tr>
             <td class="tabular-nums">{{ $activity->visited_at->format('d M Y H:i') }}</td>
@@ -182,7 +181,7 @@ $getBrowserName = function ($userAgent) {
             </td>
             <td style="font-family:var(--font-mono);font-size:0.84rem;">{{ $activity->page }}</td>
             <td class="tabular-nums" style="font-size:0.84rem;">{{ $activity->ip_address ?? '-' }}</td>
-            <td style="color:var(--ink-secondary);">{{ $getBrowserName($activity->user_agent) }}</td>
+            <td style="color:var(--ink-secondary);">{{ \App\Services\DashboardMetricsService::detectBrowser($activity->user_agent) }}</td>
           </tr>
           @empty
           <tr>
@@ -199,6 +198,8 @@ $getBrowserName = function ($userAgent) {
 <script>
 (function() {
   var adminChartInstances = [];
+  var adminStatusChartInstance = null;
+  var latestBookingStatusCounts = @json($bookingStatusCounts ?? []);
 
   function getChartPalette() {
     var dark = document.documentElement.dataset.theme === 'dark';
@@ -361,17 +362,17 @@ $getBrowserName = function ($userAgent) {
 
     var statusEl = document.getElementById('statusChart');
     if (statusEl) {
-      adminChartInstances.push(new Chart(statusEl, {
+      adminStatusChartInstance = new Chart(statusEl, {
         type: 'doughnut',
         data: {
           labels: ['Menunggu', 'Dikonfirmasi', 'Dikerjakan', 'Selesai', 'Dibatalkan'],
           datasets: [{
             data: [
-              {{ $bookingStatusCounts['pending'] ?? 0 }},
-              {{ $bookingStatusCounts['confirmed'] ?? 0 }},
-              {{ $bookingStatusCounts['on_process'] ?? 0 }},
-              {{ $bookingStatusCounts['completed'] ?? 0 }},
-              {{ $bookingStatusCounts['cancelled'] ?? 0 }}
+              latestBookingStatusCounts.pending || 0,
+              latestBookingStatusCounts.confirmed || 0,
+              latestBookingStatusCounts.on_process || 0,
+              latestBookingStatusCounts.completed || 0,
+              latestBookingStatusCounts.cancelled || 0
             ],
             backgroundColor: ['#F59E0B', '#3B82F6', pal.accent, '#10B981', '#EF4444'],
             borderColor: pal.doughnutSurface,
@@ -386,12 +387,31 @@ $getBrowserName = function ($userAgent) {
             legend: { position: 'bottom', labels: { color: pal.text, padding: 14, boxWidth: 12 } }
           }
         }
-      }));
+      });
+      adminChartInstances.push(adminStatusChartInstance);
     }
   }
+
+  window.otogapUpdateAdminStatusChart = function(counts) {
+    if (!counts) return;
+    latestBookingStatusCounts = counts;
+    if (!adminStatusChartInstance) return;
+    adminStatusChartInstance.data.datasets[0].data = [
+      counts.pending || 0,
+      counts.confirmed || 0,
+      counts.on_process || 0,
+      counts.completed || 0,
+      counts.cancelled || 0
+    ];
+    adminStatusChartInstance.update('none');
+  };
 
   document.addEventListener('DOMContentLoaded', buildAdminCharts);
   window.addEventListener('otogap:theme-changed', buildAdminCharts);
 })();
 </script>
+@endsection
+
+@section('scripts')
+<script src="{{ asset('js/dashboard-live.js') }}" defer></script>
 @endsection

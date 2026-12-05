@@ -1,8 +1,12 @@
 @extends('layouts.app')
 @section('title', 'Dashboard Customer')
 
+@section('head')
+<link rel="stylesheet" href="{{ asset('css/dashboard-live.css') }}">
+@endsection
+
 @section('content')
-<div class="dashboard">
+<div class="dashboard" data-live-metrics-url="{{ route('dashboard.liveMetrics') }}" data-live-role="customer">
   @include('layouts.sidebar-customer')
   <div class="main-content">
     <div class="dash-head">
@@ -11,6 +15,13 @@
         <p class="subtitle">Ringkasan jadwal servis aktif, pengingat berkala, kendaraan, dan bengkel favorit Anda.</p>
       </div>
       <div class="dash-head__actions">
+        <span class="live-sync-pill" id="liveSyncPill" title="Pembaruan otomatis status booking & statistik Anda">
+          <span class="live-sync-pill__dot" aria-hidden="true"></span>
+          <span id="liveSyncTime" class="tabular-nums">Live · {{ now()->format('H:i:s') }}</span>
+          <button type="button" class="live-sync-btn" id="liveSyncRefreshBtn" aria-label="Perbarui metrik sekarang" title="Perbarui sekarang">
+            <i data-lucide="refresh-cw" style="width:13px;height:13px;"></i>
+          </button>
+        </span>
         <a href="{{ route('customer.service-history') }}" class="btn btn--outline btn--sm">
           <i data-lucide="book-open" class="icon-sm"></i>
           <span>Buku Servis</span>
@@ -29,7 +40,7 @@
           <span class="stat-card__label">Booking Aktif</span>
           <span class="stat-card__icon"><i data-lucide="clock" class="icon-sm"></i></span>
         </div>
-        <div class="stat-card__value tabular-nums">{{ $activeBookings->count() }}</div>
+        <div class="stat-card__value tabular-nums" data-kpi="active_bookings">{{ $activeBookings->count() }}</div>
         <div class="stat-card__meta">Menunggu, dikonfirmasi, atau dikerjakan</div>
       </div>
 
@@ -38,7 +49,7 @@
           <span class="stat-card__label">Total Booking</span>
           <span class="stat-card__icon stat-card__icon--accent"><i data-lucide="calendar-check" class="icon-sm"></i></span>
         </div>
-        <div class="stat-card__value stat-card__value--accent">{{ $totalBookings }}</div>
+        <div class="stat-card__value stat-card__value--accent" data-kpi="total_bookings">{{ $totalBookings }}</div>
         <div class="stat-card__meta">Akumulasi pemesanan servis Anda</div>
       </div>
 
@@ -47,7 +58,7 @@
           <span class="stat-card__label">Bengkel Favorit</span>
           <span class="stat-card__icon stat-card__icon--warning"><i data-lucide="heart" class="icon-sm"></i></span>
         </div>
-        <div class="stat-card__value">{{ $favoriteCount }}</div>
+        <div class="stat-card__value" data-kpi="favorite_count">{{ $favoriteCount }}</div>
         <div class="stat-card__meta">Mitra bengkel yang Anda simpan</div>
       </div>
     </div>
@@ -97,13 +108,12 @@
     @endif
 
     {{-- Booking Aktif dengan Status Tracker --}}
-    @if($activeBookings->count())
-    <div style="margin-bottom:28px;">
+    <div id="customerActiveBookingsSection" style="margin-bottom:28px;" @if(!$activeBookings->count()) hidden @endif>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <h2 class="section-heading" style="margin-bottom:0;"><i data-lucide="activity" class="icon" style="color:var(--accent);"></i> Booking Aktif</h2>
         <a href="{{ route('customer.bookings') }}" class="link-action" style="font-size:0.86rem;">Lihat semua</a>
       </div>
-      <div style="display:flex;flex-direction:column;gap:12px;">
+      <div id="customerActiveBookingsList" style="display:flex;flex-direction:column;gap:12px;">
         @foreach($activeBookings as $b)
         @php
           $steps = ['pending' => 0, 'confirmed' => 1, 'on_process' => 2, 'completed' => 3];
@@ -140,7 +150,6 @@
         @endforeach
       </div>
     </div>
-    @endif
 
     {{-- Workshop Favorit --}}
     @if(isset($favWorkshops) && $favWorkshops->count())
@@ -175,8 +184,7 @@
         <h2 class="section-heading" style="margin-bottom:0;"><i data-lucide="history" class="icon" style="color:var(--accent);"></i> Booking Terakhir</h2>
         <a href="{{ route('customer.bookings') }}" class="link-action" style="font-size:0.86rem;">Semua riwayat</a>
       </div>
-      @if($recentBookings->count())
-      <div style="display:flex;flex-direction:column;gap:10px;">
+      <div id="customerRecentBookingsList" style="display:flex;flex-direction:column;gap:10px;" @if(!$recentBookings->count()) hidden @endif>
         @foreach($recentBookings as $booking)
         <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 20px;">
           <div>
@@ -197,15 +205,17 @@
         </div>
         @endforeach
       </div>
-      @else
-      <div class="empty-state">
+      <div id="customerRecentBookingsEmpty" class="empty-state" @if($recentBookings->count()) hidden @endif>
         <div class="empty-state__icon"><i data-lucide="calendar-plus" class="icon"></i></div>
         <h3>Belum ada riwayat booking</h3>
         <p>Mulai cari bengkel terdekat dan jadwalkan servis pertama Anda.</p>
         <a href="{{ route('workshops.index') }}" class="btn btn--primary btn--sm">Cari Bengkel</a>
       </div>
-      @endif
     </div>
   </div>
 </div>
+@endsection
+
+@section('scripts')
+<script src="{{ asset('js/dashboard-live.js') }}" defer></script>
 @endsection

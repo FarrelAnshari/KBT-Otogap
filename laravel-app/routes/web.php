@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DashboardMetricsController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\NotificationController;
@@ -159,6 +160,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.readAll');
     Route::post('/demo-bot/tick', [NotificationController::class, 'triggerBot'])->name('demo.bot.tick');
+    Route::get('/dashboard/live-metrics', [DashboardMetricsController::class, 'show'])->name('dashboard.liveMetrics');
 
     // Customer Routes
     Route::middleware('role:customer')->prefix('customer')->name('customer.')->group(function () {

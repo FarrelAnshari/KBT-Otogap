@@ -424,6 +424,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (window.showOtogapToast) {
               window.showOtogapToast(newest.title + ' — ' + newest.message, 'success');
             }
+            window.dispatchEvent(new CustomEvent('otogap:live-refresh', { detail: { source: 'notification' } }));
           }
           if (newest) {
             lastTopNotifId = Number(newest.id);
@@ -496,6 +497,9 @@ document.addEventListener('DOMContentLoaded', function() {
         return res.ok ? res.json() : null;
       }).then(function(res) {
         pollNotifications(true);
+        if (res && Array.isArray(res.events) && res.events.length > 0) {
+          window.dispatchEvent(new CustomEvent('otogap:live-refresh', { detail: { source: 'bot', events: res.events } }));
+        }
         return res;
       }).catch(function() { return null; });
     }
