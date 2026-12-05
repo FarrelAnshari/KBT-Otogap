@@ -67,9 +67,10 @@ Akses aplikasi melalui `http://127.0.0.1:8000`.
 
 ---
 
-## Pengujian (Testing)
+## Pengujian & Referensi Lainnya
 
-Menjalankan *Unit Test Suite*:
+- **Dokumentasi REST API**: Lihat [API.md](API.md) untuk daftar lengkap endpoint `/api/*`, parameter filter, dan contoh payload Sanctum.
+- **Unit Test Suite**:
 
 ```bash
 cd laravel-app
