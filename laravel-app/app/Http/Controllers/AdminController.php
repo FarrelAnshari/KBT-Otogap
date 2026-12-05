@@ -120,6 +120,12 @@ class AdminController extends Controller
             'is_active' => 'required|boolean',
         ]);
 
+        if ((int) $user->id === (int) auth()->id()) {
+            if ($request->input('role') !== 'admin' || !$request->boolean('is_active')) {
+                return back()->with('error', 'Anda tidak dapat menurunkan peran atau menonaktifkan akun admin Anda sendiri.');
+            }
+        }
+
         $user->update($request->only(['role', 'is_active']));
         return redirect()->route('admin.users')->with('success', 'User berhasil diperbarui.');
     }
@@ -192,7 +198,12 @@ class AdminController extends Controller
 
     public function destroyCity($id)
     {
-        City::findOrFail($id)->delete();
+        $city = City::findOrFail($id);
+        if ($city->workshops()->exists()) {
+            return redirect()->route('admin.cities')->with('error', 'Kota tidak dapat dihapus karena masih memiliki bengkel terdaftar.');
+        }
+
+        $city->delete();
         return redirect()->route('admin.cities')->with('success', 'Kota berhasil dihapus.');
     }
 
@@ -297,7 +308,14 @@ class AdminController extends Controller
             'code' => 'required|string|max:40|unique:promos,code',
             'title' => 'required|string|max:120',
             'discount_type' => 'required|in:percent,fixed',
-            'discount_value' => 'required|integer|min:1',
+            'discount_value' => [
+                'required',
+                'integer',
+                'min:1',
+                fn (string $attribute, mixed $value, \Closure $fail) => ($request->input('discount_type') === 'percent' && (int) $value > 100)
+                    ? $fail('Diskon persentase maksimal 100%.')
+                    : null,
+            ],
             'max_discount' => 'nullable|integer|min:1',
             'min_subtotal' => 'nullable|integer|min:0',
             'usage_limit' => 'nullable|integer|min:1',

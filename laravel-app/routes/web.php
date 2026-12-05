@@ -163,13 +163,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/service-history', [CustomerController::class, 'serviceHistory'])->name('service-history');
     });
 
-    // Booking
-    Route::get('/booking/create', [BookingController::class, 'create'])->name('bookings.create');
+    // Booking (creation restricted to customers; slots/invoice/calendar checked per role in controller)
+    Route::middleware('role:customer')->group(function () {
+        Route::get('/booking/create', [BookingController::class, 'create'])->name('bookings.create');
+        Route::get('/booking/check-promo', [BookingController::class, 'checkPromo'])->name('bookings.checkPromo');
+        Route::post('/booking', [BookingController::class, 'store'])->name('bookings.store');
+    });
     Route::get('/booking/slots', [BookingController::class, 'availableSlots'])->name('bookings.slots');
-    Route::get('/booking/check-promo', [BookingController::class, 'checkPromo'])->name('bookings.checkPromo');
     Route::get('/booking/{id}/invoice', [BookingController::class, 'invoice'])->name('bookings.invoice');
     Route::get('/booking/{id}/calendar', [BookingController::class, 'downloadCalendar'])->name('bookings.calendar');
-    Route::post('/booking', [BookingController::class, 'store'])->name('bookings.store');
 
     // Reviews
     Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');

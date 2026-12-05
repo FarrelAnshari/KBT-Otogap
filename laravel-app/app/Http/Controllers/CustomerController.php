@@ -145,7 +145,10 @@ class CustomerController extends Controller
 
     public function toggleFavorite(Request $request)
     {
-        $workshopId = $request->workshop_id;
+        $validated = $request->validate([
+            'workshop_id' => 'required|integer|exists:workshops,id',
+        ]);
+        $workshopId = (int) $validated['workshop_id'];
 
         $existing = Favorite::where('user_id', auth()->id())
             ->where('workshop_id', $workshopId)
