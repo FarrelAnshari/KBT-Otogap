@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             \Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class,
+            \App\Http\Middleware\SecurityHeaders::class,
             \App\Http\Middleware\TrackActivity::class,
             \App\Http\Middleware\TrackWebsiteVisit::class,
         ]);

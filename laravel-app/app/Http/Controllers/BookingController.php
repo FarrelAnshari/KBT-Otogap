@@ -14,6 +14,7 @@ use App\Support\PromoCode;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 
 class BookingController extends Controller
@@ -255,6 +256,14 @@ class BookingController extends Controller
         $booking = null;
 
         if ($code !== '' && $email !== '') {
+            $throttleKey = 'track-booking:' . $request->ip();
+            if (RateLimiter::tooManyAttempts($throttleKey, 15)) {
+                $seconds = RateLimiter::availableIn($throttleKey);
+                return redirect()->route('bookings.track')
+                    ->with('error', "Terlalu banyak percobaan pelacakan. Coba lagi dalam {$seconds} detik.");
+            }
+            RateLimiter::hit($throttleKey, 60);
+
             $booking = Booking::whereRaw('UPPER(booking_code) = ?', [$code])
                 ->whereHas('user', fn ($q) => $q->whereRaw('LOWER(email) = ?', [$email]))
                 ->with(['workshop.city', 'vehicle', 'bookingDetails.service', 'transaction.paymentMethod'])
