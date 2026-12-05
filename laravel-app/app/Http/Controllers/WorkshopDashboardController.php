@@ -13,6 +13,7 @@ use App\Models\ServiceHistory;
 use App\Models\Transaction;
 use App\Models\Workshop;
 use App\Support\CsvSanitizer;
+use App\Support\GalleryManager;
 use App\Support\InspectionReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -193,18 +194,18 @@ class WorkshopDashboardController extends Controller
             }
 
             if ($request->hasFile('gallery')) {
-                if (is_array($workshop->gallery)) {
-                    foreach ($workshop->gallery as $oldPath) {
-                        if ($oldPath && Storage::disk('public')->exists($oldPath)) {
-                            Storage::disk('public')->delete($oldPath);
-                        }
-                    }
+                $existingGallery = GalleryManager::normalize(is_array($workshop->gallery) ? $workshop->gallery : []);
+                $remainingSlots = GalleryManager::remainingSlots($existingGallery);
+
+                if ($remainingSlots <= 0) {
+                    return back()->withInput()->with('error', 'Galeri sudah penuh (maks. 3 foto). Hapus foto lama terlebih dahulu sebelum menambah foto baru.');
                 }
+
                 $galleryPaths = [];
-                foreach ($request->file('gallery') as $file) {
+                foreach (array_slice($request->file('gallery'), 0, $remainingSlots) as $file) {
                     $galleryPaths[] = $file->store('workshops/gallery', 'public');
                 }
-                $data['gallery'] = $galleryPaths;
+                $data['gallery'] = GalleryManager::merge($existingGallery, $galleryPaths);
             }
             
             // Handle opening_hours
@@ -236,6 +237,28 @@ class WorkshopDashboardController extends Controller
         } catch (\Exception $e) {
             return back()->withInput()->with('error', 'Gagal memperbarui bengkel.');
         }
+    }
+
+    public function destroyGalleryPhoto(Request $request)
+    {
+        $request->validate([
+            'index' => 'required|integer|min:0|max:10',
+        ]);
+
+        $workshop = auth()->user()->workshops()->firstOrFail();
+        $result = GalleryManager::removeAt(is_array($workshop->gallery) ? $workshop->gallery : [], (int) $request->input('index'));
+
+        if ($result['removed'] === null) {
+            return back()->with('error', 'Foto galeri tidak ditemukan.');
+        }
+
+        if (!str_starts_with($result['removed'], 'http') && Storage::disk('public')->exists($result['removed'])) {
+            Storage::disk('public')->delete($result['removed']);
+        }
+
+        $workshop->update(['gallery' => $result['gallery']]);
+
+        return back()->with('success', 'Foto galeri berhasil dihapus.');
     }
 
     public function services()

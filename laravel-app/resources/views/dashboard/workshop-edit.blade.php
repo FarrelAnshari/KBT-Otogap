@@ -62,9 +62,41 @@
               <a href="{{ $workshop->google_maps_search_url }}" target="_blank" rel="noopener" class="btn btn--outline btn--sm">Lihat di Google Maps</a>
             </div>
           </div>
+          @php
+            $existingGallery = \App\Support\GalleryManager::normalize(is_array($workshop->gallery) ? $workshop->gallery : []);
+            $remainingGallerySlots = \App\Support\GalleryManager::remainingSlots($existingGallery);
+          @endphp
           <div class="form-group">
-            <label for="wGallery">Foto Galeri Tambahan (Opsional, maks. 3 foto)</label>
-            <input id="wGallery" type="file" name="gallery[]" accept="image/*" multiple>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+              <label for="wGallery" style="margin:0;">Galeri Foto Bengkel ({{ count($existingGallery) }} / 3 foto terisi)</label>
+              <span style="font-size:0.78rem;color:var(--ink-muted);">
+                @if($remainingGallerySlots > 0)
+                  Sisa {{ $remainingGallerySlots }} slot lagi
+                @else
+                  Slot penuh — hapus salah satu foto untuk mengganti
+                @endif
+              </span>
+            </div>
+            @if(count($existingGallery) > 0)
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:10px;">
+                @foreach($existingGallery as $idx => $gPath)
+                  @php
+                    $gUrl = str_starts_with($gPath, 'http') ? $gPath : asset('storage/' . ltrim($gPath, '/'));
+                  @endphp
+                  <div style="border:1px solid var(--border-crisp);border-radius:10px;padding:6px;background:var(--surface-page);display:flex;flex-direction:column;gap:6px;">
+                    <img src="{{ $gUrl }}" alt="Galeri {{ $idx + 1 }}" style="width:100%;height:78px;object-fit:cover;border-radius:7px;">
+                    <button
+                      type="submit"
+                      form="deleteGalleryForm_{{ $idx }}"
+                      class="btn btn--danger-soft btn--sm"
+                      style="width:100%;"
+                      onclick="return confirm('Hapus foto galeri ini?')"
+                    >Hapus</button>
+                  </div>
+                @endforeach
+              </div>
+            @endif
+            <input id="wGallery" type="file" name="gallery[]" accept="image/*" multiple @if($remainingGallerySlots <= 0) disabled @endif>
           </div>
         </div>
 
@@ -136,6 +168,13 @@
 
         <button type="submit" class="btn btn--primary btn--full btn--lg" style="margin-top:8px;">Simpan Perubahan</button>
       </form>
+      @foreach($existingGallery as $idx => $gPath)
+        <form id="deleteGalleryForm_{{ $idx }}" method="POST" action="{{ route('workshop.gallery.destroy') }}" style="display:none;">
+          @csrf
+          @method('DELETE')
+          <input type="hidden" name="index" value="{{ $idx }}">
+        </form>
+      @endforeach
     </div>
   </div>
 </div>
