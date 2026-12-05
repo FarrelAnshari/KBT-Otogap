@@ -64,6 +64,10 @@
             </form>
             @endif
             @if($b->status === 'completed' && $b->workshop)
+            <a href="{{ route('bookings.create', ['workshop_id' => $b->workshop_id, 'vehicle_id' => $b->vehicle_id]) }}" class="btn btn--outline btn--sm">
+              <i data-lucide="rotate-ccw" class="icon-sm"></i>
+              <span>Pesan Ulang</span>
+            </a>
             <a href="{{ route('workshops.show', $b->workshop->slug) }}?booking_id={{ $b->id }}" class="btn btn--primary btn--sm">
               <i data-lucide="star" class="icon-sm"></i>
               <span>Beri Ulasan</span>

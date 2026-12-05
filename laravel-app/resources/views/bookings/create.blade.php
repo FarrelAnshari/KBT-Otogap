@@ -54,7 +54,7 @@ $paymentIcon = function ($name) {
             <select name="vehicle_id" id="vehicleSelect" required onchange="updateBookingSummary()">
               <option value="">-- Pilih Kendaraan --</option>
               @foreach($vehicles as $v)
-              <option value="{{ $v->id }}" {{ old('vehicle_id') == $v->id ? 'selected' : '' }}>
+              <option value="{{ $v->id }}" {{ (string) old('vehicle_id', request('vehicle_id')) === (string) $v->id ? 'selected' : '' }}>
                 {{ $v->brand }} {{ $v->type }} ({{ $v->year }}) — {{ $v->license_plate }}
               </option>
               @endforeach

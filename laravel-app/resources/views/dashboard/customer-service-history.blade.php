@@ -10,10 +10,16 @@
         <h1>Buku Servis Digital</h1>
         <p class="subtitle">Catatan lengkap riwayat servis, total biaya perawatan, dan pengingat jadwal berikutnya.</p>
       </div>
-      <a href="{{ route('workshops.index') }}" class="btn btn--primary btn--sm">
-        <i data-lucide="calendar-plus" class="icon-sm"></i>
-        <span>Jadwalkan Servis</span>
-      </a>
+      <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn--outline btn--sm" onclick="window.print()">
+          <i data-lucide="printer" class="icon-sm"></i>
+          <span>Cetak Buku Servis</span>
+        </button>
+        <a href="{{ route('workshops.index') }}" class="btn btn--primary btn--sm">
+          <i data-lucide="calendar-plus" class="icon-sm"></i>
+          <span>Jadwalkan Servis</span>
+        </a>
+      </div>
     </div>
 
     <div class="stat-cards">
@@ -43,7 +49,7 @@
     </div>
 
     @if($vehicles->count())
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
+    <div class="no-print" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
       <a href="{{ route('customer.service-history') }}" class="chip-btn {{ !request('vehicle_id') ? 'is-active' : '' }}">Semua Kendaraan</a>
       @foreach($vehicles as $v)
       <a href="{{ route('customer.service-history', ['vehicle_id' => $v->id]) }}" class="chip-btn {{ (string) request('vehicle_id') === (string) $v->id ? 'is-active' : '' }}">
@@ -80,7 +86,7 @@
               <span class="badge badge--yellow tabular-nums">Servis lagi: {{ $item->next_service_date->format('d M Y') }}</span>
               @endif
               @if($item->booking_id)
-              <a href="{{ route('bookings.invoice', $item->booking_id) }}" class="btn btn--outline btn--sm">
+              <a href="{{ route('bookings.invoice', $item->booking_id) }}" class="btn btn--outline btn--sm no-print">
                 <i data-lucide="file-text" class="icon-sm"></i>
                 <span>Invoice</span>
               </a>
