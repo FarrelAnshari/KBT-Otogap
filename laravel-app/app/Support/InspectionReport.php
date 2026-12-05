@@ -30,6 +30,7 @@ class InspectionReport
             $val = strtolower(trim((string) ($input[$key] ?? 'baik')));
             $normalized[$key] = array_key_exists($val, self::STATUSES) ? $val : 'baik';
         }
+
         return $normalized;
     }
 
@@ -42,6 +43,7 @@ class InspectionReport
                 $counts[$status]++;
             }
         }
+
         return $counts;
     }
 }

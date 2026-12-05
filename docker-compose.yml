@@ -1,0 +1,45 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_NAME: OtoGap
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: otogap
+      DB_USERNAME: otogap
+      DB_PASSWORD: otogap_secret
+    command: >
+      sh -c "if [ ! -f .env ]; then cp .env.example .env && php artisan key:generate --force; fi &&
+      php artisan storage:link || true &&
+      php artisan migrate --force --seed &&
+      apache2-foreground"
+
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: otogap
+      MYSQL_USER: otogap
+      MYSQL_PASSWORD: otogap_secret
+      MYSQL_ROOT_PASSWORD: root_secret
+    volumes:
+      - otogap_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-potogap_secret"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  otogap_mysql_data:
