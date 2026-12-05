@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Activity;
 use App\Models\Booking;
 use App\Models\City;
+use App\Models\ContactMessage;
 use App\Models\Favorite;
+use App\Models\NewsletterSubscriber;
 use App\Models\Promo;
 use App\Models\Review;
 use App\Models\ServiceCategory;
@@ -305,5 +307,42 @@ class AdminController extends Controller
     {
         Promo::findOrFail($id)->delete();
         return redirect()->route('admin.promos')->with('success', 'Kode promo berhasil dihapus.');
+    }
+
+    public function messages()
+    {
+        $messages = ContactMessage::orderBy('is_resolved')->orderByDesc('created_at')->paginate(12);
+        $subscribers = NewsletterSubscriber::orderByDesc('created_at')->get();
+
+        return view('dashboard.admin-messages', compact('messages', 'subscribers'));
+    }
+
+    public function resolveMessage($id)
+    {
+        $msg = ContactMessage::findOrFail($id);
+        $msg->update(['is_resolved' => !$msg->is_resolved]);
+
+        return redirect()->route('admin.messages')->with('success', 'Status pesan berhasil diperbarui.');
+    }
+
+    public function exportSubscribers()
+    {
+        $rows = NewsletterSubscriber::orderByDesc('created_at')->get();
+        $filename = 'newsletter-subscribers-' . now()->format('Y-m-d') . '.csv';
+
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['Email', 'Tanggal Berlangganan']);
+            foreach ($rows as $sub) {
+                fputcsv($out, [
+                    $sub->email,
+                    ($sub->subscribed_at ?? $sub->created_at)?->format('Y-m-d H:i:s') ?? '-',
+                ]);
+            }
+            fclose($out);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
     }
 }

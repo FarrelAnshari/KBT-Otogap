@@ -29,6 +29,9 @@
   <a href="{{ route('admin.bookings') }}" class="sidebar__link {{ request()->routeIs('admin.bookings*') ? 'is-active' : '' }}">
     <i data-lucide="clipboard-list" class="icon"></i> <span>Semua Booking</span>
   </a>
+  <a href="{{ route('admin.messages') }}" class="sidebar__link {{ request()->routeIs('admin.messages*') ? 'is-active' : '' }}">
+    <i data-lucide="inbox" class="icon"></i> <span>Pesan &amp; Buletin</span>
+  </a>
   <a href="{{ route('profile.edit') }}" class="sidebar__link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
     <i data-lucide="user" class="icon"></i> <span>Profil</span>
   </a>
@@ -66,6 +69,9 @@
       </a>
       <a href="{{ route('admin.bookings') }}" class="sidebar__link {{ request()->routeIs('admin.bookings*') ? 'is-active' : '' }}">
         <i data-lucide="clipboard-list" class="icon"></i> <span>Semua Booking</span>
+      </a>
+      <a href="{{ route('admin.messages') }}" class="sidebar__link {{ request()->routeIs('admin.messages*') ? 'is-active' : '' }}">
+        <i data-lucide="inbox" class="icon"></i> <span>Pesan &amp; Buletin</span>
       </a>
       <a href="{{ route('profile.edit') }}" class="sidebar__link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
         <i data-lucide="user" class="icon"></i> <span>Profil</span>

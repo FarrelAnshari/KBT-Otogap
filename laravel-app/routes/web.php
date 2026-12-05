@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NewsletterController;
@@ -111,6 +112,8 @@ Route::post('/newsletter', [NewsletterController::class, 'store'])->name('newsle
 Route::view('/offline', 'offline')->name('offline');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/lacak-booking', [BookingController::class, 'track'])->name('bookings.track');
+Route::get('/kontak', [ContactController::class, 'show'])->name('contact.show');
+Route::post('/kontak', [ContactController::class, 'store'])->name('contact.store');
 
 // Auth Routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -211,5 +214,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('/promos/{id}', [AdminController::class, 'destroyPromo'])->name('promos.destroy');
         Route::get('/bookings', [AdminController::class, 'bookings'])->name('bookings');
         Route::get('/bookings/export', [AdminController::class, 'exportBookings'])->name('bookings.export');
+        Route::get('/messages', [AdminController::class, 'messages'])->name('messages');
+        Route::put('/messages/{id}/resolve', [AdminController::class, 'resolveMessage'])->name('messages.resolve');
+        Route::get('/subscribers/export', [AdminController::class, 'exportSubscribers'])->name('subscribers.export');
     });
 });
