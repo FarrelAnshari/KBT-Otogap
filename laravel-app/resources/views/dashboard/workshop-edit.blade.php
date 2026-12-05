@@ -56,6 +56,13 @@
             </div>
           </div>
           <div class="form-group">
+            <label for="wImageUrl">Atau Gunakan URL Foto Publik Bengkel (Google / CDN)</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="wImageUrl" type="url" name="image_url" value="{{ old('image_url', str_starts_with((string) $workshop->image, 'http') ? $workshop->image : '') }}" placeholder="https://..." style="flex:1;min-width:220px;">
+              <a href="{{ $workshop->google_maps_search_url }}" target="_blank" rel="noopener" class="btn btn--outline btn--sm">Lihat di Google Maps</a>
+            </div>
+          </div>
+          <div class="form-group">
             <label for="wGallery">Foto Galeri Tambahan (Opsional, maks. 3 foto)</label>
             <input id="wGallery" type="file" name="gallery[]" accept="image/*" multiple>
           </div>

@@ -45,12 +45,19 @@
             </td>
             <td><span class="badge badge--{{ $w->is_verified ? 'green' : 'yellow' }}">{{ $w->is_verified ? 'Terverifikasi' : 'Belum' }}</span></td>
             <td>
-              <form action="{{ route('admin.workshops.verify', $w->id) }}" method="POST" style="display:inline;">
-                @csrf @method('PUT')
-                <button type="submit" class="btn {{ $w->is_verified ? 'btn--danger-soft' : 'btn--success' }} btn--sm">
-                  {{ $w->is_verified ? 'Cabut Verifikasi' : 'Verifikasi' }}
-                </button>
-              </form>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <form action="{{ route('admin.workshops.verify', $w->id) }}" method="POST" style="display:inline;">
+                  @csrf @method('PUT')
+                  <button type="submit" class="btn {{ $w->is_verified ? 'btn--danger-soft' : 'btn--success' }} btn--sm">
+                    {{ $w->is_verified ? 'Cabut Verifikasi' : 'Verifikasi' }}
+                  </button>
+                </form>
+                <form action="{{ route('admin.workshops.syncPhoto', $w->id) }}" method="POST" style="display:inline;">
+                  @csrf
+                  <button type="submit" class="btn btn--outline btn--sm" title="Ambil foto resmi via Google Places API">Sync Foto Google</button>
+                </form>
+                <a href="{{ $w->google_maps_search_url }}" target="_blank" rel="noopener" class="btn btn--outline btn--sm">Maps</a>
+              </div>
             </td>
           </tr>
           @endforeach

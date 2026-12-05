@@ -214,6 +214,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/users/{id}', [AdminController::class, 'updateUser'])->name('users.update');
         Route::get('/workshops', [AdminController::class, 'workshops'])->name('workshops');
         Route::put('/workshops/{id}/verify', [AdminController::class, 'verifyWorkshop'])->name('workshops.verify');
+        Route::post('/workshops/{id}/sync-photo', [AdminController::class, 'syncGooglePhoto'])->name('workshops.syncPhoto');
         Route::get('/categories', [AdminController::class, 'categories'])->name('categories');
         Route::post('/categories', [AdminController::class, 'storeCategory'])->name('categories.store');
         Route::delete('/categories/{id}', [AdminController::class, 'destroyCategory'])->name('categories.destroy');

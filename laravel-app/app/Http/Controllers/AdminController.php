@@ -171,6 +171,14 @@ class AdminController extends Controller
         return back()->with('success', $workshop->is_verified ? 'Bengkel diverifikasi.' : 'Verifikasi dicabut.');
     }
 
+    public function syncGooglePhoto($id, \App\Services\GooglePlacesPhotoService $photoService)
+    {
+        $workshop = Workshop::with('city')->findOrFail($id);
+        $res = $photoService->syncForWorkshop($workshop, true);
+
+        return back()->with($res['ok'] ? 'success' : 'error', $res['message']);
+    }
+
     public function categories()
     {
         $categories = ServiceCategory::all();

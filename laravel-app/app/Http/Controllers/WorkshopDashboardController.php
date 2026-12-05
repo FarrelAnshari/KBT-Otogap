@@ -170,6 +170,7 @@ class WorkshopDashboardController extends Controller
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
+            'image_url' => 'nullable|url|max:500',
             'gallery' => 'nullable|array|max:3',
             'gallery.*' => 'image|mimes:jpg,jpeg,png,webp|max:3072',
         ]);
@@ -180,10 +181,12 @@ class WorkshopDashboardController extends Controller
             $data['longitude'] = $request->filled('longitude') ? $request->longitude : null;
 
             if ($request->hasFile('image')) {
-                if ($workshop->image && Storage::disk('public')->exists($workshop->image)) {
+                if ($workshop->image && !str_starts_with((string) $workshop->image, 'http') && Storage::disk('public')->exists($workshop->image)) {
                     Storage::disk('public')->delete($workshop->image);
                 }
                 $data['image'] = $request->file('image')->store('workshops', 'public');
+            } elseif ($request->filled('image_url')) {
+                $data['image'] = trim($request->input('image_url'));
             }
 
             if ($request->hasFile('gallery')) {

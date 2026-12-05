@@ -111,10 +111,19 @@ class Workshop extends Model
     public function getImageUrlAttribute(): string
     {
         if ($this->image) {
-            return asset('storage/' . $this->image);
+            if (str_starts_with((string) $this->image, 'http://') || str_starts_with((string) $this->image, 'https://')) {
+                return (string) $this->image;
+            }
+            return asset('storage/' . ltrim((string) $this->image, '/'));
         }
         $images = self::verifiedPlaceholderImages();
         return $images[$this->id % count($images)];
+    }
+
+    public function getGoogleMapsSearchUrlAttribute(): string
+    {
+        $query = trim($this->name . ' ' . ($this->city?->name ?? '') . ' ' . $this->address);
+        return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($query);
     }
 
     public function getGalleryUrlsAttribute(): array
