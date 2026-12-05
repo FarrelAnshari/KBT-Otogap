@@ -109,3 +109,12 @@ Membuat pesanan servis baru dengan validasi kapasitas slot (`< 2` antrean per sl
 | `GET /api/activities?days=7` | Statistik kunjungan harian & `unique_visitors` dari tabel `activities` |
 | `GET /api/analytics/overview?days=7` | Grafik kunjungan, `top_pages`, distribusi `user_types`, dan ringkasan `stats` |
 | `GET /api/analytics/recent-activity?limit=10` | Daftar `WebsiteVisit` terbaru |
+
+## Autentikasi Token (Laravel Sanctum)
+
+- `POST /api/register` dan `POST /api/login` mengembalikan `token`.
+- Kirim header `Authorization: Bearer <token>` pada rute terproteksi (`/api/user`, `/api/bookings`, dst.).
+- `POST /api/logout` mencabut token yang sedang dipakai.
+- Token kedaluwarsa otomatis sesuai `SANCTUM_TOKEN_EXPIRATION` (menit, default 10080 = 7 hari).
+- `/api/bookings` hanya untuk peran `customer`; `/api/analytics/*` dan `/api/activities` hanya untuk `admin`.
+
