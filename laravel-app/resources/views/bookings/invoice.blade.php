@@ -170,5 +170,60 @@ $backUrl = match(auth()->user()->role) {
       </div>
     @endif
   </article>
+
+  @php
+    $bookingMessages = \Illuminate\Support\Facades\Schema::hasTable('booking_messages')
+        ? $booking->messages()->with('user')->get()
+        : collect();
+  @endphp
+
+  <div id="booking-messages" class="card no-print" style="max-width:780px;margin:20px auto 0;padding:24px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <i data-lucide="messages-square" class="icon-sm" style="color:var(--accent);"></i>
+        <h2 style="font-size:1.05rem;margin:0;">Diskusi &amp; Tanya Mekanik</h2>
+      </div>
+      <span class="badge badge--gray tabular-nums">{{ $bookingMessages->count() }} pesan</span>
+    </div>
+
+    @if($errors->has('body'))
+      <div class="alert alert--error" style="margin-bottom:12px;">
+        <p>{{ $errors->first('body') }}</p>
+      </div>
+    @endif
+
+    @if($bookingMessages->count())
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
+        @foreach($bookingMessages as $msg)
+          <div style="padding:12px 14px;border-radius:10px;background:var(--surface-page);border:1px solid var(--border-crisp);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:0.9rem;">{{ $msg->user?->name ?? 'Pengguna' }}</strong>
+                <span class="badge badge--{{ $msg->role_badge_color }}" style="font-size:0.7rem;">{{ $msg->role_label }}</span>
+              </div>
+              <span class="tabular-nums" style="font-size:0.78rem;color:var(--ink-muted);">{{ $msg->created_at?->format('d M Y H:i') }}</span>
+            </div>
+            <p style="margin:0;font-size:0.9rem;color:var(--ink-primary);white-space:pre-line;">{{ $msg->body }}</p>
+          </div>
+        @endforeach
+      </div>
+    @else
+      <p style="font-size:0.86rem;color:var(--ink-muted);margin-bottom:16px;">Belum ada pesan diskusi. Gunakan formulir di bawah untuk menanyakan estimasi sparepart, keluhan tambahan, atau progres pengerjaan.</p>
+    @endif
+
+    <form method="POST" action="{{ route('bookings.messages.store', $booking->id) }}" class="auth-form">
+      @csrf
+      <div class="form-group">
+        <label for="bookingMessageBody">Kirim Pesan</label>
+        <textarea id="bookingMessageBody" name="body" rows="2" maxlength="1000" required placeholder="Tulis pertanyaan atau update pengerjaan servis...">{{ old('body') }}</textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="submit" class="btn btn--primary btn--sm">
+          <i data-lucide="send" class="icon-sm"></i>
+          <span>Kirim Pesan</span>
+        </button>
+      </div>
+    </form>
+  </div>
 </section>
 @endsection
