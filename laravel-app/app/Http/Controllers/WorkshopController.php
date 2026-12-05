@@ -135,6 +135,8 @@ class WorkshopController extends Controller
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')
             ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
+            ->withMin('services', 'price')
             ->take(100)
             ->get()
             ->map(function (Workshop $w) use ($hasUserLocation) {
@@ -162,7 +164,11 @@ class WorkshopController extends Controller
             })
             ->values();
 
-        $workshops = $query->withCount('reviews')->paginate(8)->withQueryString();
+        $workshops = $query->withCount('reviews')
+            ->withAvg('reviews', 'rating')
+            ->withMin('services', 'price')
+            ->paginate(8)
+            ->withQueryString();
 
         $cities = City::all();
         $categories = ServiceCategory::all();

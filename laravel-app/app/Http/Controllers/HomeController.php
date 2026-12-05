@@ -15,8 +15,10 @@ class HomeController extends Controller
     {
         $categories = ServiceCategory::withCount('services')->get();
         $workshops = Workshop::active()
-            ->with(['city', 'district', 'reviews'])
+            ->with(['city', 'district'])
             ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
+            ->withMin('services', 'price')
             ->orderByDesc('is_verified')
             ->take(6)
             ->get();

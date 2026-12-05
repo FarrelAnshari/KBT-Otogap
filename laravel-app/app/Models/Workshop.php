@@ -71,20 +71,41 @@ class Workshop extends Model
         return $this->hasMany(Favorite::class);
     }
 
-    // Accessors
+    // Accessors (read preloaded aggregates or eager-loaded relations first to avoid N+1 queries)
     public function getAvgRatingAttribute(): float
     {
-        return round($this->reviews()->avg('rating') ?? 0, 1);
+        if (array_key_exists('reviews_avg_rating', $this->attributes)) {
+            return round((float) ($this->attributes['reviews_avg_rating'] ?? 0), 1);
+        }
+        if ($this->relationLoaded('reviews')) {
+            return round((float) ($this->reviews->avg('rating') ?? 0), 1);
+        }
+        return round((float) ($this->reviews()->avg('rating') ?? 0), 1);
     }
 
     public function getReviewCountAttribute(): int
     {
+        if (array_key_exists('reviews_count', $this->attributes)) {
+            return (int) $this->attributes['reviews_count'];
+        }
+        if ($this->relationLoaded('reviews')) {
+            return $this->reviews->count();
+        }
         return $this->reviews()->count();
     }
 
     public function getMinPriceAttribute(): ?int
     {
-        return $this->services()->min('price');
+        if (array_key_exists('services_min_price', $this->attributes)) {
+            $val = $this->attributes['services_min_price'];
+            return $val !== null ? (int) $val : null;
+        }
+        if ($this->relationLoaded('services')) {
+            $min = $this->services->min('price');
+            return $min !== null ? (int) $min : null;
+        }
+        $min = $this->services()->min('price');
+        return $min !== null ? (int) $min : null;
     }
 
     public function getImageUrlAttribute(): string
