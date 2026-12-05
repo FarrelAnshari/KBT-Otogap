@@ -7,27 +7,33 @@
 </div>
 
 <aside class="sidebar" aria-label="Menu Customer">
-  <p class="sidebar__title">Menu Customer</p>
+  <p class="sidebar__title">Utama</p>
   <a href="{{ route('customer.dashboard') }}" class="sidebar__link {{ request()->routeIs('customer.dashboard') ? 'is-active' : '' }}">
     <i data-lucide="layout-dashboard" class="icon"></i> <span>Dashboard</span>
   </a>
-  <a href="{{ route('customer.bookings') }}" class="sidebar__link {{ request()->routeIs('customer.bookings') ? 'is-active' : '' }}">
+
+  <div class="sidebar__divider"></div>
+  <p class="sidebar__title">Aktivitas Saya</p>
+  <a href="{{ route('customer.bookings') }}" class="sidebar__link {{ request()->routeIs('customer.bookings*') ? 'is-active' : '' }}">
     <i data-lucide="calendar-check" class="icon"></i> <span>Booking Saya</span>
-  </a>
-  <a href="{{ route('customer.favorites') }}" class="sidebar__link {{ request()->routeIs('customer.favorites') ? 'is-active' : '' }}">
-    <i data-lucide="heart" class="icon"></i> <span>Favorit</span>
-  </a>
-  <a href="{{ route('customer.vehicles') }}" class="sidebar__link {{ request()->routeIs('customer.vehicles*') ? 'is-active' : '' }}">
-    <i data-lucide="car" class="icon"></i> <span>Kendaraan</span>
   </a>
   <a href="{{ route('customer.service-history') }}" class="sidebar__link {{ request()->routeIs('customer.service-history') ? 'is-active' : '' }}">
     <i data-lucide="book-open" class="icon"></i> <span>Buku Servis</span>
   </a>
+  <a href="{{ route('customer.vehicles') }}" class="sidebar__link {{ request()->routeIs('customer.vehicles*') ? 'is-active' : '' }}">
+    <i data-lucide="car" class="icon"></i> <span>Garasi Kendaraan</span>
+  </a>
+  <a href="{{ route('customer.favorites') }}" class="sidebar__link {{ request()->routeIs('customer.favorites') ? 'is-active' : '' }}">
+    <i data-lucide="heart" class="icon"></i> <span>Bengkel Favorit</span>
+  </a>
+
+  <div class="sidebar__divider"></div>
+  <p class="sidebar__title">Akun</p>
   <a href="{{ route('profile.edit') }}" class="sidebar__link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
-    <i data-lucide="user" class="icon"></i> <span>Profil</span>
+    <i data-lucide="user" class="icon"></i> <span>Profil Saya</span>
   </a>
   <a href="{{ route('home') }}" class="sidebar__link">
-    <i data-lucide="home" class="icon"></i> <span>Beranda</span>
+    <i data-lucide="external-link" class="icon"></i> <span>Situs Publik</span>
   </a>
 </aside>
 
@@ -43,23 +49,23 @@
       <a href="{{ route('customer.dashboard') }}" class="sidebar__link {{ request()->routeIs('customer.dashboard') ? 'is-active' : '' }}">
         <i data-lucide="layout-dashboard" class="icon"></i> <span>Dashboard</span>
       </a>
-      <a href="{{ route('customer.bookings') }}" class="sidebar__link {{ request()->routeIs('customer.bookings') ? 'is-active' : '' }}">
+      <a href="{{ route('customer.bookings') }}" class="sidebar__link {{ request()->routeIs('customer.bookings*') ? 'is-active' : '' }}">
         <i data-lucide="calendar-check" class="icon"></i> <span>Booking Saya</span>
-      </a>
-      <a href="{{ route('customer.favorites') }}" class="sidebar__link {{ request()->routeIs('customer.favorites') ? 'is-active' : '' }}">
-        <i data-lucide="heart" class="icon"></i> <span>Favorit</span>
-      </a>
-      <a href="{{ route('customer.vehicles') }}" class="sidebar__link {{ request()->routeIs('customer.vehicles*') ? 'is-active' : '' }}">
-        <i data-lucide="car" class="icon"></i> <span>Kendaraan</span>
       </a>
       <a href="{{ route('customer.service-history') }}" class="sidebar__link {{ request()->routeIs('customer.service-history') ? 'is-active' : '' }}">
         <i data-lucide="book-open" class="icon"></i> <span>Buku Servis</span>
       </a>
+      <a href="{{ route('customer.vehicles') }}" class="sidebar__link {{ request()->routeIs('customer.vehicles*') ? 'is-active' : '' }}">
+        <i data-lucide="car" class="icon"></i> <span>Garasi Kendaraan</span>
+      </a>
+      <a href="{{ route('customer.favorites') }}" class="sidebar__link {{ request()->routeIs('customer.favorites') ? 'is-active' : '' }}">
+        <i data-lucide="heart" class="icon"></i> <span>Bengkel Favorit</span>
+      </a>
       <a href="{{ route('profile.edit') }}" class="sidebar__link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
-        <i data-lucide="user" class="icon"></i> <span>Profil</span>
+        <i data-lucide="user" class="icon"></i> <span>Profil Saya</span>
       </a>
       <a href="{{ route('home') }}" class="sidebar__link">
-        <i data-lucide="home" class="icon"></i> <span>Beranda</span>
+        <i data-lucide="external-link" class="icon"></i> <span>Situs Publik</span>
       </a>
     </nav>
   </div>
