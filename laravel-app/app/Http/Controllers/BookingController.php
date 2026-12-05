@@ -125,6 +125,15 @@ class BookingController extends Controller
                 'total_price' => $finalTotal,
             ]);
 
+            if ($appliedPromoCode) {
+                try {
+                    if (\Illuminate\Support\Facades\Schema::hasTable('promos')) {
+                        \App\Models\Promo::where('code', $appliedPromoCode)->increment('used_count');
+                    }
+                } catch (\Throwable $e) {
+                }
+            }
+
             foreach ($serviceData as $detail) {
                 BookingDetail::create(array_merge($detail, ['booking_id' => $booking->id]));
             }

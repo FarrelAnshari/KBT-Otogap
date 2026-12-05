@@ -8,6 +8,7 @@ use App\Models\City;
 use App\Models\District;
 use App\Models\Favorite;
 use App\Models\PaymentMethod;
+use App\Models\Promo;
 use App\Models\Review;
 use App\Models\Service;
 use App\Models\ServiceCategory;
@@ -315,6 +316,43 @@ class DatabaseSeeder extends Seeder
                 Favorite::create(['user_id' => $userId, 'workshop_id' => $workshopId]);
             }
             $attempts++;
+        }
+
+        // 11. Default Promos
+        $defaultPromos = [
+            [
+                'code' => 'HEMAT20',
+                'title' => 'Diskon 20% Servis Berkala (maks. Rp100.000)',
+                'discount_type' => 'percent',
+                'discount_value' => 20,
+                'max_discount' => 100000,
+                'min_subtotal' => 0,
+                'first_booking_only' => false,
+                'is_active' => true,
+            ],
+            [
+                'code' => 'SERVIS10',
+                'title' => 'Diskon 10% Semua Layanan (maks. Rp50.000)',
+                'discount_type' => 'percent',
+                'discount_value' => 10,
+                'max_discount' => 50000,
+                'min_subtotal' => 0,
+                'first_booking_only' => false,
+                'is_active' => true,
+            ],
+            [
+                'code' => 'OTOGAP50',
+                'title' => 'Potongan Rp50.000 Pengguna Baru (min. Rp100.000)',
+                'discount_type' => 'fixed',
+                'discount_value' => 50000,
+                'max_discount' => null,
+                'min_subtotal' => 100000,
+                'first_booking_only' => true,
+                'is_active' => true,
+            ],
+        ];
+        foreach ($defaultPromos as $promoData) {
+            Promo::firstOrCreate(['code' => $promoData['code']], $promoData);
         }
     }
 }

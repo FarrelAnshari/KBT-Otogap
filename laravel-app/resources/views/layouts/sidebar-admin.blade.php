@@ -23,6 +23,9 @@
   <a href="{{ route('admin.cities') }}" class="sidebar__link {{ request()->routeIs('admin.cities*') ? 'is-active' : '' }}">
     <i data-lucide="map-pin" class="icon"></i> <span>Kota</span>
   </a>
+  <a href="{{ route('admin.promos') }}" class="sidebar__link {{ request()->routeIs('admin.promos*') ? 'is-active' : '' }}">
+    <i data-lucide="tag" class="icon"></i> <span>Promo</span>
+  </a>
   <a href="{{ route('admin.bookings') }}" class="sidebar__link {{ request()->routeIs('admin.bookings*') ? 'is-active' : '' }}">
     <i data-lucide="clipboard-list" class="icon"></i> <span>Semua Booking</span>
   </a>
@@ -57,6 +60,9 @@
       </a>
       <a href="{{ route('admin.cities') }}" class="sidebar__link {{ request()->routeIs('admin.cities*') ? 'is-active' : '' }}">
         <i data-lucide="map-pin" class="icon"></i> <span>Kota</span>
+      </a>
+      <a href="{{ route('admin.promos') }}" class="sidebar__link {{ request()->routeIs('admin.promos*') ? 'is-active' : '' }}">
+        <i data-lucide="tag" class="icon"></i> <span>Promo</span>
       </a>
       <a href="{{ route('admin.bookings') }}" class="sidebar__link {{ request()->routeIs('admin.bookings*') ? 'is-active' : '' }}">
         <i data-lucide="clipboard-list" class="icon"></i> <span>Semua Booking</span>

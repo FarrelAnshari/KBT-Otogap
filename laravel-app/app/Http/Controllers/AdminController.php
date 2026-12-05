@@ -6,6 +6,7 @@ use App\Models\Activity;
 use App\Models\Booking;
 use App\Models\City;
 use App\Models\Favorite;
+use App\Models\Promo;
 use App\Models\Review;
 use App\Models\ServiceCategory;
 use App\Models\Vehicle;
@@ -149,5 +150,54 @@ class AdminController extends Controller
     {
         $bookings = Booking::with('user', 'workshop')->orderByDesc('created_at')->paginate(20);
         return view('dashboard.admin-bookings', compact('bookings'));
+    }
+
+    public function promos()
+    {
+        $promos = Promo::orderByDesc('created_at')->get();
+        return view('dashboard.admin-promos', compact('promos'));
+    }
+
+    public function storePromo(Request $request)
+    {
+        $request->validate([
+            'code' => 'required|string|max:40|unique:promos,code',
+            'title' => 'required|string|max:120',
+            'discount_type' => 'required|in:percent,fixed',
+            'discount_value' => 'required|integer|min:1',
+            'max_discount' => 'nullable|integer|min:1',
+            'min_subtotal' => 'nullable|integer|min:0',
+            'usage_limit' => 'nullable|integer|min:1',
+            'expires_at' => 'nullable|date',
+        ]);
+
+        Promo::create([
+            'code' => strtoupper(trim($request->code)),
+            'title' => trim($request->title),
+            'discount_type' => $request->discount_type,
+            'discount_value' => (int) $request->discount_value,
+            'max_discount' => $request->max_discount ? (int) $request->max_discount : null,
+            'min_subtotal' => (int) ($request->min_subtotal ?? 0),
+            'first_booking_only' => $request->boolean('first_booking_only'),
+            'usage_limit' => $request->usage_limit ? (int) $request->usage_limit : null,
+            'is_active' => true,
+            'expires_at' => $request->expires_at ?: null,
+        ]);
+
+        return redirect()->route('admin.promos')->with('success', 'Kode promo berhasil dibuat.');
+    }
+
+    public function togglePromo($id)
+    {
+        $promo = Promo::findOrFail($id);
+        $promo->update(['is_active' => !$promo->is_active]);
+
+        return redirect()->route('admin.promos')->with('success', 'Status promo ' . $promo->code . ' diperbarui.');
+    }
+
+    public function destroyPromo($id)
+    {
+        Promo::findOrFail($id)->delete();
+        return redirect()->route('admin.promos')->with('success', 'Kode promo berhasil dihapus.');
     }
 }

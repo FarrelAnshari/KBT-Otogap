@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Models\Booking;
+use App\Models\Promo;
+use Illuminate\Support\Facades\Schema;
 
 class PromoCode
 {
@@ -26,6 +28,63 @@ class PromoCode
                 'discount' => 0,
                 'message' => 'Pilih minimal satu layanan sebelum menerapkan promo.',
             ];
+        }
+
+        try {
+            if (Schema::hasTable('promos') && Promo::exists()) {
+                $promo = Promo::where('code', $code)->first();
+                if (!$promo) {
+                    return [
+                        'valid' => false,
+                        'code' => null,
+                        'discount' => 0,
+                        'message' => 'Kode promo tidak ditemukan atau sudah berakhir.',
+                    ];
+                }
+
+                if (!$promo->isUsableNow()) {
+                    return [
+                        'valid' => false,
+                        'code' => null,
+                        'discount' => 0,
+                        'message' => 'Kode promo tidak aktif, kedaluwarsa, atau kuota penggunaan telah habis.',
+                    ];
+                }
+
+                if ($promo->first_booking_only) {
+                    $hasPrior = Booking::where('user_id', $userId)
+                        ->where('status', '!=', 'cancelled')
+                        ->exists();
+                    if ($hasPrior) {
+                        return [
+                            'valid' => false,
+                            'code' => null,
+                            'discount' => 0,
+                            'message' => 'Kode ' . $promo->code . ' hanya berlaku untuk booking pertama Anda.',
+                        ];
+                    }
+                }
+
+                if ($promo->min_subtotal > 0 && $subtotal < $promo->min_subtotal) {
+                    return [
+                        'valid' => false,
+                        'code' => null,
+                        'discount' => 0,
+                        'message' => 'Minimal transaksi Rp' . number_format($promo->min_subtotal, 0, ',', '.') . ' untuk kode ' . $promo->code . '.',
+                    ];
+                }
+
+                $discount = $promo->calculateDiscount($subtotal);
+
+                return [
+                    'valid' => true,
+                    'code' => $promo->code,
+                    'discount' => $discount,
+                    'message' => 'Promo ' . $promo->code . ' diterapkan (' . $promo->title . ').',
+                ];
+            }
+        } catch (\Throwable $e) {
+            // Fall through to built-in rules when running without database connection (e.g. unit tests)
         }
 
         if ($code === 'HEMAT20') {
