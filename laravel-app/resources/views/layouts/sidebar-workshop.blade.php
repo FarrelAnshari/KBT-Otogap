@@ -17,6 +17,9 @@
   <a href="{{ route('workshop.bookings') }}" class="sidebar__link {{ request()->routeIs('workshop.bookings*') ? 'is-active' : '' }}">
     <i data-lucide="clipboard-list" class="icon"></i> <span>Booking Masuk</span>
   </a>
+  <a href="{{ route('workshop.calendar') }}" class="sidebar__link {{ request()->routeIs('workshop.calendar*') ? 'is-active' : '' }}">
+    <i data-lucide="calendar-days" class="icon"></i> <span>Kalender Antrean</span>
+  </a>
   <a href="{{ route('workshop.services') }}" class="sidebar__link {{ request()->routeIs('workshop.services*') ? 'is-active' : '' }}">
     <i data-lucide="wrench" class="icon"></i> <span>Layanan &amp; Tarif</span>
   </a>
@@ -51,6 +54,9 @@
       </a>
       <a href="{{ route('workshop.bookings') }}" class="sidebar__link {{ request()->routeIs('workshop.bookings*') ? 'is-active' : '' }}">
         <i data-lucide="clipboard-list" class="icon"></i> <span>Booking Masuk</span>
+      </a>
+      <a href="{{ route('workshop.calendar') }}" class="sidebar__link {{ request()->routeIs('workshop.calendar*') ? 'is-active' : '' }}">
+        <i data-lucide="calendar-days" class="icon"></i> <span>Kalender Antrean</span>
       </a>
       <a href="{{ route('workshop.services') }}" class="sidebar__link {{ request()->routeIs('workshop.services*') ? 'is-active' : '' }}">
         <i data-lucide="wrench" class="icon"></i> <span>Layanan &amp; Tarif</span>

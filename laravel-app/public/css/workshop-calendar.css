@@ -1,0 +1,178 @@
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 16px;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.cal-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cal-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+  border: 1px solid var(--border-crisp);
+}
+
+.cal-swatch--empty { background: var(--surface-card); }
+.cal-swatch--open { background: rgba(16, 185, 129, 0.22); border-color: #10B981; }
+.cal-swatch--busy { background: rgba(245, 158, 11, 0.22); border-color: #F59E0B; }
+.cal-swatch--full { background: rgba(217, 78, 31, 0.22); border-color: var(--accent); }
+.cal-swatch--closed { background: var(--surface-subtle); }
+
+.cal-grid-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-crisp);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.cal-table {
+  width: 100%;
+  min-width: 920px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.cal-table th,
+.cal-table td {
+  border-bottom: 1px solid var(--border-crisp);
+  border-right: 1px solid var(--border-crisp);
+  vertical-align: top;
+}
+
+.cal-table th:last-child,
+.cal-table td:last-child {
+  border-right: 0;
+}
+
+.cal-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.cal-time-col {
+  width: 78px;
+  text-align: center;
+  padding: 12px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  background: var(--surface-page);
+}
+
+.cal-day-head {
+  padding: 10px 10px;
+  background: var(--surface-page);
+  text-align: left;
+}
+
+.cal-day-head.is-today {
+  background: rgba(217, 78, 31, 0.08);
+  border-bottom: 2px solid var(--accent);
+}
+
+.cal-day-head.is-closed {
+  opacity: 0.72;
+}
+
+.cal-day-head__title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--ink-primary);
+}
+
+.cal-day-head__sub {
+  margin-top: 3px;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cal-cell {
+  padding: 8px;
+  min-height: 76px;
+  transition: background-color 150ms ease;
+}
+
+.cal-cell--open { background: rgba(16, 185, 129, 0.05); }
+.cal-cell--busy { background: rgba(245, 158, 11, 0.07); }
+.cal-cell--full { background: rgba(217, 78, 31, 0.09); }
+.cal-cell--closed {
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+}
+
+.cal-cell__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.cal-cap-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border-crisp);
+  background: var(--surface-page);
+  color: var(--ink-secondary);
+}
+
+.cal-cap-pill--full {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.cal-booking-chip {
+  display: block;
+  padding: 6px 8px;
+  margin-top: 5px;
+  border-radius: 7px;
+  background: var(--surface-page);
+  border: 1px solid var(--border-crisp);
+  text-decoration: none;
+  color: var(--ink-primary);
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.cal-booking-chip:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.cal-booking-chip__name {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-booking-chip__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 0.71rem;
+  color: var(--ink-secondary);
+}
