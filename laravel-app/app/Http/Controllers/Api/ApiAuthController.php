@@ -3,25 +3,27 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class ApiAuthController extends Controller
 {
     public function register(Request $request)
     {
+        $name = $request->input('name', $request->input('nama'));
+        $request->merge(['name' => $name]);
+
         $request->validate([
-            'nama' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:6',
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email',
+            'password' => 'required|string|min:8',
         ]);
 
         $user = User::create([
-            'nama' => $request->nama,
+            'name' => $request->name,
             'email' => $request->email,
-            'password' => Hash::make($request->password),
+            'password' => $request->password,
             'role' => 'customer',
         ]);
 
@@ -30,7 +32,7 @@ class ApiAuthController extends Controller
         return response()->json([
             'user' => [
                 'id' => $user->id,
-                'nama' => $user->nama,
+                'name' => $user->name,
                 'email' => $user->email,
                 'role' => $user->role,
             ],
@@ -49,8 +51,14 @@ class ApiAuthController extends Controller
 
         if (!$user || !Hash::check($request->password, $user->password)) {
             return response()->json([
-                'message' => 'Email atau password salah',
+                'message' => 'Email atau password salah.',
             ], 401);
+        }
+
+        if (!$user->is_active) {
+            return response()->json([
+                'message' => 'Akun Anda telah dinonaktifkan.',
+            ], 403);
         }
 
         $token = $user->createToken('otogap-token')->plainTextToken;
@@ -58,7 +66,7 @@ class ApiAuthController extends Controller
         return response()->json([
             'user' => [
                 'id' => $user->id,
-                'nama' => $user->nama,
+                'name' => $user->name,
                 'email' => $user->email,
                 'role' => $user->role,
             ],
@@ -68,20 +76,23 @@ class ApiAuthController extends Controller
 
     public function logout(Request $request)
     {
-        $request->user()->currentAccessToken()->delete();
+        $request->user()->currentAccessToken()?->delete();
 
         return response()->json([
-            'message' => 'Logout berhasil',
+            'message' => 'Logout berhasil.',
         ]);
     }
 
     public function user(Request $request)
     {
+        $user = $request->user();
+
         return response()->json([
-            'id' => $request->user()->id,
-            'nama' => $request->user()->nama,
-            'email' => $request->user()->email,
-            'role' => $request->user()->role,
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->role,
+            'phone' => $user->phone,
         ]);
     }
 }
