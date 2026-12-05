@@ -1,0 +1,22 @@
+{
+  "name": "OtoGap — Platform Pencarian & Booking Bengkel",
+  "short_name": "OtoGap",
+  "description": "Temukan bengkel mobil dan motor terverifikasi terdekat di peta interaktif, cek estimasi tarif, dan booking servis secara online.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F5F2",
+  "theme_color": "#16181D",
+  "lang": "id-ID",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="description" content="@yield('meta_description', 'OtoGap adalah platform pencarian bengkel mobil dan motor terverifikasi dengan peta interaktif, estimasi biaya transparan, dan booking servis online.')">
+  <meta name="theme-color" content="#16181D">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OtoGap">
+  <meta property="og:title" content="@yield('title', 'OtoGap') — OtoGap">
+  <meta property="og:description" content="@yield('meta_description', 'Temukan bengkel terverifikasi terdekat di peta interaktif, bandingkan estimasi tarif, dan booking servis tanpa antre.')">
+  <meta property="og:image" content="{{ asset('logo.png') }}">
+  <link rel="manifest" href="{{ asset('manifest.json') }}">
   <title>@yield('title', 'OtoGap') — OtoGap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
