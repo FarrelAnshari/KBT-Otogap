@@ -273,6 +273,43 @@ $todayKeys = [
             @if($review->comment)
             <p style="color:var(--ink-secondary);font-size:0.9rem;line-height:1.55;">{{ $review->comment }}</p>
             @endif
+            @auth
+              @if((int) $review->user_id === (int) auth()->id())
+                <div style="margin-top:10px;display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+                  <details style="flex:1;min-width:220px;">
+                    <summary class="btn btn--outline btn--sm" style="list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+                      <i data-lucide="pencil" class="icon-sm"></i>
+                      <span>Edit Ulasan</span>
+                    </summary>
+                    <form action="{{ route('reviews.update', $review->id) }}" method="POST" class="auth-form" style="margin-top:10px;padding:12px;border:1px solid var(--border-crisp);border-radius:var(--radius-sm);background:var(--surface-muted);">
+                      @csrf
+                      @method('PUT')
+                      <div class="form-group" style="margin-bottom:8px;">
+                        <label>Rating</label>
+                        <select name="rating" required>
+                          @for($r = 5; $r >= 1; $r--)
+                            <option value="{{ $r }}" {{ (int) $review->rating === $r ? 'selected' : '' }}>{{ $r }} Bintang</option>
+                          @endfor
+                        </select>
+                      </div>
+                      <div class="form-group" style="margin-bottom:8px;">
+                        <label>Komentar</label>
+                        <textarea name="comment" rows="2" maxlength="1000" required>{{ $review->comment }}</textarea>
+                      </div>
+                      <button type="submit" class="btn btn--primary btn--sm">Simpan Perubahan</button>
+                    </form>
+                  </details>
+                  <form action="{{ route('reviews.destroy', $review->id) }}" method="POST" onsubmit="return confirm('Hapus ulasan Anda ini?')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn--danger-soft btn--sm">
+                      <i data-lucide="trash-2" class="icon-sm"></i>
+                      <span>Hapus</span>
+                    </button>
+                  </form>
+                </div>
+              @endif
+            @endauth
             @if($review->workshop_reply)
             <div style="margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--surface-muted);border-left:3px solid var(--accent);">
               <div style="font-size:0.78rem;font-weight:700;color:var(--ink-primary);margin-bottom:3px;">
