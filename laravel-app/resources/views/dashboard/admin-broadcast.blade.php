@@ -45,7 +45,10 @@
       </form>
     </div>
 
-    <h2 class="section-heading"><i data-lucide="shield-alert" class="icon" style="color:var(--accent);"></i> Riwayat Audit Aktivitas Admin</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+      <h2 class="section-heading" style="margin-bottom:0;"><i data-lucide="shield-alert" class="icon" style="color:var(--accent);"></i> Riwayat Audit Aktivitas Admin</h2>
+      <a href="{{ route('admin.auditLogs') }}" class="link-action" style="font-size:0.86rem;">Lihat semua &amp; filter</a>
+    </div>
     <div tabindex="0" role="region" aria-label="Audit log aktivitas admin" class="table-wrapper">
       <table>
         <thead>
