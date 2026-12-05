@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('style.css?v=9') }}">
+  <link rel="stylesheet" href="{{ asset('style.css?v=10') }}">
   <link rel="stylesheet" href="{{ asset('css/dashboard.css?v=3') }}">
   <script>
     (function() {
@@ -105,18 +105,21 @@
           </div>
         </div>
 
-        <a href="{{ route('dashboard') }}" class="nav-user-pill">
+        <span class="nav-divider" aria-hidden="true"></span>
+
+        <a href="{{ route('dashboard') }}" class="nav-user-pill" title="Buka Dashboard">
           <span class="nav-user-avatar">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</span>
-          <span>{{ Auth::user()->name }}</span>
+          <span class="nav-user-name">{{ Auth::user()->name }}</span>
         </a>
-        <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+        <form action="{{ route('logout') }}" method="POST" style="display:inline-flex;">
           @csrf
-          <button type="submit" class="btn btn--outline btn--sm">
+          <button type="submit" class="nav-logout-btn" title="Keluar dari akun">
             <i data-lucide="log-out" class="icon-sm"></i>
             <span>Keluar</span>
           </button>
         </form>
       @else
+        <span class="nav-divider" aria-hidden="true"></span>
         <a href="{{ route('login') }}" class="btn btn--ghost btn--sm">Masuk</a>
         <a href="{{ route('register') }}" class="btn btn--primary btn--sm">Daftar</a>
       @endauth
