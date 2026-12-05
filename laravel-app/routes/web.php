@@ -21,7 +21,32 @@ Route::get('/bengkel/bandingkan', [WorkshopController::class, 'compare'])->name(
 Route::get('/bengkel/{slug}', [WorkshopController::class, 'show'])->name('workshops.show');
 Route::get('/layanan', function () {
     $categories = \App\Models\ServiceCategory::withCount('services')->get();
-    return view('layanan', compact('categories'));
+    $estimatorData = [];
+
+    foreach ($categories as $cat) {
+        $byType = [];
+        foreach (['semua', 'mobil', 'motor'] as $vt) {
+            try {
+                $q = \App\Models\Service::where('service_category_id', $cat->id);
+                if ($vt !== 'semua') {
+                    $q->whereIn('vehicle_type', [$vt, 'semua']);
+                }
+                $min = (int) ($q->min('price') ?? 75000);
+                $max = (int) ($q->max('price') ?? max($min, 250000));
+            } catch (\Throwable $e) {
+                $min = 75000;
+                $max = 250000;
+            }
+            $byType[$vt] = ['min' => $min, 'max' => max($min, $max)];
+        }
+        $estimatorData[] = [
+            'id' => $cat->id,
+            'name' => $cat->name,
+            'prices' => $byType,
+        ];
+    }
+
+    return view('layanan', compact('categories', 'estimatorData'));
 })->name('layanan');
 Route::get('/promo', function () {
     $promos = collect();
