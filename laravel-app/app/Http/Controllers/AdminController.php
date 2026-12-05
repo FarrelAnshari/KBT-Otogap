@@ -195,24 +195,69 @@ class AdminController extends Controller
 
     public function categories()
     {
-        $categories = ServiceCategory::all();
+        $categories = ServiceCategory::withCount('services')->orderBy('name')->get();
         return view('dashboard.admin-categories', compact('categories'));
     }
 
     public function storeCategory(Request $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'icon' => 'nullable|string|max:10',
+        $validated = $request->validate([
+            'name' => 'required|string|max:255|unique:service_categories,name',
+            'icon' => 'nullable|string|max:40',
+            'description' => 'nullable|string|max:500',
+        ], [
+            'name.required' => 'Nama kategori wajib diisi.',
+            'name.unique' => 'Nama kategori sudah terdaftar.',
         ]);
 
-        ServiceCategory::create($request->only(['name', 'icon']));
+        $category = ServiceCategory::create([
+            'name' => trim($validated['name']),
+            'icon' => isset($validated['icon']) ? trim((string) $validated['icon']) : null,
+            'description' => isset($validated['description']) ? trim((string) $validated['description']) : null,
+        ]);
+
+        AdminAuditLog::record('category.create', "Menambahkan kategori {$category->name}", 'ServiceCategory', $category->id);
+
         return redirect()->route('admin.categories')->with('success', 'Kategori berhasil ditambahkan.');
+    }
+
+    public function updateCategory(Request $request, $id)
+    {
+        $category = ServiceCategory::findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255|unique:service_categories,name,' . $category->id,
+            'icon' => 'nullable|string|max:40',
+            'description' => 'nullable|string|max:500',
+        ], [
+            'name.required' => 'Nama kategori wajib diisi.',
+            'name.unique' => 'Nama kategori sudah digunakan kategori lain.',
+        ]);
+
+        $category->update([
+            'name' => trim($validated['name']),
+            'icon' => isset($validated['icon']) ? trim((string) $validated['icon']) : $category->icon,
+            'description' => isset($validated['description']) ? trim((string) $validated['description']) : null,
+        ]);
+
+        AdminAuditLog::record('category.update', "Memperbarui kategori {$category->name}", 'ServiceCategory', $category->id);
+
+        return redirect()->route('admin.categories')->with('success', 'Kategori berhasil diperbarui.');
     }
 
     public function destroyCategory($id)
     {
-        ServiceCategory::findOrFail($id)->delete();
+        $category = ServiceCategory::findOrFail($id);
+
+        if ($category->services()->exists()) {
+            return redirect()->route('admin.categories')->with('error', 'Kategori tidak dapat dihapus karena masih digunakan oleh layanan bengkel.');
+        }
+
+        $categoryName = $category->name;
+        $categoryId = $category->id;
+        $category->delete();
+        AdminAuditLog::record('category.delete', "Menghapus kategori {$categoryName}", 'ServiceCategory', $categoryId);
+
         return redirect()->route('admin.categories')->with('success', 'Kategori berhasil dihapus.');
     }
 

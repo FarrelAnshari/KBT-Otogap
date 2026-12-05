@@ -200,6 +200,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/setup', [WorkshopDashboardController::class, 'storeWorkshop'])->name('setup');
         Route::get('/edit', [WorkshopDashboardController::class, 'editWorkshop'])->name('edit');
         Route::put('/edit', [WorkshopDashboardController::class, 'updateWorkshop'])->name('update');
+        Route::delete('/gallery', [WorkshopDashboardController::class, 'destroyGalleryPhoto'])->name('gallery.destroy');
         Route::get('/services', [WorkshopDashboardController::class, 'services'])->name('services');
         Route::post('/services', [WorkshopDashboardController::class, 'storeService'])->name('services.store');
         Route::get('/services/{id}/edit', [WorkshopDashboardController::class, 'editService'])->name('services.edit');
@@ -225,6 +226,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/workshops/{id}/sync-photo', [AdminController::class, 'syncGooglePhoto'])->name('workshops.syncPhoto');
         Route::get('/categories', [AdminController::class, 'categories'])->name('categories');
         Route::post('/categories', [AdminController::class, 'storeCategory'])->name('categories.store');
+        Route::put('/categories/{id}', [AdminController::class, 'updateCategory'])->name('categories.update');
         Route::delete('/categories/{id}', [AdminController::class, 'destroyCategory'])->name('categories.destroy');
         Route::get('/cities', [AdminController::class, 'cities'])->name('cities');
         Route::post('/cities', [AdminController::class, 'storeCity'])->name('cities.store');
