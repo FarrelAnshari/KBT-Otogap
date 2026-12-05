@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class ApiAuthController extends Controller
 {
@@ -47,9 +49,19 @@ class ApiAuthController extends Controller
             'password' => 'required|string',
         ]);
 
+        $throttleKey = 'api-login:' . Str::transliterate(Str::lower((string) $request->input('email')) . '|' . $request->ip());
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            return response()->json([
+                'message' => "Terlalu banyak percobaan login. Coba lagi dalam {$seconds} detik.",
+            ], 429);
+        }
+
         $user = User::where('email', $request->email)->first();
 
         if (!$user || !Hash::check($request->password, $user->password)) {
+            RateLimiter::hit($throttleKey, 60);
             return response()->json([
                 'message' => 'Email atau password salah.',
             ], 401);
@@ -61,6 +73,7 @@ class ApiAuthController extends Controller
             ], 403);
         }
 
+        RateLimiter::clear($throttleKey);
         $token = $user->createToken('otogap-token')->plainTextToken;
 
         return response()->json([

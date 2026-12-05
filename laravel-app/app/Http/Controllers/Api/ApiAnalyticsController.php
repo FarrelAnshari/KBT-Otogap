@@ -78,7 +78,7 @@ class ApiAnalyticsController extends Controller
             'total_customers' => \App\Models\User::where('role', 'customer')->count(),
             'completed_bookings' => \App\Models\Booking::where('status', 'completed')->count(),
             'avg_rating' => \App\Models\Review::avg('rating') ?? 0,
-            'total_cities' => \App\Models\Workshop::distinct('location')->count('location'),
+            'total_cities' => \App\Models\Workshop::whereNotNull('city_id')->distinct('city_id')->count('city_id'),
         ];
 
         return response()->json($stats);
