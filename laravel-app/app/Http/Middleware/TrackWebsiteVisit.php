@@ -31,16 +31,20 @@ class TrackWebsiteVisit
         $page = $this->getPageName($request);
 
         if ($page) {
-            WebsiteVisit::create([
-                'ip_address' => $request->ip(),
-                'user_id' => auth()->check() ? auth()->id() : null,
-                'page' => $page,
-                'user_agent' => $request->userAgent(),
-                'visited_at' => now(),
-            ]);
+            try {
+                WebsiteVisit::create([
+                    'ip_address' => $request->ip(),
+                    'user_id' => auth()->check() ? auth()->id() : null,
+                    'page' => $page,
+                    'user_agent' => $request->userAgent(),
+                    'visited_at' => now(),
+                ]);
 
-            // Mark as tracked for this session
-            session()->put('website_visit_tracked', true);
+                // Mark as tracked for this session
+                session()->put('website_visit_tracked', true);
+            } catch (\Throwable $e) {
+                // Ignore visit-tracking DB failures so public pages stay accessible
+            }
         }
 
         return $response;
@@ -69,7 +73,8 @@ class TrackWebsiteVisit
             str_ends_with($path, '.js') ||
             str_ends_with($path, '.png') ||
             str_ends_with($path, '.jpg') ||
-            str_ends_with($path, '.ico')) {
+            str_ends_with($path, '.ico') ||
+            in_array($path, ['sitemap.xml', 'sw.js', 'manifest.json', 'offline'], true)) {
             return true;
         }
 
