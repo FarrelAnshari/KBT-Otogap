@@ -364,7 +364,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var notifBadge = document.getElementById('notifBadge');
     var notifMenuList = document.getElementById('notifMenuList');
     var notifReadAllForm = document.getElementById('notifReadAllForm');
-    var lastTopNotifId = @json($navNotifications->first()?->id ?? 0);
+    var lastTopNotifId = @json(isset($navNotifications) ? ($navNotifications->first()?->id ?? 0) : 0);
 
     function renderNotificationDropdown(data, notifyNew) {
       if (!data) return;

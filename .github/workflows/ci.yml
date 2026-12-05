@@ -42,3 +42,9 @@ jobs:
 
       - name: Run Unit test suite
         run: php artisan test --testsuite=Unit
+
+      - name: Check code style (Laravel Pint)
+        run: ./vendor/bin/pint --test tests/Feature
+
+      - name: Run Feature test suite
+        run: php artisan test --testsuite=Feature
