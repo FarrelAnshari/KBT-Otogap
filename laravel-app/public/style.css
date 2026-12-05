@@ -2984,12 +2984,19 @@ dialog.app-dialog::backdrop {
   --border-subtle: #252935;
   --border-strong: #3C4355;
 
-  --accent-soft: rgba(217, 78, 31, 0.16);
-  --accent-border: rgba(217, 78, 31, 0.35);
-  --success-bg: rgba(21, 128, 61, 0.18);
-  --warning-bg: rgba(180, 83, 9, 0.18);
-  --danger-bg: rgba(185, 28, 28, 0.18);
-  --info-bg: rgba(30, 64, 175, 0.22);
+  --accent: #F06233;
+  --accent-hover: #D94E1F;
+  --accent-soft: rgba(240, 98, 51, 0.16);
+  --accent-border: rgba(240, 98, 51, 0.35);
+
+  --success: #34D399;
+  --success-bg: rgba(16, 185, 129, 0.16);
+  --warning: #FBBF24;
+  --warning-bg: rgba(245, 158, 11, 0.16);
+  --danger: #F87171;
+  --danger-bg: rgba(239, 68, 68, 0.16);
+  --info: #60A5FA;
+  --info-bg: rgba(59, 130, 246, 0.18);
 }
 
 [data-theme="dark"] body {
@@ -3003,6 +3010,22 @@ dialog.app-dialog::backdrop {
 [data-theme="dark"] .navbar .brand img,
 [data-theme="dark"] .app-drawer__head .brand img {
   filter: brightness(0) invert(1);
+}
+[data-theme="dark"] .nav-user-pill,
+[data-theme="dark"] .notif-btn,
+[data-theme="dark"] .chip-btn {
+  background: var(--surface-card);
+  border-color: var(--border-crisp);
+  color: var(--ink-primary);
+}
+[data-theme="dark"] .chip-btn.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+[data-theme="dark"] .sidebar {
+  background: #14171D;
+  border-right-color: var(--border-crisp);
 }
 [data-theme="dark"] input,
 [data-theme="dark"] select,
@@ -3020,9 +3043,13 @@ dialog.app-dialog::backdrop {
   background: var(--surface-hover);
   border-color: var(--border-strong);
 }
-[data-theme="dark"] .table-wrapper th {
+[data-theme="dark"] .table-wrapper thead th {
   background: #20242E;
   color: var(--ink-secondary);
+}
+[data-theme="dark"] .empty-state {
+  background: var(--surface-card);
+  border-color: var(--border-crisp);
 }
 [data-theme="dark"] .main-content {
   background: var(--surface-page);
